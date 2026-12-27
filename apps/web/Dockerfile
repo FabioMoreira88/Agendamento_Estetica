@@ -5,6 +5,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
+COPY packages/api-client/package.json packages/api-client/
 RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
 RUN pnpm --filter web build

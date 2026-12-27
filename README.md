@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 1 (fundação). Hoje existem a base da API, a base do sistema web e o ambiente em Docker. Ainda não há login nem telas de gestão.
+O projeto está na Fase 1 (fundação). A API já tem unidades e auditoria, mas ainda não há login, então esses endpoints respondem 401. O sistema web só mostra se a API está funcionando.
 
 ## Estrutura
 
@@ -10,6 +10,7 @@ O projeto está na Fase 1 (fundação). Hoje existem a base da API, a base do si
 | --- | --- |
 | `backend/` | API em Java 21 e Spring Boot, com as migrations do Flyway |
 | `apps/web/` | Sistema web em Next.js |
+| `packages/api-client/` | Contrato OpenAPI e cliente TypeScript gerado dele |
 | `infra/` | Configuração do Nginx |
 | `docs/adr/` | Decisões de arquitetura |
 
@@ -35,6 +36,12 @@ set -a; . ../.env; set +a
 pnpm install                         # em outro terminal, na raiz
 pnpm dev:web                         # web em http://localhost:3000
 ```
+
+## Documentação da API
+
+Com `API_DOCS_ENABLED=true` no `.env`, o Swagger fica em `/api/docs`.
+
+Ao mudar um endpoint, execute `./gradlew updateOpenApi` em `backend/` e inclua `packages/api-client/openapi.json` no commit. Um teste falha quando o arquivo está desatualizado.
 
 ## Verificar
 

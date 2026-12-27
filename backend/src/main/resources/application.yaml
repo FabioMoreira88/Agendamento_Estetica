@@ -16,9 +16,26 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  jackson:
+    # Campo sem valor não aparece na resposta, como descreve o contrato OpenAPI.
+    default-property-inclusion: non_null
+  web:
+    # Mensagens de validação sempre em português.
+    locale: pt_BR
+    locale-resolver: fixed
 
 server:
   shutdown: graceful
+
+# A documentação só é publicada quando API_DOCS_ENABLED=true.
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /api/docs/openapi
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /api/docs
 
 management:
   endpoints:

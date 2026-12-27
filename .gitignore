@@ -11,3 +11,4 @@ coverage/
 .gradle/
 build/
 !gradle-wrapper.jar
+packages/api-client/src/generated/
