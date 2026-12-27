@@ -20,6 +20,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(ErrorCode.CONFLICT, message);
     }
 
+    public static ApiException forbidden(String message) {
+        return new ApiException(ErrorCode.FORBIDDEN, message);
+    }
+
     public static ApiException staleVersion() {
         return new ApiException(
                 ErrorCode.STALE_VERSION, "Este registro foi alterado por outra pessoa. Atualize e tente novamente.");

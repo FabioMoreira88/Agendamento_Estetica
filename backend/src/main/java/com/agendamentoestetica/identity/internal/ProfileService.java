@@ -3,9 +3,14 @@ package com.agendamentoestetica.identity.internal;
 import com.agendamentoestetica.audit.AuditChanges;
 import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
+import com.agendamentoestetica.organization.UnitDirectory;
+import com.agendamentoestetica.organization.UnitSummary;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,11 +20,13 @@ class ProfileService {
     private final AppUserRepository users;
     private final AccessReader access;
     private final AuditTrail audit;
+    private final UnitDirectory units;
 
-    ProfileService(AppUserRepository users, AccessReader access, AuditTrail audit) {
+    ProfileService(AppUserRepository users, AccessReader access, AuditTrail audit, UnitDirectory units) {
         this.users = users;
         this.access = access;
         this.audit = audit;
+        this.units = units;
     }
 
     @Transactional(readOnly = true)
@@ -48,13 +55,27 @@ class ProfileService {
     }
 
     private ProfileDtos.Profile toProfile(AppUser user) {
+        List<AccessGrant> grants = access.forUser(user.getId());
         return new ProfileDtos.Profile(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
                 user.getPhone(),
                 user.getVersion(),
-                access.forUser(user.getId()));
+                grants,
+                unitsOf(grants));
+    }
+
+    private List<UnitSummary> unitsOf(List<AccessGrant> grants) {
+        // O cliente vê os próprios agendamentos em qualquer unidade, mas não atua em nenhuma.
+        List<AccessGrant> staff = grants.stream()
+                .filter(grant -> grant.role() != RoleCode.CLIENT)
+                .toList();
+        if (staff.stream().anyMatch(grant -> grant.unitId() == null)) {
+            return units.findActive();
+        }
+        Set<UUID> ids = staff.stream().map(AccessGrant::unitId).collect(Collectors.toSet());
+        return units.findByIds(ids).stream().filter(UnitSummary::active).toList();
     }
 
     private static Map<String, Object> state(AppUser user) {

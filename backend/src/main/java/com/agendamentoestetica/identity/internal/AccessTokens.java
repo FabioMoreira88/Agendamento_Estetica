@@ -1,9 +1,11 @@
 package com.agendamentoestetica.identity.internal;
 
+import com.agendamentoestetica.shared.CurrentUser;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.core.convert.converter.Converter;
@@ -75,17 +77,20 @@ class AccessTokens implements Converter<Jwt, AbstractAuthenticationToken> {
         UUID sessionId = UUID.fromString(jwt.getClaimAsString(SESSION_CLAIM));
         List<AccessGrant> grants = access.forSession(sessionId, userId)
                 .orElseThrow(() -> new InvalidBearerTokenException("Sessão encerrada"));
-        return new JwtAuthenticationToken(jwt, companyWideAuthorities(grants), jwt.getSubject());
+        return new JwtAuthenticationToken(jwt, authorities(grants), jwt.getSubject());
     }
 
-    /**
-     * Só os perfis que valem em todas as unidades viram autorização geral. Um perfil restrito a uma unidade não pode
-     * liberar um endpoint que ainda não confere a unidade.
-     */
-    private static List<GrantedAuthority> companyWideAuthorities(List<AccessGrant> grants) {
-        return grants.stream()
-                .filter(grant -> grant.unitId() == null)
-                .flatMap(grant -> grant.permissions().stream())
+    /** Permissão que vale em todas as unidades vira {@code permissao}; em uma só, {@code permissao@unidade}. */
+    private static List<GrantedAuthority> authorities(List<AccessGrant> grants) {
+        Stream<String> permissions = grants.stream()
+                .flatMap(grant -> grant.permissions().stream()
+                        .map(permission -> grant.unitId() == null
+                                ? permission
+                                : CurrentUser.unitAuthority(permission, grant.unitId())));
+        Stream<String> admin = grants.stream()
+                .filter(grant -> grant.role() == RoleCode.ADMIN)
+                .map(grant -> CurrentUser.ADMIN_AUTHORITY);
+        return Stream.concat(permissions, admin)
                 .distinct()
                 .<GrantedAuthority>map(SimpleGrantedAuthority::new)
                 .toList();

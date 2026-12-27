@@ -4,6 +4,7 @@ import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.PageResponse;
+import com.agendamentoestetica.shared.UnitScope;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -38,8 +39,9 @@ class AuditService implements AuditTrail {
 
     @Transactional(readOnly = true)
     PageResponse<AuditLogResponse> search(AuditLogFilter filter, int page, int size) {
+        UnitScope scope = CurrentUser.requireScope("audit:read");
         return PageResponse.of(
-                logs.findAll(filter.toSpecification(), PageRequest.of(page, size, NEWEST_FIRST)),
+                logs.findAll(filter.toSpecification(scope), PageRequest.of(page, size, NEWEST_FIRST)),
                 AuditLog::toResponse);
     }
 }

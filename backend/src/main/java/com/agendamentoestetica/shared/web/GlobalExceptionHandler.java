@@ -4,6 +4,7 @@ import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.ApiProblem;
 import com.agendamentoestetica.shared.ApiProblem.FieldProblem;
 import com.agendamentoestetica.shared.ErrorCode;
+import jakarta.persistence.OptimisticLockException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,12 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler
     ResponseEntity<Object> handle(OptimisticLockingFailureException ex) {
+        return handle(ApiException.staleVersion());
+    }
+
+    /** A mesma situação, quando vem direto do EntityManager e o Spring não traduz a exceção. */
+    @ExceptionHandler
+    ResponseEntity<Object> handle(OptimisticLockException ex) {
         return handle(ApiException.staleVersion());
     }
 

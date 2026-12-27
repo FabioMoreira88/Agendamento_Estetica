@@ -1,5 +1,6 @@
 package com.agendamentoestetica.identity.internal;
 
+import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.shared.PhoneFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -19,7 +20,9 @@ final class ProfileDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String email,
             String phone,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<AccessGrant> access) {}
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<AccessGrant> access,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Unidades ativas em que pode atuar")
+                    List<UnitSummary> units) {}
 
     @Schema(description = "Campos ausentes ficam como estão")
     record UpdateProfileRequest(

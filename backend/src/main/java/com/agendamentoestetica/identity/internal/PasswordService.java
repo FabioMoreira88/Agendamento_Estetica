@@ -43,11 +43,11 @@ class PasswordService {
 
     /** Cria um link para definir a senha e invalida os anteriores. O segredo só existe nesta resposta. */
     @Transactional
-    IssuedLink issueLink(UUID userId) {
+    IssuedLink issueLink(UUID userId, UUID auditUnitId) {
         links.invalidateOpen(userId);
         String token = SecretTokens.generate();
         UserToken link = links.save(new UserToken(userId, SecretTokens.hash(token), properties.linkTtl()));
-        audit.record(new AuditEntry("user.access_link_issued", "user", userId, null, Map.of()));
+        audit.record(new AuditEntry("user.access_link_issued", "user", userId, auditUnitId, Map.of()));
         return new IssuedLink(token, link.getExpiresAt());
     }
 

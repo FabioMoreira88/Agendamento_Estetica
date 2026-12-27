@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 1 (fundação). A API já tem login, perfil próprio, unidades e auditoria. O sistema web ainda só mostra se a API está funcionando.
+O projeto está na Fase 1 (fundação). A API já tem login, usuários, perfis e permissões por unidade, unidades e auditoria. O sistema web ainda só mostra se a API está funcionando.
 
 ## Estrutura
 

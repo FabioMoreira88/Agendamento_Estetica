@@ -1,5 +1,7 @@
 package com.agendamentoestetica.organization.internal;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -17,4 +19,8 @@ interface UnitRepository extends JpaRepository<Unit, UUID> {
     Optional<Unit> findByName(String name);
 
     Page<Unit> findByActive(boolean active, Pageable pageable);
+
+    List<Unit> findByIdInOrderByName(Collection<UUID> ids);
+
+    List<Unit> findByActiveTrueOrderByName();
 }

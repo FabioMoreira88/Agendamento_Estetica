@@ -33,6 +33,14 @@ class AppUser extends BaseEntity {
         this.phone = phone;
     }
 
+    void changeEmail(String email) {
+        this.email = email;
+    }
+
+    void setActive(boolean active) {
+        this.active = active;
+    }
+
     void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }
