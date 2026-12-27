@@ -53,7 +53,20 @@ class AuditLog {
         this.changes = entry.changes();
     }
 
-    AuditLogResponse toResponse() {
-        return new AuditLogResponse(id, occurredAt, actorId, unitId, action, entityType, entityId, changes);
+    UUID getActorId() {
+        return actorId;
+    }
+
+    String getEntityType() {
+        return entityType;
+    }
+
+    UUID getEntityId() {
+        return entityId;
+    }
+
+    AuditLogResponse toResponse(String actorName, String entityName) {
+        return new AuditLogResponse(
+                id, occurredAt, actorId, actorName, unitId, action, entityType, entityId, entityName, changes);
     }
 }

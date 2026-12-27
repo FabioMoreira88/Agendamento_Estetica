@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 1 (fundação). A API já tem login, usuários, perfis e permissões por unidade, unidades e auditoria. O sistema web ainda só mostra se a API está funcionando.
+O projeto está na Fase 1 (fundação). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades e auditoria.
 
 ## Estrutura
 
@@ -20,7 +20,7 @@ Requer Docker.
 
 1. Copie `.env.example` para `.env` e preencha os campos vazios. `ADMIN_EMAIL` e `ADMIN_PASSWORD` criam o primeiro administrador.
 2. Execute `docker compose --profile app up --build`.
-3. Abra http://localhost:8000.
+3. Abra http://localhost:8000 e entre com esse administrador.
 
 ## Desenvolver
 
@@ -47,7 +47,15 @@ Ao mudar um endpoint, execute `./gradlew updateOpenApi` em `backend/` e inclua `
 
 ```sh
 cd backend && ./gradlew build        # compila e testa; usa contêineres de teste
-pnpm lint && pnpm typecheck && pnpm build
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+Os testes no navegador usam o sistema completo já no ar, com as permissões padrão dos perfis, e criam uma unidade e um usuário a cada execução. Rode em um banco de teste:
+
+```sh
+pnpm --filter web exec playwright install chromium
+set -a; . ./.env; set +a
+pnpm --filter web e2e
 ```
 
 O GitHub Actions executa as mesmas verificações em cada pull request e também sobe o sistema completo no Docker.

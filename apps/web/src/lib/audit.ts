@@ -1,0 +1,46 @@
+import type { AuditLogResponse } from "@agendamento-estetica/api-client";
+import { FIELD_LABELS, ROLE_LABELS, TIME_ZONES, type RoleCode } from "@/lib/labels";
+
+const EMPTY = "vazio";
+
+type Names = { units: Map<string, string>; permissions: Map<string, string> };
+
+/** Uma linha por campo alterado. Dados pessoais aparecem só pelo nome do campo, porque a API não guarda os valores. */
+export function describeChanges(log: AuditLogResponse, names: Names): string[] {
+  return Object.entries(log.changes).flatMap(([field, change]) => {
+    const label = field in ROLE_LABELS ? ROLE_LABELS[field as RoleCode] : (FIELD_LABELS[field] ?? field);
+    const { before, after } = change as { before?: unknown; after?: unknown };
+    if (before === undefined && after === undefined) return [label];
+    const next = formatValue(field, after, names);
+    // Em um cadastro novo não há valor anterior, e campos vazios não dizem nada.
+    if (log.action.endsWith(".created")) return next === EMPTY ? [] : [`${label}: ${next}`];
+    return [`${label}: de ${formatValue(field, before, names)} para ${next}`];
+  });
+}
+
+function formatValue(field: string, value: unknown, names: Names): string {
+  if (value === undefined || value === null) return EMPTY;
+  if (typeof value === "boolean") return value ? "sim" : "não";
+  if (Array.isArray(value)) {
+    return value.map((item) => formatItem(item, names)).join(", ") || EMPTY;
+  }
+  if (typeof value === "object") {
+    return Object.values(value).filter(Boolean).join(", ") || EMPTY;
+  }
+  if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);
+  return String(value);
+}
+
+function formatItem(item: unknown, names: Names): string {
+  if (typeof item !== "object" || item === null) return names.permissions.get(String(item)) ?? String(item);
+  const { role, unitId } = item as { role: RoleCode; unitId?: string };
+  const place = unitId ? (names.units.get(unitId) ?? "outra unidade") : "todas as unidades";
+  return `${ROLE_LABELS[role]} (${place})`;
+}
+
+/** Início do dia escolhido, no fuso de quem consulta. O fim é o início do dia seguinte. */
+export function dayBoundary(date: string, daysAhead = 0): string | undefined {
+  const [year, month, day] = date.split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  return new Date(year, month - 1, day + daysAhead).toISOString();
+}

@@ -246,7 +246,9 @@ class UserManagementApiTests {
         send(managerA, get("/api/v1/audit-logs").param("size", "100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItems").value(1))
-                .andExpect(jsonPath("$.items[0].entityId").value(inA.id().toString()));
+                .andExpect(jsonPath("$.items[0].entityId").value(inA.id().toString()))
+                .andExpect(jsonPath("$.items[0].entityName").value("Pessoa A"))
+                .andExpect(jsonPath("$.items[0].actorName").value("Admin"));
         send(managerA, get("/api/v1/audit-logs").param("unitId", unitB.toString()))
                 .andExpect(jsonPath("$.totalItems").value(0));
     }
