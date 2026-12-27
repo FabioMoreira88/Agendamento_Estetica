@@ -6,6 +6,7 @@ import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.PageResponse;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -26,8 +27,13 @@ class AuditService implements AuditTrail {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(AuditEntry entry) {
-        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-        logs.save(new AuditLog(now, CurrentUser.id().orElse(null), entry));
+        recordAs(CurrentUser.id().orElse(null), entry);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordAs(UUID actorId, AuditEntry entry) {
+        logs.save(new AuditLog(Instant.now().truncatedTo(ChronoUnit.MICROS), actorId, entry));
     }
 
     @Transactional(readOnly = true)

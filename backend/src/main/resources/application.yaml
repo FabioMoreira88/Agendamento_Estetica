@@ -24,7 +24,26 @@ spring:
     locale: pt_BR
     locale-resolver: fixed
 
+app:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    secure-cookies: ${SECURE_COOKIES:true}
+    access-token-ttl: 15m
+    session-ttl: 7d
+    refresh-grace: 20s
+    link-ttl: 24h
+    max-attempts-per-account: 5
+    # Alto porque uma unidade inteira costuma sair pelo mesmo endereço de internet.
+    max-attempts-per-address: 50
+    lock-duration: 15m
+  first-admin:
+    name: ${ADMIN_NAME:Administrador}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
 server:
+  # Usa o endereço do cliente informado pelo Nginx.
+  forward-headers-strategy: native
   shutdown: graceful
 
 # A documentação só é publicada quando API_DOCS_ENABLED=true.
