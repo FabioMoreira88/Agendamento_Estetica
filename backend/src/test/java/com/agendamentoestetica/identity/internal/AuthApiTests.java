@@ -173,23 +173,6 @@ class AuthApiTests {
         refresh(refresh).andExpect(status().isUnauthorized());
     }
 
-    @Test
-    void roleInOneUnitDoesNotGrantCompanyWideAccess() throws Exception {
-        UUID unitId = UUID.randomUUID();
-        jdbc.update(
-                "INSERT INTO unit (id, name, time_zone, active, version, created_at, updated_at)"
-                        + " VALUES (?, ?, 'America/Sao_Paulo', true, 0, now(), now())",
-                unitId,
-                "Unidade " + unitId);
-        assignments.save(new RoleAssignment(userId, RoleCode.MANAGER, unitId));
-        String token = accessToken(login(email, PASSWORD, "WEB"));
-
-        call(get("/api/v1/me"), token)
-                .andExpect(jsonPath("$.access[0].unitId").value(unitId.toString()))
-                .andExpect(jsonPath("$.access[0].permissions[0]").value("audit:read"));
-        call(get("/api/v1/audit-logs"), token).andExpect(status().isForbidden());
-    }
-
     // Renovação
 
     @Test
@@ -273,7 +256,7 @@ class AuthApiTests {
     @Test
     void linkSetsThePasswordOnceAndEndsAllSessions() throws Exception {
         String oldSession = accessToken(login(email, PASSWORD, "WEB"));
-        String link = passwords.issueLink(userId).token();
+        String link = passwords.issueLink(userId, null).token();
 
         setPassword(link, "curta")
                 .andExpect(status().isBadRequest())
@@ -290,8 +273,8 @@ class AuthApiTests {
 
     @Test
     void newLinkInvalidatesTheOldOneAndExpiredLinksFail() throws Exception {
-        String first = passwords.issueLink(userId).token();
-        String second = passwords.issueLink(userId).token();
+        String first = passwords.issueLink(userId, null).token();
+        String second = passwords.issueLink(userId, null).token();
         setPassword(first, NEW_PASSWORD).andExpect(status().isBadRequest());
 
         jdbc.update("UPDATE user_token SET expires_at = now() - interval '1 second' WHERE user_id = ?", userId);
@@ -300,7 +283,7 @@ class AuthApiTests {
 
     @Test
     void linkWorksOnlyOnceEvenInParallel() throws Exception {
-        String link = passwords.issueLink(userId).token();
+        String link = passwords.issueLink(userId, null).token();
         List<Integer> statuses = inParallel(
                 4, () -> setPassword(link, NEW_PASSWORD).andReturn().getResponse().getStatus());
         assertThat(statuses).filteredOn(status -> status == 204).hasSize(1);
@@ -346,7 +329,7 @@ class AuthApiTests {
     @Test
     void secretsAreNotStoredInPlainText() throws Exception {
         String refresh = refreshToken(login(email, PASSWORD, "MOBILE"));
-        String link = passwords.issueLink(userId).token();
+        String link = passwords.issueLink(userId, null).token();
 
         assertThat(jdbc.queryForObject("SELECT password_hash FROM app_user WHERE id = ?", String.class, userId))
                 .startsWith("$argon2id$");

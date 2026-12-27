@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.time.Instant;
 import java.util.UUID;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,8 +24,10 @@ class AuditLogController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('audit:read')")
-    @Operation(operationId = "listAuditLogs", summary = "Consultar a auditoria, do mais recente ao mais antigo")
+    @Operation(
+            operationId = "listAuditLogs",
+            summary = "Consultar a auditoria, do mais recente ao mais antigo",
+            description = "Quem tem a permissão só em algumas unidades vê apenas os registros delas")
     PageResponse<AuditLogResponse> list(
             @RequestParam(required = false) String entityType,
             @RequestParam(required = false) UUID entityId,

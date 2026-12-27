@@ -1,5 +1,6 @@
 package com.agendamentoestetica.audit.internal;
 
+import com.agendamentoestetica.shared.UnitScope;
 import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -9,9 +10,12 @@ import org.springframework.data.jpa.domain.Specification;
 
 record AuditLogFilter(String entityType, UUID entityId, UUID actorId, UUID unitId, Instant from, Instant to) {
 
-    Specification<AuditLog> toSpecification() {
+    Specification<AuditLog> toSpecification(UnitScope scope) {
         return (log, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
+            if (!scope.everywhere()) {
+                conditions.add(log.get("unitId").in(scope.unitIds()));
+            }
             if (entityType != null) {
                 conditions.add(cb.equal(log.get("entityType"), entityType));
             }

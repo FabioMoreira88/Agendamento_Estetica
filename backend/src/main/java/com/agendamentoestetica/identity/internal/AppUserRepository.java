@@ -3,9 +3,10 @@ package com.agendamentoestetica.identity.internal;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
-interface AppUserRepository extends JpaRepository<AppUser, UUID> {
+interface AppUserRepository extends JpaRepository<AppUser, UUID>, JpaSpecificationExecutor<AppUser> {
 
     /**
      * Ignora maiúsculas e minúsculas. O cast é necessário: sem ele o PostgreSQL compara a coluna citext como texto

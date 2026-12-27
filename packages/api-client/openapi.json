@@ -11,6 +11,102 @@
     "bearer" : [ ]
   } ],
   "paths" : {
+    "/api/v1/users/{id}/roles" : {
+      "put" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Definir os perfis de um usuário por unidade",
+        "operationId" : "updateUserRoles",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateRolesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/roles/{code}/permissions" : {
+      "put" : {
+        "tags" : [ "Perfis e permissões" ],
+        "summary" : "Alterar as permissões de um perfil",
+        "operationId" : "updateRolePermissions",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "RECEPTIONIST", "PROFESSIONAL", "CLIENT" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePermissionsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Role"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/password" : {
       "put" : {
         "tags" : [ "Meu perfil" ],
@@ -29,6 +125,165 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users" : {
+      "get" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Listar usuários por nome",
+        "operationId" : "listUsers",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "role",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "RECEPTIONIST", "PROFESSIONAL", "CLIENT" ]
+          }
+        }, {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseUser"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Criar um usuário, ainda sem senha",
+        "operationId" : "createUser",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/access-link" : {
+      "post" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Gerar um link de uso único para a pessoa definir a senha",
+        "description" : "Invalida os links anteriores",
+        "operationId" : "issueAccessLink",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccessLinkResponse"
+                }
+              }
+            }
           },
           "default" : {
             "description" : "Erro",
@@ -282,6 +537,90 @@
         "security" : [ ]
       }
     },
+    "/api/v1/users/{id}" : {
+      "get" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Ver um usuário",
+        "operationId" : "getUser",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Usuários" ],
+        "summary" : "Editar, desativar ou reativar um usuário",
+        "operationId" : "updateUser",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/units/{id}" : {
       "get" : {
         "tags" : [ "Unidades" ],
@@ -432,10 +771,75 @@
         }
       }
     },
+    "/api/v1/roles" : {
+      "get" : {
+        "tags" : [ "Perfis e permissões" ],
+        "summary" : "Listar os perfis e suas permissões",
+        "operationId" : "listRoles",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Role"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/permissions" : {
+      "get" : {
+        "tags" : [ "Perfis e permissões" ],
+        "summary" : "Listar todas as permissões",
+        "operationId" : "listPermissions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Permission"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit-logs" : {
       "get" : {
         "tags" : [ "Auditoria" ],
         "summary" : "Consultar a auditoria, do mais recente ao mais antigo",
+        "description" : "Quem tem a permissão só em algumas unidades vê apenas os registros delas",
         "operationId" : "listAuditLogs",
         "parameters" : [ {
           "name" : "entityType",
@@ -533,6 +937,160 @@
   },
   "components" : {
     "schemas" : {
+      "RoleInUnit" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "RECEPTIONIST", "PROFESSIONAL", "CLIENT" ]
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando o perfil vale em todas as unidades"
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "UpdateRolesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "roles" : {
+            "type" : "array",
+            "description" : "Lista completa; o que faltar é retirado",
+            "items" : {
+              "$ref" : "#/components/schemas/RoleInUnit"
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "roles", "version" ]
+      },
+      "User" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "passwordSet" : {
+            "type" : "boolean",
+            "description" : "Falso até definir a senha pelo convite"
+          },
+          "editable" : {
+            "type" : "boolean",
+            "description" : "Se você pode editar este usuário"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserRole"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "active", "createdAt", "editable", "email", "id", "name", "passwordSet", "roles", "updatedAt", "version" ]
+      },
+      "UserRole" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "RECEPTIONIST", "PROFESSIONAL", "CLIENT" ]
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unitName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "UpdatePermissionsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "permissions" : {
+            "type" : "array",
+            "description" : "Lista completa; o que faltar é retirado",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "permissions", "version" ]
+      },
+      "Role" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "RECEPTIONIST", "PROFESSIONAL", "CLIENT" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "editable" : {
+            "type" : "boolean",
+            "description" : "Se as permissões podem mudar"
+          },
+          "companyWide" : {
+            "type" : "boolean",
+            "description" : "Vale sempre na empresa inteira"
+          },
+          "assignable" : {
+            "type" : "boolean",
+            "description" : "Se você pode dar este perfil"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "assignable", "code", "companyWide", "editable", "name", "permissions", "version" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -548,6 +1106,51 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "CreateUserRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "\\+?[0-9 ()-]{8,20}"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoleInUnit"
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "email", "name", "roles" ]
+      },
+      "AccessLinkResponse" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "description" : "Só aparece nesta resposta"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "expiresAt", "token" ]
       },
       "Address" : {
         "type" : "object",
@@ -713,6 +1316,41 @@
         },
         "required" : [ "client", "email", "password" ]
       },
+      "UpdateUserRequest" : {
+        "type" : "object",
+        "description" : "Campos ausentes ficam como estão",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : ".*\\S.*"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 1
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Texto vazio remove o telefone",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Desativar encerra as sessões e invalida os links"
+          }
+        },
+        "required" : [ "version" ]
+      },
       "UpdateUnitRequest" : {
         "type" : "object",
         "description" : "Campos ausentes ficam como estão",
@@ -819,9 +1457,63 @@
             "items" : {
               "$ref" : "#/components/schemas/AccessGrant"
             }
+          },
+          "units" : {
+            "type" : "array",
+            "description" : "Unidades ativas em que pode atuar",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitSummary"
+            }
           }
         },
-        "required" : [ "access", "email", "id", "name", "version" ]
+        "required" : [ "access", "email", "id", "name", "units", "version" ]
+      },
+      "UnitSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "id", "name", "timeZone" ]
+      },
+      "PageResponseUser" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/User"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "PageResponseUnit" : {
         "type" : "object",
@@ -850,6 +1542,22 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "Permission" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "adminOnly" : {
+            "type" : "boolean",
+            "description" : "Exclusiva do Administrador"
+          }
+        },
+        "required" : [ "adminOnly", "code", "description" ]
       },
       "AuditLogResponse" : {
         "type" : "object",
