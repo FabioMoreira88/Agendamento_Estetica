@@ -1,0 +1,12 @@
+{
+  "name": "agendamento-estetica",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build"
+  }
+}
