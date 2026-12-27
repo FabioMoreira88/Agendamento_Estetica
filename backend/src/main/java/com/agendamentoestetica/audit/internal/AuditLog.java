@@ -1,0 +1,59 @@
+package com.agendamentoestetica.audit.internal;
+
+import com.agendamentoestetica.audit.AuditEntry;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Immutable
+class AuditLog {
+
+    @Id
+    @GeneratedValue
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    private UUID id;
+
+    @Column(nullable = false)
+    private Instant occurredAt;
+
+    private UUID actorId;
+
+    private UUID unitId;
+
+    @Column(nullable = false)
+    private String action;
+
+    @Column(nullable = false)
+    private String entityType;
+
+    private UUID entityId;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private Map<String, AuditEntry.Change> changes;
+
+    protected AuditLog() {}
+
+    AuditLog(Instant occurredAt, UUID actorId, AuditEntry entry) {
+        this.occurredAt = occurredAt;
+        this.actorId = actorId;
+        this.unitId = entry.unitId();
+        this.action = entry.action();
+        this.entityType = entry.entityType();
+        this.entityId = entry.entityId();
+        this.changes = entry.changes();
+    }
+
+    AuditLogResponse toResponse() {
+        return new AuditLogResponse(id, occurredAt, actorId, unitId, action, entityType, entityId, changes);
+    }
+}
