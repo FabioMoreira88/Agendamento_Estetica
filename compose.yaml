@@ -35,6 +35,11 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
     depends_on:
       postgres: { condition: service_healthy }

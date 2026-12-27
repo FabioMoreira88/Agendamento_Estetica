@@ -24,4 +24,14 @@ public final class AuditChanges {
         });
         return changes;
     }
+
+    /**
+     * Só os nomes dos campos alterados. Use para dados pessoais: a auditoria nunca é apagada, então os valores
+     * impediriam atender a um pedido de eliminação da LGPD.
+     */
+    public static Map<String, Change> withoutValues(Map<String, Change> changes) {
+        Map<String, Change> names = new LinkedHashMap<>();
+        changes.keySet().forEach(field -> names.put(field, new Change(null, null)));
+        return names;
+    }
 }

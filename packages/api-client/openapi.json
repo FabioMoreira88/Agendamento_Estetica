@@ -11,6 +11,38 @@
     "bearer" : [ ]
   } ],
   "paths" : {
+    "/api/v1/me/password" : {
+      "put" : {
+        "tags" : [ "Meu perfil" ],
+        "summary" : "Trocar a senha e encerrar as outras sessões",
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/units" : {
       "get" : {
         "tags" : [ "Unidades" ],
@@ -106,6 +138,150 @@
         }
       }
     },
+    "/api/v1/auth/refresh" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Renovar a sessão",
+        "operationId" : "refreshSession",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/v1/auth/password" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Definir a senha com o link de uso único",
+        "operationId" : "setPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Sair",
+        "operationId" : "logout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Entrar",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
     "/api/v1/units/{id}" : {
       "get" : {
         "tags" : [ "Unidades" ],
@@ -173,6 +349,72 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Unit"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "tags" : [ "Meu perfil" ],
+        "summary" : "Ver o próprio perfil e suas permissões",
+        "operationId" : "getProfile",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Meu perfil" ],
+        "summary" : "Editar o próprio perfil",
+        "operationId" : "updateProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
                 }
               }
             }
@@ -291,6 +533,22 @@
   },
   "components" : {
     "schemas" : {
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
       "Address" : {
         "type" : "object",
         "properties" : {
@@ -389,6 +647,72 @@
         },
         "required" : [ "active", "createdAt", "id", "name", "timeZone", "updatedAt", "version" ]
       },
+      "RefreshRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "Só no aplicativo; a web usa o cookie",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
+      "TokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "expiresIn" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Validade em segundos"
+          },
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "Só no aplicativo. Se ausente na renovação, continue com o token que já tem"
+          }
+        },
+        "required" : [ "accessToken", "expiresIn" ]
+      },
+      "SetPasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "description" : "Segredo recebido no link",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "password", "token" ]
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          },
+          "client" : {
+            "type" : "string",
+            "enum" : [ "WEB", "MOBILE" ]
+          }
+        },
+        "required" : [ "client", "email", "password" ]
+      },
       "UpdateUnitRequest" : {
         "type" : "object",
         "description" : "Campos ausentes ficam como estão",
@@ -423,6 +747,81 @@
           }
         },
         "required" : [ "version" ]
+      },
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "description" : "Campos ausentes ficam como estão",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : ".*\\S.*"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Texto vazio remove o telefone",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "AccessGrant" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando o perfil vale em todas as unidades"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "RECEPTIONIST", "PROFESSIONAL", "CLIENT" ]
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "permissions", "role" ]
+      },
+      "Profile" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "access" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AccessGrant"
+            }
+          }
+        },
+        "required" : [ "access", "email", "id", "name", "version" ]
       },
       "PageResponseUnit" : {
         "type" : "object",
@@ -542,7 +941,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "INTERNAL_ERROR" ]
+            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "TOO_MANY_ATTEMPTS", "INTERNAL_ERROR" ]
           },
           "fields" : {
             "type" : "array",

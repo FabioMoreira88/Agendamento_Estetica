@@ -11,9 +11,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.agendamentoestetica.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -23,10 +25,19 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @IntegrationTest
 class UnitApiTests {
 
-    private static final UUID ADMIN_ID = UUID.randomUUID();
-
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private UUID adminId;
+
+    @BeforeEach
+    void findAdmin() {
+        adminId = jdbc.queryForObject(
+                "SELECT id FROM app_user WHERE email = ?::citext", UUID.class, IntegrationTest.ADMIN_EMAIL);
+    }
 
     @Test
     void createsAndReadsAUnit() throws Exception {
@@ -64,7 +75,8 @@ class UnitApiTests {
         create(name);
         send(post("/api/v1/units"), body(name.toUpperCase()))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("CONFLICT"));
+                .andExpect(jsonPath("$.code").value("CONFLICT"))
+                .andExpect(jsonPath("$.detail").value("Já existe uma unidade com este nome."));
     }
 
     @Test
@@ -82,7 +94,7 @@ class UnitApiTests {
         send(get("/api/v1/audit-logs").param("entityId", id))
                 .andExpect(jsonPath("$.totalItems").value(2))
                 .andExpect(jsonPath("$.items[0].action").value("unit.updated"))
-                .andExpect(jsonPath("$.items[0].actorId").value(ADMIN_ID.toString()))
+                .andExpect(jsonPath("$.items[0].actorId").value(adminId.toString()))
                 .andExpect(jsonPath("$.items[0].changes.length()").value(2))
                 .andExpect(jsonPath("$.items[0].changes.active.before").value(true))
                 .andExpect(jsonPath("$.items[0].changes.active.after").value(false))
@@ -148,8 +160,8 @@ class UnitApiTests {
         return send(request.contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
-    private static RequestPostProcessor userWith(String... authorities) {
-        return user(ADMIN_ID.toString())
+    private RequestPostProcessor userWith(String... authorities) {
+        return user(adminId.toString())
                 .authorities(java.util.Arrays.stream(authorities)
                         .map(SimpleGrantedAuthority::new)
                         .toList());

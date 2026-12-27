@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 1 (fundação). A API já tem unidades e auditoria, mas ainda não há login, então esses endpoints respondem 401. O sistema web só mostra se a API está funcionando.
+O projeto está na Fase 1 (fundação). A API já tem login, perfil próprio, unidades e auditoria. O sistema web ainda só mostra se a API está funcionando.
 
 ## Estrutura
 
@@ -18,7 +18,7 @@ O projeto está na Fase 1 (fundação). A API já tem unidades e auditoria, mas 
 
 Requer Docker.
 
-1. Copie `.env.example` para `.env` e defina as duas senhas.
+1. Copie `.env.example` para `.env` e preencha os campos vazios. `ADMIN_EMAIL` e `ADMIN_PASSWORD` criam o primeiro administrador.
 2. Execute `docker compose --profile app up --build`.
 3. Abra http://localhost:8000.
 

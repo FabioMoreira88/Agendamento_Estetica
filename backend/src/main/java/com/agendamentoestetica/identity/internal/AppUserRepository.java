@@ -1,0 +1,16 @@
+package com.agendamentoestetica.identity.internal;
+
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+interface AppUserRepository extends JpaRepository<AppUser, UUID> {
+
+    /**
+     * Ignora maiúsculas e minúsculas. O cast é necessário: sem ele o PostgreSQL compara a coluna citext como texto
+     * comum.
+     */
+    @Query(value = "SELECT * FROM app_user WHERE email = CAST(:email AS citext)", nativeQuery = true)
+    Optional<AppUser> findByEmail(String email);
+}

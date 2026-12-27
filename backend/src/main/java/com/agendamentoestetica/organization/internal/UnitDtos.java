@@ -1,5 +1,6 @@
 package com.agendamentoestetica.organization.internal;
 
+import com.agendamentoestetica.shared.PhoneFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -11,15 +12,12 @@ import java.util.UUID;
 
 final class UnitDtos {
 
-    private static final String PHONE = "\\+?[0-9 ()-]{8,20}";
-    private static final String PHONE_MESSAGE = "deve ser um telefone com DDD";
-
     private UnitDtos() {}
 
     @Schema(name = "CreateUnitRequest")
     record CreateRequest(
             @NotBlank @Size(max = 120) String name,
-            @Pattern(regexp = PHONE, message = PHONE_MESSAGE) @Size(max = 20) String phone,
+            @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
             @NotNull @TimeZoneId String timeZone,
             @Valid Address address) {}
 
@@ -28,7 +26,7 @@ final class UnitDtos {
             @NotNull @Schema(description = "Versão lida antes da edição") Long version,
             @Size(min = 1, max = 120) @Pattern(regexp = ".*\\S.*", message = "não deve estar em branco") String name,
             @Schema(description = "Texto vazio remove o telefone")
-                    @Pattern(regexp = "|" + PHONE, message = PHONE_MESSAGE)
+                    @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE)
                     @Size(max = 20)
                     String phone,
             @TimeZoneId String timeZone,

@@ -11,7 +11,19 @@ import org.springframework.context.annotation.Import;
 /** API inteira contra PostgreSQL e Redis reais. O contexto é compartilhado entre as classes de teste. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(properties = {"DB_PASSWORD=unused", "REDIS_PASSWORD=", "API_DOCS_ENABLED=true"})
+@SpringBootTest(
+        properties = {
+            "DB_PASSWORD=unused",
+            "REDIS_PASSWORD=",
+            "API_DOCS_ENABLED=true",
+            "JWT_SECRET=chave-usada-somente-nos-testes-automatizados",
+            "ADMIN_EMAIL=" + IntegrationTest.ADMIN_EMAIL,
+            "ADMIN_PASSWORD=" + IntegrationTest.ADMIN_PASSWORD
+        })
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-public @interface IntegrationTest {}
+public @interface IntegrationTest {
+
+    String ADMIN_EMAIL = "admin@teste.local";
+    String ADMIN_PASSWORD = "senha-do-admin-de-teste";
+}
