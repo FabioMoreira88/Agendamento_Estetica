@@ -1,6 +1,7 @@
 import type { Appointment } from "@agendamento-estetica/api-client";
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { formatPlainDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,10 @@ export function AppointmentList({
                 ))}
                 {showUnit && <span className="block text-sm text-muted-foreground">{appointment.unit.name}</span>}
               </span>
-              <StatusBadge status={appointment.status} />
+              <span className="flex flex-wrap gap-2">
+                {appointment.requestedAt && <Badge>Pedido do aplicativo</Badge>}
+                <StatusBadge status={appointment.status} />
+              </span>
             </Link>
           </li>
         );

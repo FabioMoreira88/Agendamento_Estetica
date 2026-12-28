@@ -10,6 +10,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -39,9 +41,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID>,
 
     @Query("""
             select count(a) > 0 from Appointment a
-            where a.clientId = :clientId and a.status not in (CANCELLED, NO_SHOW)
+            where a.clientId in :clientIds and a.status not in (CANCELLED, NO_SHOW)
               and a.startsAt < :to and a.endsAt > :from and a.id <> :ignoredId""")
-    boolean isClientBusy(UUID clientId, Instant from, Instant to, UUID ignoredId);
+    boolean isClientBusy(Collection<UUID> clientIds, Instant from, Instant to, UUID ignoredId);
 
     @Query("""
             select distinct a.unitId from Appointment a join a.items i
@@ -73,6 +75,24 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID>,
     List<Appointment> findOpenStarting(UUID unitId, Instant after, Instant until);
 
     boolean existsByClientId(UUID clientId);
+
+    /** O que ainda vai acontecer ou está acontecendo. */
+    @Query("""
+            select a from Appointment a
+            where a.clientId in :clientIds and a.status in (PENDING, CONFIRMED, IN_PROGRESS) and a.endsAt > :now""")
+    Page<Appointment> findUpcoming(Collection<UUID> clientIds, Instant now, Pageable pageable);
+
+    @Query("""
+            select a from Appointment a
+            where a.clientId in :clientIds
+              and (a.status not in (PENDING, CONFIRMED, IN_PROGRESS) or a.endsAt <= :now)""")
+    Page<Appointment> findPast(Collection<UUID> clientIds, Instant now, Pageable pageable);
+
+    /** Pedidos que passaram do horário sem resposta não contam. */
+    @Query("""
+            select count(a) from Appointment a
+            where a.clientId in :clientIds and a.requestedAt is not null and a.startsAt > :now""")
+    long countRequested(Collection<UUID> clientIds, Instant now);
 
     @Query("select count(a) from Appointment a where a.clientId in :clientIds and a.status in (PENDING, CONFIRMED)")
     long countOpen(Collection<UUID> clientIds);

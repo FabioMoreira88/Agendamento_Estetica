@@ -14,4 +14,5 @@ public record ServiceDetails(
         int bufferMinutes,
         BigDecimal price,
         ServiceCosts costs,
-        Set<UUID> resourceTypeIds) {}
+        Set<UUID> resourceTypeIds,
+        boolean onlineBooking) {}

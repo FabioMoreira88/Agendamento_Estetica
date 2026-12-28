@@ -89,11 +89,22 @@ public class ClientPackageService {
                 : Sort.by(Sort.Direction.DESC, "soldOn", "id");
         Page<ClientPackage> found =
                 packages.findAll(filter.toSpecification(scope, units.findAll()), PageRequest.of(page, size, sort));
-        Map<UUID, ClientPackageDtos.Response> responses = mapper.toResponses(
-                found.getContent(),
-                sales.findByPackages(
-                        found.getContent().stream().map(ClientPackage::getId).toList()));
+        Map<UUID, ClientPackageDtos.Response> responses = toResponses(found.getContent());
         return PageResponse.of(found, sold -> responses.get(sold.getId()));
+    }
+
+    /** Os pacotes de quem chama, dos mais novos para os mais antigos. */
+    @Transactional(readOnly = true)
+    public List<ClientPackageDtos.Response> listOwn() {
+        List<ClientPackage> own = packages.findByClientIdInOrderBySoldOnDescIdDesc(
+                clients.requireOwn().ids());
+        Map<UUID, ClientPackageDtos.Response> responses = toResponses(own);
+        return own.stream().map(sold -> responses.get(sold.getId())).toList();
+    }
+
+    private Map<UUID, ClientPackageDtos.Response> toResponses(List<ClientPackage> found) {
+        return mapper.toResponses(
+                found, sales.findByPackages(found.stream().map(ClientPackage::getId).toList()));
     }
 
     /** Quem vende em uma unidade também atende clientes que compraram em outra. */

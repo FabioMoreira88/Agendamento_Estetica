@@ -8,6 +8,7 @@ import com.agendamentoestetica.scheduling.service.AvailabilityService;
 import com.agendamentoestetica.scheduling.specification.AppointmentFilter;
 import com.agendamentoestetica.shared.dto.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -58,13 +59,19 @@ public class AppointmentController {
             @RequestParam(required = false) UUID professionalId,
             @RequestParam(required = false) UUID clientId,
             @RequestParam(required = false) AppointmentStatus status,
+            @Parameter(description = "Verdadeiro só para os pedidos do aplicativo que esperam resposta")
+                    @RequestParam(defaultValue = "false")
+                    boolean requested,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to,
             @RequestParam(defaultValue = "false") boolean newestFirst,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return appointments.list(
-                new AppointmentFilter(unitId, professionalId, clientId, status, from, to), newestFirst, page, size);
+                new AppointmentFilter(unitId, professionalId, clientId, status, requested, from, to),
+                newestFirst,
+                page,
+                size);
     }
 
     @GetMapping("/appointments/{id}")

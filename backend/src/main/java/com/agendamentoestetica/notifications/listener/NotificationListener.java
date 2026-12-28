@@ -50,12 +50,13 @@ public class NotificationListener {
         UnitSummary unit = unit(scheduled.unitId());
         NotificationType type =
                 switch (scheduled.change()) {
-                    case BOOKED -> NotificationType.APPOINTMENT_BOOKED;
+                    case REQUESTED, BOOKED -> NotificationType.APPOINTMENT_BOOKED;
                     case CONFIRMED -> NotificationType.APPOINTMENT_CONFIRMED;
                     case RESCHEDULED -> NotificationType.APPOINTMENT_RESCHEDULED;
                 };
         NotificationText text =
                 switch (scheduled.change()) {
+                    case REQUESTED -> NotificationText.REQUESTED;
                     case BOOKED -> NotificationText.BOOKED;
                     case CONFIRMED -> NotificationText.CONFIRMED;
                     case RESCHEDULED -> NotificationText.RESCHEDULED;

@@ -44,6 +44,8 @@ public class OfferedService extends BaseEntity {
     @BatchSize(size = 100)
     private Set<UUID> resourceTypeIds = new HashSet<>();
 
+    private boolean onlineBooking;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -61,6 +63,7 @@ public class OfferedService extends BaseEntity {
         bufferMinutes = details.bufferMinutes();
         price = details.price();
         costs = details.costs();
+        onlineBooking = details.onlineBooking();
         if (!resourceTypeIds.equals(details.resourceTypeIds())) {
             resourceTypeIds.clear();
             resourceTypeIds.addAll(details.resourceTypeIds());
@@ -76,7 +79,8 @@ public class OfferedService extends BaseEntity {
                 bufferMinutes,
                 price,
                 costs,
-                Set.copyOf(resourceTypeIds));
+                Set.copyOf(resourceTypeIds),
+                onlineBooking);
     }
 
     public void setActive(boolean active) {

@@ -83,7 +83,7 @@ public class CalendarService {
         requireRange(from, to, MAX_DETAILED_DAYS);
         View view = requireView(unitId, professionalId);
         ZoneId zone = view.zone();
-        AppointmentFilter filter = new AppointmentFilter(unitId, view.professionalId(), null, null, from, to);
+        AppointmentFilter filter = new AppointmentFilter(unitId, view.professionalId(), null, null, false, from, to);
         List<Appointment> found =
                 appointments.findAll(filter.toSpecification(view.reach(), List.of(view.unit()))).stream()
                         .filter(appointment -> appointment.getStatus().occupiesTime())

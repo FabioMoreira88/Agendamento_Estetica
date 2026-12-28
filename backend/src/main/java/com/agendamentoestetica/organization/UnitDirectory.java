@@ -15,4 +15,7 @@ public interface UnitDirectory {
 
     /** Todas as unidades ativas, por nome. */
     List<UnitSummary> findActive();
+
+    /** Telefone e endereço de cada unidade encontrada. */
+    List<UnitContact> findContacts(Collection<UUID> ids);
 }

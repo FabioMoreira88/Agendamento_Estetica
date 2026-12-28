@@ -174,7 +174,10 @@ function Services() {
                           Desativado
                         </Badge>
                       )}
-                      <span className="block text-muted-foreground">{service.category.name}</span>
+                      <span className="block text-muted-foreground">
+                        {service.category.name}
+                        {!service.onlineBooking && ", só pela recepção"}
+                      </span>
                     </TableCell>
                     <TableCell>
                       {formatDuration(service.durationMinutes)}

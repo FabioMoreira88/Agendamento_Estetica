@@ -29,7 +29,9 @@ public final class ServiceDtos {
             @Min(0) @Max(240) @Schema(description = "Intervalo depois do atendimento") int bufferMinutes,
             @NotNull @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal price,
             @Valid ServiceCosts costs,
-            @Size(max = 10) Set<@NotNull UUID> resourceTypeIds) {}
+            @Size(max = 10) Set<@NotNull UUID> resourceTypeIds,
+            @Schema(description = "Se o cliente marca pelo aplicativo. Ausente significa que sim")
+                    Boolean onlineBooking) {}
 
     @Schema(name = "UpdateServiceRequest", description = "Campos ausentes ficam como estão")
     public record UpdateRequest(
@@ -42,6 +44,7 @@ public final class ServiceDtos {
             @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal price,
             @Valid @Schema(description = "Substitui custo e comissão juntos") ServiceCosts costs,
             @Size(max = 10) @Schema(description = "Substitui a lista inteira") Set<@NotNull UUID> resourceTypeIds,
+            Boolean onlineBooking,
             Boolean active) {}
 
     @Schema(name = "LabelReference")
@@ -60,6 +63,8 @@ public final class ServiceDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal price,
             @Schema(description = "Só para quem pode editar o catálogo") ServiceCosts costs,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<LabelReference> resourceTypes,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Se o cliente marca pelo aplicativo")
+                    boolean onlineBooking,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean active,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {}
 }

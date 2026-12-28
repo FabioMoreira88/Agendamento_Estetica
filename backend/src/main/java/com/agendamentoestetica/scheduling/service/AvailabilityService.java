@@ -8,6 +8,7 @@ import com.agendamentoestetica.scheduling.dto.AppointmentDtos;
 import com.agendamentoestetica.scheduling.dto.Plan;
 import com.agendamentoestetica.scheduling.dto.PlannedItem;
 import com.agendamentoestetica.scheduling.dto.RequestedService;
+import com.agendamentoestetica.scheduling.entity.Appointment;
 import com.agendamentoestetica.scheduling.entity.AppointmentItem;
 import com.agendamentoestetica.scheduling.mapper.AppointmentMapper;
 import com.agendamentoestetica.scheduling.repository.AppointmentRepository;
@@ -29,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AvailabilityService {
 
-    private static final int SLOT_MINUTES = 15;
+    static final int SLOT_MINUTES = 15;
     private static final int SLOTS_IN_A_DAY = 24 * 60 / SLOT_MINUTES;
 
     private final AppointmentRepository appointments;
@@ -49,22 +50,37 @@ public class AvailabilityService {
     public List<AppointmentDtos.Slot> search(AppointmentDtos.AvailabilityRequest request) {
         AppointmentAccess.requireManage(request.unitId());
         UnitSummary unit = requireActiveUnit(request.unitId());
-        List<AppointmentItem> booked = request.appointmentId() == null
-                ? List.of()
+        Appointment rescheduled = request.appointmentId() == null
+                ? null
                 : appointments
                         .findById(request.appointmentId())
                         .filter(appointment -> appointment.getUnitId().equals(unit.id()))
-                        .orElseThrow(() -> ApiException.notFound("Agendamento não encontrado."))
-                        .getItems();
-        List<RequestedService> services = toRequested(request.items(), booked);
-        DayAgenda agenda = agendas.read(
-                unit,
-                request.date(),
-                request.appointmentId() == null ? DayAgendaReader.NONE : request.appointmentId());
+                        .orElseThrow(() -> ApiException.notFound("Agendamento não encontrado."));
+        return find(unit, request.date(), request.items(), rescheduled, Instant.now());
+    }
+
+    /**
+     * Não confere permissões.
+     *
+     * @param rescheduled agendamento que está sendo remarcado, ou nulo
+     * @param earliest o primeiro instante que pode ser oferecido
+     */
+    @Transactional(readOnly = true)
+    public List<AppointmentDtos.Slot> find(
+            UnitSummary unit,
+            LocalDate date,
+            List<AppointmentDtos.ServiceChoice> choices,
+            Appointment rescheduled,
+            Instant earliest) {
+        List<RequestedService> services =
+                toRequested(choices, rescheduled == null ? List.of() : rescheduled.getItems());
+        DayAgenda agenda =
+                agendas.read(unit, date, rescheduled == null ? DayAgendaReader.NONE : rescheduled.getId());
         Map<UUID, String> names = agenda.professionals().stream()
                 .collect(Collectors.toMap(professional -> professional.id(), professional -> professional.name()));
         ZoneId zone = agenda.zone();
-        return starts(request.date(), zone)
+        return starts(date, zone)
+                .filter(start -> !start.isBefore(earliest))
                 .map(start -> agenda.plan(start, services))
                 .filter(Plan::fits)
                 .map(plan -> new AppointmentDtos.Slot(

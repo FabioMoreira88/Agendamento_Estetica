@@ -289,7 +289,7 @@ class WhatsAppApiTests {
     @Test
     void theTextsAreSubmittedOnceAndFollowed() throws Exception {
         send(get(TEXTS), "notification:manage@" + unit).andExpect(status().isForbidden());
-        send(get(TEXTS), ADMIN).andExpect(jsonPath("$.length()").value(9));
+        send(get(TEXTS), ADMIN).andExpect(jsonPath("$.length()").value(10));
         send(post(TEXTS + "/submission"), ADMIN)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].status").value("IN_REVIEW"));
@@ -302,7 +302,7 @@ class WhatsAppApiTests {
         assertThat(sent.at("/components/0/example/body_text/0").size()).isEqualTo(4);
         assertThat(sent.at("/components/1/text").asString()).hasSizeLessThanOrEqualTo(60);
         send(post(TEXTS + "/submission"), ADMIN).andExpect(status().isConflict());
-        whatsApp.review("horario_marcado_1", "APPROVED");
+        whatsApp.review("pedido_recebido_1", "APPROVED");
         send(get(TEXTS), ADMIN).andExpect(jsonPath("$[0].status").value("APPROVED"));
     }
 

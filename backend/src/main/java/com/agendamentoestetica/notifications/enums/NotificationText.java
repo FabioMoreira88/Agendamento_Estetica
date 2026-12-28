@@ -10,6 +10,12 @@ import java.util.List;
  * versão nova precisa de outra aprovação.
  */
 public enum NotificationText {
+    REQUESTED(
+            "pedido_recebido_1",
+            "Pedido de horário recebido",
+            "Recebemos seu pedido de horário na unidade %s para %s. Avisaremos quando ele for confirmado.",
+            Example.UNIT,
+            Example.MOMENT),
     BOOKED(
             "horario_marcado_1",
             "Horário marcado",

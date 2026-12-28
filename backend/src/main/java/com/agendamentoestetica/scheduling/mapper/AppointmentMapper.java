@@ -154,6 +154,7 @@ public class AppointmentMapper {
                         .toList(),
                 appointment.getTotalPrice(),
                 appointment.getNotes(),
+                appointment.getRequestedAt(),
                 appointment.getStatus().next().stream()
                         .filter(reach.permitted(appointment)::contains)
                         .filter(status -> isTimely(status, appointment, zone))

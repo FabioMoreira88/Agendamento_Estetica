@@ -1,11 +1,13 @@
 package com.agendamentoestetica.catalog.service;
 
 import com.agendamentoestetica.catalog.BookableService;
+import com.agendamentoestetica.catalog.OnlineService;
 import com.agendamentoestetica.catalog.ResourceSummary;
 import com.agendamentoestetica.catalog.ServiceCatalog;
 import com.agendamentoestetica.catalog.ServiceCommission;
 import com.agendamentoestetica.catalog.ServiceSummary;
 import com.agendamentoestetica.catalog.dto.ServiceDetails;
+import com.agendamentoestetica.catalog.entity.OfferedService;
 import com.agendamentoestetica.catalog.entity.Resource;
 import com.agendamentoestetica.catalog.entity.ServiceCategory;
 import com.agendamentoestetica.catalog.entity.ServiceCosts;
@@ -57,6 +59,26 @@ public class ServiceCatalogService implements ServiceCatalog {
                             details.price(),
                             details.resourceTypeIds(),
                             service.isActive());
+                })
+                .toList();
+    }
+
+    @Override
+    public List<OnlineService> findOnline() {
+        List<OfferedService> found = services.findByActiveTrueAndOnlineBookingTrueOrderByName();
+        Map<UUID, String> categoryNames = findCategoryNames(found.stream()
+                .map(service -> service.getDetails().categoryId())
+                .collect(Collectors.toSet()));
+        return found.stream()
+                .map(service -> {
+                    ServiceDetails details = service.getDetails();
+                    return new OnlineService(
+                            service.getId(),
+                            details.name(),
+                            details.description(),
+                            categoryNames.get(details.categoryId()),
+                            details.durationMinutes(),
+                            details.price());
                 })
                 .toList();
     }

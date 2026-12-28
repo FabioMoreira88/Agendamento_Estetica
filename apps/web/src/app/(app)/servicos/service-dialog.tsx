@@ -2,10 +2,11 @@
 
 import { createService, updateService, type CatalogLabel, type Service } from "@agendamento-estetica/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { CheckboxGroup, FormError, SelectField, text, TextAreaField, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -14,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { MONEY_INPUT, parseMoney, toMoneyInput } from "@/lib/format";
 import { COMMISSION_LABELS, type CommissionType } from "@/lib/labels";
 
@@ -32,6 +34,7 @@ export function ServiceDialog({
   onManageCategories: () => void;
   onClose: () => void;
 }) {
+  const id = useId();
   const queryClient = useQueryClient();
   const [commission, setCommission] = useState<string>(service?.costs?.commissionType ?? NO_COMMISSION);
   const required = new Set(service?.resourceTypes.map((type) => type.id));
@@ -53,6 +56,7 @@ export function ServiceDialog({
           commissionValue: parseMoney(text(form, "costs.commissionValue")),
         },
         resourceTypeIds: form.getAll("resourceTypeIds").map(String),
+        onlineBooking: form.has("onlineBooking"),
       };
       if (service) {
         await updateService({
@@ -203,6 +207,17 @@ export function ServiceDialog({
             selected={required}
             empty="Se ele precisar de sala ou equipamento, cadastre antes os tipos em Salas e equipamentos."
           />
+          <div className="flex items-start gap-2 sm:col-span-6">
+            <Checkbox
+              id={`${id}-online`}
+              name="onlineBooking"
+              className="mt-0.5"
+              defaultChecked={service?.onlineBooking ?? true}
+            />
+            <Label htmlFor={`${id}-online`} className="leading-normal">
+              Os clientes veem o preço e marcam este serviço pelo aplicativo
+            </Label>
+          </div>
           {mutation.isError && (
             <div className="sm:col-span-6">
               <FormError error={mutation.error} />

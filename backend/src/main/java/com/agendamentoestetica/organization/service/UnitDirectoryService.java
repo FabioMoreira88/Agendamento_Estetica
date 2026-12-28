@@ -1,5 +1,6 @@
 package com.agendamentoestetica.organization.service;
 
+import com.agendamentoestetica.organization.UnitContact;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.organization.entity.Unit;
@@ -41,6 +42,13 @@ public class UnitDirectoryService implements UnitDirectory {
     public List<UnitSummary> findActive() {
         return units.findByActiveTrueOrderByName().stream()
                 .map(UnitDirectoryService::toSummary)
+                .toList();
+    }
+
+    @Override
+    public List<UnitContact> findContacts(Collection<UUID> ids) {
+        return units.findAllById(ids).stream()
+                .map(unit -> new UnitContact(unit.getId(), unit.getPhone(), unit.getAddress()))
                 .toList();
     }
 

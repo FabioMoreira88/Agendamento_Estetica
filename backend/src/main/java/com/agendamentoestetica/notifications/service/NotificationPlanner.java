@@ -81,6 +81,10 @@ public class NotificationPlanner {
         Instant until = now.plus(Duration.ofHours(hoursBefore)).plus(LONGEST_ADVANCE);
         for (BookedAppointment appointment : appointments.findUpcoming(unit.id(), now, until)) {
             Instant due = ContactHours.reminderTime(appointment.startsAt(), hoursBefore, zone);
+            // Lembrar de um horário que a recepção ainda não confirmou daria a certeza que o cliente não tem.
+            if (appointment.requested()) {
+                continue;
+            }
             // Quem marcou ou remarcou em cima da hora acabou de receber o horário.
             if (now.isBefore(due)
                     || !notifications.findNotified(appointment.id(), TELLS_THE_TIME, due).isEmpty()) {

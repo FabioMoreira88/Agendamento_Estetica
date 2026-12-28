@@ -18,6 +18,7 @@ export type PermissionCode =
   | "appointment:read"
   | "appointment:manage"
   | "appointment:own"
+  | "online-booking:manage"
   | "health-record:manage"
   | "health-record:own"
   | "sale:read"
