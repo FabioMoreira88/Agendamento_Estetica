@@ -58,8 +58,13 @@ function ClientDetails({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={data.name} description={`Cliente desde ${formatDay(data.createdAt)}`}>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!data.active && <Badge variant="outline">Desativado</Badge>}
+          {can(profile, "health-record:manage") && (
+            <Button variant="outline" asChild>
+              <Link href={`/clientes/${id}/saude`}>Ficha de saúde</Link>
+            </Button>
+          )}
           {editable && (
             <>
               <Button

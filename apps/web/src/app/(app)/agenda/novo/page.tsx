@@ -2,10 +2,10 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader, RequirePermission } from "@/components/page";
 import { readBookingLink } from "@/lib/appointments";
 import { AppointmentForm } from "../appointment-form";
-import { BackLink } from "../back-link";
 
 export default function NewAppointmentPage() {
   return (

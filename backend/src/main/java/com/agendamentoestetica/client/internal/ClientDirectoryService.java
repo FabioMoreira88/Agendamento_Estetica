@@ -13,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 class ClientDirectoryService implements ClientDirectory {
 
     private final ClientRepository clients;
+    private final ClientConsentRepository consents;
 
-    ClientDirectoryService(ClientRepository clients) {
+    ClientDirectoryService(ClientRepository clients, ClientConsentRepository consents) {
         this.clients = clients;
+        this.consents = consents;
     }
 
     @Override
@@ -23,6 +25,12 @@ class ClientDirectoryService implements ClientDirectory {
         return clients.findAllById(ids).stream()
                 .map(ClientDirectoryService::toSummary)
                 .toList();
+    }
+
+    @Override
+    public boolean allowsHealthData(UUID clientId) {
+        return consents.findByClientIdAndTypeAndRevokedAtIsNull(clientId, ConsentType.HEALTH_DATA)
+                .isPresent();
     }
 
     private static ClientSummary toSummary(Client client) {

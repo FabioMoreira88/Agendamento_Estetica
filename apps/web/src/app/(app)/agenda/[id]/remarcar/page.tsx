@@ -3,11 +3,11 @@
 import { getAppointment } from "@agendamento-estetica/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { LoadError, PageHeader, RequirePermission } from "@/components/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatLocalDateTime } from "@/lib/format";
 import { AppointmentForm } from "../../appointment-form";
-import { BackLink } from "../../back-link";
 
 export default function ReschedulePage() {
   const { id } = useParams<{ id: string }>();

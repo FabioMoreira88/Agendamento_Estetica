@@ -1,4 +1,4 @@
-import type { Appointment, ConsentTerm, RoleInUnit, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, ConsentTerm, HealthRecordVersion, RoleInUnit, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -16,6 +16,7 @@ export type ConsentType = ConsentTerm["type"];
 
 export const CONSENT_LABELS: Record<ConsentType, string> = {
   DATA_USE: "Uso de dados pessoais",
+  HEALTH_DATA: "Dados de saúde",
   IMAGE_USE: "Uso de imagem",
   MARKETING: "Mensagens de divulgação",
 };
@@ -63,6 +64,14 @@ export const DAY_PERIOD_LABELS: Record<DayPeriod, string> = {
   EVENING: "Noite, a partir das 18h",
 };
 
+export type Pregnancy = NonNullable<HealthRecordVersion["pregnancy"]>;
+
+export const PREGNANCY_LABELS: Record<Pregnancy, string> = {
+  NO: "Não",
+  PREGNANT: "Gestante",
+  BREASTFEEDING: "Amamentando",
+};
+
 export const TIME_ZONES: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (Sul, Sudeste, DF, GO)",
   "America/Bahia": "Bahia",
@@ -104,6 +113,9 @@ export const ACTION_LABELS: Record<string, string> = {
   "client.updated": "Editou o cliente",
   "client.consent_granted": "Registrou o consentimento de",
   "client.consent_revoked": "Registrou a retirada do consentimento de",
+  "client.health_viewed": "Abriu a ficha de saúde de",
+  "client.health_saved": "Salvou a ficha de saúde de",
+  "client.health_erased": "Apagou a ficha de saúde de",
   "consent_term.published": "Publicou um termo de consentimento",
   "professional.created": "Cadastrou o profissional",
   "professional.updated": "Editou o profissional",
