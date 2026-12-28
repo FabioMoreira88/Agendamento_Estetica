@@ -148,6 +148,10 @@ export function AppointmentForm({
   }
   if (!services.data || !professionals.data) return <Skeleton className="h-96 w-full" />;
 
+  /** Antes de escolher o serviço, qualquer pessoa da unidade pode ser escolhida. */
+  const professionalsFor = (serviceId: string) =>
+    professionals.data.filter((option) => !serviceId || option.services.some(({ id }) => id === serviceId));
+
   return (
     <>
       <form
@@ -188,7 +192,7 @@ export function AppointmentForm({
           <fieldset className="grid grid-cols-1 gap-3">
             <legend className="mb-1.5 text-sm font-medium">Serviços, na ordem em que serão feitos</legend>
             {items.map(({ key, serviceId, professionalId }, index) => {
-              const able = professionals.data.filter((option) => option.services.some(({ id }) => id === serviceId));
+              const able = professionalsFor(serviceId);
               return (
                 <div key={key} className="flex items-end gap-2 rounded-md border p-3">
                   <div className="grid min-w-0 grow grid-cols-1 gap-3 sm:grid-cols-2">
@@ -198,7 +202,12 @@ export function AppointmentForm({
                       name={`service-${key}`}
                       placeholder="Escolha"
                       defaultValue={serviceId}
-                      onValueChange={(id) => changeItem(key, { serviceId: id, professionalId: ANY_PROFESSIONAL })}
+                      onValueChange={(id) => changeItem(key, {
+                          serviceId: id,
+                          professionalId: professionalsFor(id).some((option) => option.id === professionalId)
+                            ? professionalId
+                            : ANY_PROFESSIONAL,
+                        })}
                       options={serviceOptions}
                     />
                     <SelectField
