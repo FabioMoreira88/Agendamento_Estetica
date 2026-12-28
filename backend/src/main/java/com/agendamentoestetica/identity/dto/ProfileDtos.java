@@ -30,7 +30,7 @@ public final class ProfileDtos {
             @NotNull @Schema(description = "Versão lida antes da edição") Long version,
             @Size(min = 1, max = 120) @Pattern(regexp = ".*\\S.*", message = "não deve estar em branco") String name,
             @Schema(description = "Texto vazio remove o telefone")
-                    @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE)
+                    @Pattern(regexp = PhoneFormat.PERSON_REGEX_OR_EMPTY, message = PhoneFormat.PERSON_MESSAGE)
                     @Size(max = 20)
                     String phone) {}
 

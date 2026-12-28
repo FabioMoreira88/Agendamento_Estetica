@@ -4798,7 +4798,7 @@
       "post" : {
         "tags" : [ "Clientes" ],
         "summary" : "Ligar uma conta do aplicativo a um cadastro que já existia",
-        "description" : "A pessoa passa a ver o histórico desse cadastro. Confira antes quem ela é",
+        "description" : "A pessoa passa a ver o histórico desse cadastro, que recebe o nome, o telefone e o e-mail da conta. Confira antes quem ela é",
         "operationId" : "linkClientAccount",
         "parameters" : [ {
           "name" : "accountId",
@@ -8315,7 +8315,7 @@
     "/api/v1/client-accounts/matches" : {
       "get" : {
         "tags" : [ "Clientes" ],
-        "summary" : "Listar as contas do aplicativo parecidas com um cadastro que já existia",
+        "summary" : "Listar as contas do aplicativo com o telefone de um cadastro que já existia",
         "description" : "No máximo 100, das mais antigas para as mais novas",
         "operationId" : "listClientAccountMatches",
         "responses" : {
@@ -10928,7 +10928,7 @@
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "\\+?[0-9 ()-]{8,20}"
+            "pattern" : "[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "roles" : {
             "type" : "array",
@@ -11693,7 +11693,7 @@
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "\\+?[0-9 ()-]{8,20}"
+            "pattern" : "[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "email" : {
             "type" : "string",
@@ -12581,13 +12581,13 @@
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "\\+?[0-9 ()-]{8,20}"
+            "pattern" : "[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "whatsapp" : {
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "\\+?[0-9 ()-]{8,20}"
+            "pattern" : "[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "email" : {
             "type" : "string",
@@ -12620,6 +12620,10 @@
           "allowDuplicatePhone" : {
             "type" : "boolean",
             "description" : "Sem isto, um telefone que já é de outro cliente é recusado com DUPLICATE_PHONE"
+          },
+          "updateExisting" : {
+            "type" : "boolean",
+            "description" : "Sem isto, um e-mail que já é de outro cliente é recusado com DUPLICATE_EMAIL. Com isto, o cadastro que tem o e-mail recebe os campos preenchidos, e nenhum outro é criado"
           }
         },
         "required" : [ "name" ]
@@ -13451,7 +13455,7 @@
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "\\+?[0-9 ()-]{8,20}"
+            "pattern" : "[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "password" : {
             "type" : "string",
@@ -13620,7 +13624,7 @@
             "description" : "Texto vazio remove o telefone",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+            "pattern" : "|[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "active" : {
             "type" : "boolean",
@@ -13801,7 +13805,7 @@
             "description" : "Texto vazio remove o telefone",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+            "pattern" : "|[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "email" : {
             "type" : "string",
@@ -13872,7 +13876,7 @@
             "description" : "Texto vazio remove o telefone",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+            "pattern" : "|[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           }
         },
         "required" : [ "version" ]
@@ -13956,13 +13960,13 @@
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+            "pattern" : "|[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "whatsapp" : {
             "type" : "string",
             "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+            "pattern" : "|[ ()-]*(?:\\+?55[ ()-]*)?[1-9][ ()-]*[1-9][ ()-]*(?:9[ ()-]*(?:[0-9][ ()-]*){8}|[2-5][ ()-]*(?:[0-9][ ()-]*){7})|\\+(?!55)[0-9 ()-]{8,19}"
           },
           "email" : {
             "type" : "string",
@@ -15564,7 +15568,7 @@
       },
       "ClientAccountMatch" : {
         "type" : "object",
-        "description" : "Uma conta do aplicativo e um cadastro que parece ser da mesma pessoa",
+        "description" : "Uma conta do aplicativo e um cadastro com o mesmo telefone",
         "properties" : {
           "accountId" : {
             "type" : "string",
@@ -15577,15 +15581,9 @@
           "client" : {
             "$ref" : "#/components/schemas/ClientSummary",
             "description" : "Cadastro que já existia"
-          },
-          "sameEmail" : {
-            "type" : "boolean"
-          },
-          "samePhone" : {
-            "type" : "boolean"
           }
         },
-        "required" : [ "account", "accountId", "client", "sameEmail", "samePhone" ]
+        "required" : [ "account", "accountId", "client" ]
       },
       "PageResponseCashSession" : {
         "type" : "object",
@@ -16162,7 +16160,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "INVALID_CODE", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "EMAIL_UNAVAILABLE", "POSTAL_CODE_UNAVAILABLE", "INTERNAL_ERROR" ]
+            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "INVALID_CODE", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "DUPLICATE_EMAIL", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "EMAIL_UNAVAILABLE", "POSTAL_CODE_UNAVAILABLE", "INTERNAL_ERROR" ]
           },
           "fields" : {
             "type" : "array",

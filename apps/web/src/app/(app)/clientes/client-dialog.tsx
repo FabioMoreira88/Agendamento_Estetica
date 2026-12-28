@@ -12,6 +12,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Label } from "@/components/ui/label";
 import { toProblem } from "@/lib/problem";
 
+/** O que a pessoa já confirmou depois de um aviso. */
+type Confirmed = { allowDuplicatePhone: boolean; updateExisting: boolean };
+
 export function ClientDialog({
   client,
   onClose,
@@ -24,7 +27,7 @@ export function ClientDialog({
   const id = useId();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: async ({ form, allowDuplicatePhone }: { form: FormData; allowDuplicatePhone: boolean }) => {
+    mutationFn: async ({ form, ...confirmed }: { form: FormData } & Confirmed) => {
       const body = {
         name: text(form, "name"),
         cpf: text(form, "cpf"),
@@ -36,7 +39,7 @@ export function ClientDialog({
         notes: text(form, "notes"),
         whatsappNotices: form.has("whatsappNotices"),
         address: readAddress(form),
-        allowDuplicatePhone,
+        allowDuplicatePhone: confirmed.allowDuplicatePhone,
       };
       if (client) {
         const { data } = await updateClient({
@@ -52,18 +55,26 @@ export function ClientDialog({
           phone: body.phone || undefined,
           whatsapp: body.whatsapp || undefined,
           birthDate: body.birthDate || undefined,
+          updateExisting: confirmed.updateExisting,
         },
         throwOnError: true,
       });
       return data;
     },
-    onSuccess: (saved) => {
-      toast.success(client ? "Cliente salvo" : "Cliente cadastrado");
+    onSuccess: (saved, { updateExisting }) => {
+      toast.success(client ? "Cliente salvo" : updateExisting ? "Cadastro atualizado" : "Cliente cadastrado");
       onSaved(saved);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["clients"] }),
   });
-  const duplicatePhone = mutation.isError && toProblem(mutation.error).code === "DUPLICATE_PHONE";
+  const problem = mutation.isError ? toProblem(mutation.error).code : undefined;
+  const duplicatePhone = problem === "DUPLICATE_PHONE";
+  const duplicateEmail = problem === "DUPLICATE_EMAIL";
+  // Quem confirmou o e-mail ainda pode precisar confirmar o telefone, então uma resposta não apaga a outra.
+  const confirmed: Confirmed = {
+    allowDuplicatePhone: duplicatePhone || !!mutation.variables?.allowDuplicatePhone,
+    updateExisting: !client && (duplicateEmail || !!mutation.variables?.updateExisting),
+  };
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -75,11 +86,11 @@ export function ClientDialog({
           method="post"
           autoComplete="off"
           className="grid gap-4 sm:grid-cols-6"
-          // Mudar o telefone depois do aviso pede uma nova conferência.
-          onChange={() => duplicatePhone && mutation.reset()}
+          // Mudar os dados depois do aviso pede uma nova conferência.
+          onChange={() => (confirmed.allowDuplicatePhone || confirmed.updateExisting) && mutation.reset()}
           onSubmit={(event) => {
             event.preventDefault();
-            mutation.mutate({ form: new FormData(event.currentTarget), allowDuplicatePhone: duplicatePhone });
+            mutation.mutate({ form: new FormData(event.currentTarget), ...confirmed });
           }}
         >
           <TextField
@@ -172,6 +183,13 @@ export function ClientDialog({
           {mutation.isError && (
             <div className="sm:col-span-6">
               <FormError error={mutation.error} />
+              {duplicateEmail && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {client
+                    ? "Cada e-mail fica em um cadastro só. Use outro ou deixe em branco."
+                    : "Se for a mesma pessoa, atualize o cadastro dela com o que você preencheu. Se não for, use outro e-mail ou deixe em branco."}
+                </p>
+              )}
               {duplicatePhone && (
                 <p className="mt-2 text-sm text-muted-foreground">
                   Se for outra pessoa que usa o mesmo número, salve mesmo assim.
@@ -184,7 +202,11 @@ export function ClientDialog({
               Cancelar
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
-              {duplicatePhone ? "Salvar mesmo assim" : client ? "Salvar alterações" : "Cadastrar cliente"}
+              {duplicatePhone
+                ? "Salvar mesmo assim"
+                : confirmed.updateExisting
+                  ? "Atualizar o cadastro"
+                  : client ? "Salvar alterações" : "Cadastrar cliente"}
             </Button>
           </DialogFooter>
         </form>

@@ -28,10 +28,26 @@ public class ClientAccount {
     @Column(updatable = false)
     private UUID linkedBy;
 
+    @Column(nullable = false, updatable = false)
+    private boolean alreadyExisted;
+
     protected ClientAccount() {}
 
-    /** @param linkedBy quem da equipe ligou, ou nulo no cadastro criado junto com a conta */
-    public ClientAccount(UUID clientId, UUID userId, UUID linkedBy) {
+    /** O primeiro cadastro da conta, criado com ela ou encontrado pelo e-mail que a pessoa confirmou. */
+    public static ClientAccount first(UUID clientId, UUID userId, boolean alreadyExisted) {
+        ClientAccount account = new ClientAccount(clientId, userId, null);
+        account.alreadyExisted = alreadyExisted;
+        return account;
+    }
+
+    /** @param linkedBy quem da equipe ligou */
+    public static ClientAccount linked(UUID clientId, UUID userId, UUID linkedBy) {
+        ClientAccount account = new ClientAccount(clientId, userId, linkedBy);
+        account.alreadyExisted = true;
+        return account;
+    }
+
+    private ClientAccount(UUID clientId, UUID userId, UUID linkedBy) {
         this.clientId = clientId;
         this.userId = userId;
         this.linkedBy = linkedBy;
@@ -57,6 +73,10 @@ public class ClientAccount {
 
     public Instant getLinkedAt() {
         return linkedAt;
+    }
+
+    public boolean isAlreadyExisted() {
+        return alreadyExisted;
     }
 
     public UUID getLinkedBy() {

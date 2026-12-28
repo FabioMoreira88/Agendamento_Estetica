@@ -14,13 +14,11 @@ public final class ClientAccountDtos {
 
     @Schema(
             name = "ClientAccountMatch",
-            description = "Uma conta do aplicativo e um cadastro que parece ser da mesma pessoa")
+            description = "Uma conta do aplicativo e um cadastro com o mesmo telefone")
     public record MatchResponse(
             @Schema(requiredMode = REQUIRED) UUID accountId,
             @Schema(requiredMode = REQUIRED, description = "Cadastro criado com a conta") ClientDtos.Summary account,
-            @Schema(requiredMode = REQUIRED, description = "Cadastro que já existia") ClientDtos.Summary client,
-            @Schema(requiredMode = REQUIRED) boolean sameEmail,
-            @Schema(requiredMode = REQUIRED) boolean samePhone) {}
+            @Schema(requiredMode = REQUIRED, description = "Cadastro que já existia") ClientDtos.Summary client) {}
 
     @Schema(name = "ClientAccountStatus")
     public record StatusResponse(

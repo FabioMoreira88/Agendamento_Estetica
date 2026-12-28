@@ -12,6 +12,9 @@ public interface ClientRepository extends JpaRepository<Client, UUID>, JpaSpecif
 
     Optional<Client> findByCpf(String cpf);
 
+    @Query("SELECT c FROM Client c WHERE lower(c.email) = lower(:email)")
+    Optional<Client> findByEmail(String email);
+
     @Query("SELECT c FROM Client c WHERE c.phoneDigits = :digits OR c.whatsappDigits = :digits ORDER BY c.name")
     List<Client> findByAnyPhone(String digits);
 }

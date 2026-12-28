@@ -115,11 +115,14 @@ function Content({ details }: { details: Details }) {
                 <div>
                   <p className="font-medium">{item.service.name}</p>
                   <p className="text-sm text-muted-foreground tabular-nums">
-                    {formatTime(item.startsAt)} às {formatTime(item.endsAt)}, com {item.professional.name}
+                    {formatTime(item.startsAt)} às {formatTime(item.endsAt)}
                   </p>
                   {item.resources.length > 0 && (
                     <p className="text-sm text-muted-foreground">{item.resources.join(", ")}</p>
                   )}
+                  <dl className="mt-2">
+                    <Detail label="Profissional responsável" value={item.professional.name} />
+                  </dl>
                 </div>
                 <p className="tabular-nums">{formatMoney(item.price)}</p>
               </li>

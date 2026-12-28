@@ -17,10 +17,6 @@ public interface ClientAccountRepository extends JpaRepository<ClientAccount, UU
         UUID getAccountClientId();
 
         UUID getClientId();
-
-        boolean getSameEmail();
-
-        boolean getSamePhone();
     }
 
     List<ClientAccount> findByUserIdOrderByLinkedAtAsc(UUID userId);
@@ -29,16 +25,13 @@ public interface ClientAccountRepository extends JpaRepository<ClientAccount, UU
     @Query("select a from ClientAccount a where a.userId = :userId order by a.linkedAt")
     List<ClientAccount> findByUserForChange(UUID userId);
 
-    /** Cadastros ativos e sem conta com o mesmo e-mail ou telefone de uma conta, que ninguém conferiu ainda. */
+    /** Cadastros ativos e sem conta com o mesmo telefone de uma conta, que ninguém conferiu ainda. */
     @Query(value = """
-            SELECT a.user_id AS userId, a.client_id AS accountClientId, other.id AS clientId,
-                coalesce(lower(other.email) = lower(own.email), false) AS sameEmail,
-                coalesce(own.phone_digits IN (other.phone_digits, other.whatsapp_digits), false) AS samePhone
+            SELECT a.user_id AS userId, a.client_id AS accountClientId, other.id AS clientId
             FROM client_account a
             JOIN client own ON own.id = a.client_id
             JOIN client other ON other.id <> own.id AND other.active
-                AND (lower(other.email) = lower(own.email) OR other.phone_digits = own.phone_digits
-                    OR other.whatsapp_digits = own.phone_digits)
+                AND (other.phone_digits = own.phone_digits OR other.whatsapp_digits = own.phone_digits)
             WHERE a.linked_by IS NULL AND own.active
                 AND NOT EXISTS (SELECT 1 FROM client_account linked WHERE linked.client_id = other.id)
                 AND NOT EXISTS (SELECT 1 FROM client_account second

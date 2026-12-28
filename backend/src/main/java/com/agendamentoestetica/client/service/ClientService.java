@@ -70,6 +70,15 @@ public class ClientService {
                 optional(request.preferences()),
                 optional(request.notes()),
                 request.whatsappNotices());
+        Client known = details.email() == null
+                ? null
+                : clients.findByEmail(details.email()).orElse(null);
+        if (known != null) {
+            if (!request.updateExisting()) {
+                throw duplicateEmail(known);
+            }
+            return save(known, known.getDetails().completedWith(details), true, request.allowDuplicatePhone());
+        }
         requireFreeCpf(details.cpf(), null);
         if (!request.allowDuplicatePhone()) {
             requireNewPhones(details, null);
@@ -96,16 +105,29 @@ public class ClientService {
                 edited(request.preferences(), before.preferences()),
                 edited(request.notes(), before.notes()),
                 request.whatsappNotices() == null ? before.whatsappNotices() : request.whatsappNotices());
+        if (after.email() != null && !after.email().equalsIgnoreCase(before.email())) {
+            clients.findByEmail(after.email()).ifPresent(other -> {
+                throw duplicateEmail(other);
+            });
+        }
+        boolean active = request.active() == null ? client.isActive() : request.active();
+        return save(client, after, active, request.allowDuplicatePhone());
+    }
+
+    private ClientDtos.Response save(
+            Client client, ClientDetails after, boolean active, boolean allowDuplicatePhone) {
+        UUID id = client.getId();
+        ClientDetails before = client.getDetails();
         requireFreeCpf(after.cpf(), id);
         boolean phonesChanged = !Objects.equals(before.phone(), after.phone())
                 || !Objects.equals(before.whatsapp(), after.whatsapp());
-        if (phonesChanged && !request.allowDuplicatePhone()) {
+        if (phonesChanged && !allowDuplicatePhone) {
             requireNewPhones(after, id);
         }
 
         boolean wasActive = client.isActive();
         client.update(after);
-        client.setActive(request.active() == null ? wasActive : request.active());
+        client.setActive(active);
         clients.flush();
 
         Map<String, AuditEntry.Change> changes = AuditChanges.withoutValues(
@@ -130,6 +152,10 @@ public class ClientService {
         clients.findByCpf(cpf).filter(other -> !other.getId().equals(ownId)).ifPresent(other -> {
             throw ApiException.conflict("Este CPF já é de " + other.getName() + ".");
         });
+    }
+
+    private static ApiException duplicateEmail(Client other) {
+        return new ApiException(ErrorCode.DUPLICATE_EMAIL, "Este e-mail já é de " + other.getName() + ".");
     }
 
     /** Só um aviso: pessoas da mesma família podem usar o mesmo telefone. */

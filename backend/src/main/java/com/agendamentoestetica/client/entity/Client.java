@@ -80,6 +80,13 @@ public class Client extends BaseEntity {
                 name, cpf, phone, whatsapp, email, birthDate, address, preferences, notes, whatsappNotices);
     }
 
+    /** A pessoa abriu uma conta no aplicativo: valem os dados que ela informou, e um pedido de exclusão antigo cai. */
+    public void adoptedBy(String name, String phone, String email) {
+        update(getDetails().withContact(name, phone, email));
+        active = true;
+        deletionRequestedAt = null;
+    }
+
     /** Marca o cadastro para a gerência decidir o que precisa ser guardado. */
     public void requestDeletion() {
         deletionRequestedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);

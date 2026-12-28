@@ -31,7 +31,7 @@ public class ClientAccountController {
     @GetMapping("/client-accounts/matches")
     @Operation(
             operationId = "listClientAccountMatches",
-            summary = "Listar as contas do aplicativo parecidas com um cadastro que já existia",
+            summary = "Listar as contas do aplicativo com o telefone de um cadastro que já existia",
             description = "No máximo 100, das mais antigas para as mais novas")
     public List<ClientAccountDtos.MatchResponse> matches() {
         return accounts.matches();
@@ -47,7 +47,8 @@ public class ClientAccountController {
     @Operation(
             operationId = "linkClientAccount",
             summary = "Ligar uma conta do aplicativo a um cadastro que já existia",
-            description = "A pessoa passa a ver o histórico desse cadastro. Confira antes quem ela é")
+            description = "A pessoa passa a ver o histórico desse cadastro, que recebe o nome, o telefone e o e-mail "
+                    + "da conta. Confira antes quem ela é")
     public ClientAccountDtos.StatusResponse link(
             @PathVariable UUID accountId, @Valid @RequestBody ClientAccountDtos.ReviewRequest request) {
         return accounts.link(accountId, request.clientId());

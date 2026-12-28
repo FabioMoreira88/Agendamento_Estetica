@@ -1,6 +1,6 @@
 # 27. Conta do cliente
 
-Data: 2026-12-28. Situação: aceita.
+Data: 2026-12-28. Situação: aceita, alterada em parte pelo [ADR 0034](0034-email-identifica-o-cliente.md).
 
 ## Decisão
 

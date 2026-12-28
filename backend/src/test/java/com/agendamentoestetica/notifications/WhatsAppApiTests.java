@@ -135,6 +135,7 @@ class WhatsAppApiTests {
 
     @Test
     void whoDidNotAcceptIsToldByEmail() throws Exception {
+        address = "bia-" + UUID.randomUUID() + "@teste.local";
         client = createClient(false);
         book(14);
         dispatcher.dispatch(100);

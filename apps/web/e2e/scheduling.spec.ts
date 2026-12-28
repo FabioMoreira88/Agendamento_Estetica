@@ -70,7 +70,7 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await page.getByRole("button", { name: "Novo cliente" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nome", { exact: true }).fill(names.clara);
-  await dialog.getByLabel("Telefone").fill(`118${String(Date.now()).slice(-8)}`);
+  await dialog.getByLabel("Telefone").fill(`119${String(Date.now()).slice(-8)}`);
   await dialog.getByRole("button", { name: "Cadastrar cliente" }).click();
   await expect(page.getByText(names.clara)).toBeVisible();
   await page.getByRole("combobox", { name: "Serviço 1" }).click();
@@ -93,6 +93,7 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await page.getByRole("button", { name: "Agendar", exact: true }).click();
   await expect(page.getByRole("heading", { name: names.clara })).toBeVisible();
   await expect(page.getByText("Pendente", { exact: true })).toBeVisible();
+  await expect(page.getByText("Profissional responsável").locator("..")).toContainText(names.ana);
   await other.getByRole("button", { name: "Agendar", exact: true }).click();
   await expect(other.getByRole("alert").filter({ hasText: "está livre neste horário" }).or(
     other.getByRole("alert").filter({ hasText: "já tem atendimento neste horário" }),

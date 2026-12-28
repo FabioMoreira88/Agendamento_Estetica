@@ -61,7 +61,8 @@ class HealthRecordApiTests {
     void prepare() throws Exception {
         actorId = jdbc.queryForObject(
                 "SELECT id::text FROM app_user WHERE email = ?::citext", String.class, IntegrationTest.ADMIN_EMAIL);
-        client = create("/api/v1/clients", "{'name': 'Clara', 'phone': '11%d'}".formatted(System.nanoTime() % 1_000_000_000L));
+        long number = System.nanoTime() % 100_000_000L;
+        client = create("/api/v1/clients", "{'name': 'Clara', 'phone': '119%08d'}".formatted(number));
         String term = create("/api/v1/consent-terms", "{'type': 'HEALTH_DATA', 'body': 'Autorizo.'}");
         consent = create("/api/v1/clients/" + client + "/consents", "{'termId': '%s'}".formatted(term));
     }

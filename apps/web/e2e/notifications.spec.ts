@@ -41,7 +41,7 @@ test("mostra o aviso de um horário marcado e deixa a unidade escolher o que avi
     })),
   });
   const client = `Clara ${run}`;
-  const clientId = await send("POST", "/clients", { name: client, phone: `117${String(Date.now()).slice(-8)}` });
+  const clientId = await send("POST", "/clients", { name: client, phone: `119${String(Date.now()).slice(-8)}` });
   const day = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format(
     Date.now() + 3 * 24 * 60 * 60 * 1000,
   );

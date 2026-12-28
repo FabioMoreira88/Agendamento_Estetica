@@ -29,7 +29,7 @@ test("cadastra um pacote, vende, usa uma sessão na chegada, prorroga e cancela 
     unitId,
     periods: days.map((day) => ({ day, startsAt: "00:00", endsAt: "23:59" })),
   });
-  const clientId = await send("POST", "/clients", { name: `Lia ${run}`, phone: `116${String(Date.now()).slice(-8)}` });
+  const clientId = await send("POST", "/clients", { name: `Lia ${run}`, phone: `119${String(Date.now()).slice(-8)}` });
   const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format();
   const appointmentId = await send("POST", "/appointments", {
     unitId,
