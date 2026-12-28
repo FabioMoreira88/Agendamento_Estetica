@@ -1,6 +1,7 @@
 package com.agendamentoestetica.sales.repository;
 
 import com.agendamentoestetica.sales.entity.Deposit;
+import com.agendamentoestetica.sales.enums.DepositStatus;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -15,6 +16,11 @@ import org.springframework.data.jpa.repository.Query;
 public interface DepositRepository extends JpaRepository<Deposit, UUID> {
 
     List<Deposit> findByAppointmentIdOrderByReceivedAtAscIdAsc(UUID appointmentId);
+
+    List<Deposit> findByAppointmentIdInAndStatus(Collection<UUID> appointmentIds, DepositStatus status);
+
+    List<Deposit> findByClientIdInAndStatusOrderByReceivedAtDescIdDesc(
+            Collection<UUID> clientIds, DepositStatus status);
 
     Optional<Deposit> findByRequestId(UUID requestId);
 

@@ -661,6 +661,55 @@
         }
       }
     },
+    "/api/v1/online-booking-settings/{unitId}" : {
+      "put" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Mudar o que os clientes marcam sozinhos em uma unidade",
+        "description" : "Não altera os pedidos já feitos",
+        "operationId" : "changeOnlineBookingSetting",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeOnlineBookingSettingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OnlineBookingSetting"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notification-settings/{unitId}" : {
       "put" : {
         "tags" : [ "Avisos" ],
@@ -3287,6 +3336,244 @@
         }
       }
     },
+    "/api/v1/me/availability" : {
+      "post" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Consultar os horários que o cliente pode pedir em um dia",
+        "description" : "Só consulta. Usa POST porque recebe a lista de serviços na ordem.",
+        "operationId" : "searchOwnAvailability",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AvailableSlot"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/appointments" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Listar os próprios horários",
+        "operationId" : "listMyAppointments",
+        "parameters" : [ {
+          "name" : "upcoming",
+          "in" : "query",
+          "description" : "Verdadeiro para os próximos, falso para o histórico",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOwnAppointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Pedir um horário",
+        "description" : "O horário fica guardado enquanto a recepção não responde",
+        "operationId" : "requestAppointment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestAppointmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnAppointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/appointments/{id}/rescheduling" : {
+      "post" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Pedir outro horário para um atendimento",
+        "description" : "Libera o horário anterior e volta a esperar a recepção",
+        "operationId" : "rescheduleMyAppointment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RescheduleOwnAppointmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnAppointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/appointments/{id}/cancellation" : {
+      "post" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Cancelar um horário próprio",
+        "operationId" : "cancelMyAppointment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelOwnAppointmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnAppointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/expense-categories" : {
       "get" : {
         "tags" : [ "Contas a pagar" ],
@@ -5212,6 +5499,15 @@
             "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
           }
         }, {
+          "name" : "requested",
+          "in" : "query",
+          "description" : "Verdadeiro só para os pedidos do aplicativo que esperam resposta",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
           "name" : "from",
           "in" : "query",
           "required" : false,
@@ -6844,6 +7140,38 @@
         }
       }
     },
+    "/api/v1/online-booking-settings" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Ver o que os clientes marcam sozinhos em cada unidade",
+        "operationId" : "listOnlineBookingSettings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OnlineBookingSetting"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "tags" : [ "Avisos" ],
@@ -6958,6 +7286,229 @@
                   "items" : {
                     "$ref" : "#/components/schemas/NotificationSetting"
                   }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/units" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver as unidades, com telefone e endereço",
+        "operationId" : "listOnlineUnits",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OnlineUnit"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/services" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver os serviços e preços de uma unidade",
+        "operationId" : "listOnlineServices",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OnlineService"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/sales" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver as próprias contas e pagamentos, das mais novas às antigas",
+        "operationId" : "listMySales",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOwnSale"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/packages" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver os próprios pacotes e as sessões que restam",
+        "operationId" : "listMyPackages",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientPackage"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/balance" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver quanto falta pagar, o crédito e os sinais guardados",
+        "operationId" : "getMyBalance",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnBalance"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/appointments/{id}" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver um horário próprio",
+        "operationId" : "getMyAppointment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnAppointment"
                 }
               }
             }
@@ -9337,6 +9888,49 @@
         },
         "required" : [ "price", "service", "sessions" ]
       },
+      "ChangeOnlineBookingSettingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "leadHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 168,
+            "minimum" : 0
+          },
+          "daysAhead" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "daysAhead", "enabled", "leadHours" ]
+      },
+      "OnlineBookingSetting" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "leadHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Antecedência mínima do pedido, em horas"
+          },
+          "daysAhead" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Até quantos dias à frente o cliente pode marcar"
+          }
+        },
+        "required" : [ "daysAhead", "enabled", "leadHours", "unit" ]
+      },
       "ChangeNotificationSettingRequest" : {
         "type" : "object",
         "properties" : {
@@ -9852,6 +10446,11 @@
           },
           "notes" : {
             "type" : "string"
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando o cliente pediu pelo aplicativo. Ausente depois da resposta da recepção"
           },
           "nextStatuses" : {
             "type" : "array",
@@ -10495,6 +11094,10 @@
             "maxItems" : 10,
             "minItems" : 0,
             "uniqueItems" : true
+          },
+          "onlineBooking" : {
+            "type" : "boolean",
+            "description" : "Se o cliente marca pelo aplicativo. Ausente significa que sim"
           }
         },
         "required" : [ "categoryId", "durationMinutes", "name", "price" ]
@@ -10567,6 +11170,10 @@
               "$ref" : "#/components/schemas/LabelReference"
             }
           },
+          "onlineBooking" : {
+            "type" : "boolean",
+            "description" : "Se o cliente marca pelo aplicativo"
+          },
           "active" : {
             "type" : "boolean"
           },
@@ -10575,7 +11182,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "active", "bufferMinutes", "category", "durationMinutes", "id", "name", "price", "resourceTypes", "version" ]
+        "required" : [ "active", "bufferMinutes", "category", "durationMinutes", "id", "name", "onlineBooking", "price", "resourceTypes", "version" ]
       },
       "CreateCatalogLabelRequest" : {
         "type" : "object",
@@ -11142,6 +11749,226 @@
           }
         },
         "required" : [ "password" ]
+      },
+      "AvailabilityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Na ordem em que serão feitos",
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceChoice"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Agendamento que está sendo remarcado"
+          }
+        },
+        "required" : [ "date", "items", "unitId" ]
+      },
+      "ServiceChoice" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando qualquer profissional serve"
+          }
+        },
+        "required" : [ "serviceId" ]
+      },
+      "AvailableSlot" : {
+        "type" : "object",
+        "properties" : {
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "professionals" : {
+            "type" : "array",
+            "description" : "Quem faz cada serviço, na mesma ordem",
+            "items" : {
+              "$ref" : "#/components/schemas/NamedReference"
+            }
+          }
+        },
+        "required" : [ "endsAt", "professionals", "startsAt" ]
+      },
+      "BookedService" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "professionalId", "serviceId" ]
+      },
+      "RequestAppointmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Um dos horários livres oferecidos, no horário local da unidade",
+            "example" : "2027-01-04T09:00"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Na ordem em que serão feitos",
+            "items" : {
+              "$ref" : "#/components/schemas/BookedService"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "items", "startsAt", "unitId" ]
+      },
+      "OwnAppointment" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          },
+          "awaitingReply" : {
+            "type" : "boolean",
+            "description" : "Se o pedido ainda espera a confirmação da recepção"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnAppointmentItem"
+            }
+          },
+          "totalPrice" : {
+            "type" : "number"
+          },
+          "changeableUntil" : {
+            "type" : "string",
+            "description" : "Até quando o cliente muda sozinho, no horário local. Ausente depois do check-in"
+          },
+          "cancellable" : {
+            "type" : "boolean",
+            "description" : "Se ainda pode cancelar sozinho"
+          },
+          "reschedulable" : {
+            "type" : "boolean",
+            "description" : "Se ainda pode remarcar sozinho"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "awaitingReply", "cancellable", "endsAt", "id", "items", "reschedulable", "startsAt", "status", "totalPrice", "unit", "version" ]
+      },
+      "OwnAppointmentItem" : {
+        "type" : "object",
+        "properties" : {
+          "service" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          }
+        },
+        "required" : [ "endsAt", "price", "professional", "service", "startsAt" ]
+      },
+      "RescheduleOwnAppointmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da mudança"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Um dos horários livres oferecidos, no horário local da unidade",
+            "example" : "2027-01-04T09:00"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Os mesmos serviços. Só quem atende pode mudar",
+            "items" : {
+              "$ref" : "#/components/schemas/BookedService"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "items", "startsAt", "version" ]
+      },
+      "CancelOwnAppointmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da mudança"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "version" ]
       },
       "CreateExpenseCategoryRequest" : {
         "type" : "object",
@@ -12301,70 +13128,6 @@
         },
         "required" : [ "reason" ]
       },
-      "AvailabilityRequest" : {
-        "type" : "object",
-        "properties" : {
-          "unitId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "date" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "items" : {
-            "type" : "array",
-            "description" : "Na ordem em que serão feitos",
-            "items" : {
-              "$ref" : "#/components/schemas/ServiceChoice"
-            },
-            "maxItems" : 10,
-            "minItems" : 0
-          },
-          "appointmentId" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Agendamento que está sendo remarcado"
-          }
-        },
-        "required" : [ "date", "items", "unitId" ]
-      },
-      "ServiceChoice" : {
-        "type" : "object",
-        "properties" : {
-          "serviceId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "professionalId" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Ausente quando qualquer profissional serve"
-          }
-        },
-        "required" : [ "serviceId" ]
-      },
-      "AvailableSlot" : {
-        "type" : "object",
-        "properties" : {
-          "startsAt" : {
-            "type" : "string",
-            "description" : "Horário local da unidade"
-          },
-          "endsAt" : {
-            "type" : "string",
-            "description" : "Horário local da unidade"
-          },
-          "professionals" : {
-            "type" : "array",
-            "description" : "Quem faz cada serviço, na mesma ordem",
-            "items" : {
-              "$ref" : "#/components/schemas/NamedReference"
-            }
-          }
-        },
-        "required" : [ "endsAt", "professionals", "startsAt" ]
-      },
       "RequestEmailCodeRequest" : {
         "type" : "object",
         "properties" : {
@@ -12499,20 +13262,6 @@
           }
         },
         "required" : [ "client", "email", "password" ]
-      },
-      "BookedService" : {
-        "type" : "object",
-        "properties" : {
-          "serviceId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "professionalId" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        },
-        "required" : [ "professionalId", "serviceId" ]
       },
       "CreateAppointmentRequest" : {
         "type" : "object",
@@ -12681,6 +13430,9 @@
             "maxItems" : 10,
             "minItems" : 0,
             "uniqueItems" : true
+          },
+          "onlineBooking" : {
+            "type" : "boolean"
           },
           "active" : {
             "type" : "boolean"
@@ -13545,6 +14297,176 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "OnlineUnit" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "onlineBooking" : {
+            "type" : "boolean",
+            "description" : "Falso quando só a recepção marca nesta unidade"
+          },
+          "daysAhead" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Até quantos dias à frente é possível marcar"
+          },
+          "noticeHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Antecedência, em horas, para mudar ou cancelar sozinho"
+          }
+        },
+        "required" : [ "daysAhead", "noticeHours", "onlineBooking", "unit" ]
+      },
+      "OnlineService" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "professionals" : {
+            "type" : "array",
+            "description" : "Quem faz o serviço na unidade",
+            "items" : {
+              "$ref" : "#/components/schemas/NamedReference"
+            }
+          }
+        },
+        "required" : [ "category", "durationMinutes", "id", "name", "price", "professionals" ]
+      },
+      "OwnPayment" : {
+        "type" : "object",
+        "properties" : {
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "installments" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "refunded" : {
+            "type" : "number"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amount", "installments", "method", "receivedAt", "refunded" ]
+      },
+      "OwnSale" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente na conta de um pacote"
+          },
+          "packageId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente na conta de um atendimento"
+          },
+          "openedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DUE", "PARTIAL", "PAID" ]
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "discount" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "paid" : {
+            "type" : "number"
+          },
+          "balance" : {
+            "type" : "number",
+            "description" : "O que falta pagar"
+          },
+          "payments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnPayment"
+            }
+          }
+        },
+        "required" : [ "balance", "discount", "id", "items", "openedAt", "paid", "payments", "status", "total", "unit" ]
+      },
+      "PageResponseOwnSale" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnSale"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "OwnConsent" : {
         "type" : "object",
         "description" : "Um termo atual e a resposta do próprio cliente",
@@ -13567,6 +14489,72 @@
           }
         },
         "required" : [ "outdated", "term" ]
+      },
+      "OwnBalance" : {
+        "type" : "object",
+        "properties" : {
+          "due" : {
+            "type" : "number",
+            "description" : "Soma do que falta pagar"
+          },
+          "credit" : {
+            "type" : "number",
+            "description" : "Crédito para os próximos atendimentos"
+          },
+          "deposits" : {
+            "type" : "array",
+            "description" : "Sinais guardados para horários marcados",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnDeposit"
+            }
+          }
+        },
+        "required" : [ "credit", "deposits", "due" ]
+      },
+      "OwnDeposit" : {
+        "type" : "object",
+        "properties" : {
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amount", "appointmentId", "receivedAt" ]
+      },
+      "PageResponseOwnAppointment" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnAppointment"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "MonthIndicators" : {
         "type" : "object",

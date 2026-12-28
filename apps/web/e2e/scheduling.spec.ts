@@ -59,6 +59,12 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await page.getByRole("combobox", { name: "Unidade" }).click();
   await page.getByRole("option", { name: names.unit }).click();
 
+  // A gerência decide o que o cliente marca sozinho.
+  await page.getByRole("button", { name: "Marcação pelo aplicativo" }).click();
+  await page.getByLabel("Agenda aberta").fill("30");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Marcação pelo aplicativo salva")).toBeVisible();
+
   // Cliente novo sem sair do agendamento.
   await page.getByRole("link", { name: "Novo agendamento" }).click();
   await page.getByRole("button", { name: "Novo cliente" }).click();

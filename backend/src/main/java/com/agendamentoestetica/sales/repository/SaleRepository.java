@@ -8,6 +8,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -25,6 +27,11 @@ public interface SaleRepository extends JpaRepository<Sale, UUID>, JpaSpecificat
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Sale s where s.appointmentId = :appointmentId")
     Optional<Sale> findByAppointmentForChange(UUID appointmentId);
+
+    Page<Sale> findByClientIdInOrderByCreatedAtDescIdDesc(Collection<UUID> clientIds, Pageable pageable);
+
+    @Query("select coalesce(sum(s.total - s.paid), 0) from Sale s where s.clientId in :clientIds")
+    BigDecimal sumUnpaidOf(Collection<UUID> clientIds);
 
     List<Sale> findByPackageIdIn(Collection<UUID> packageIds);
 

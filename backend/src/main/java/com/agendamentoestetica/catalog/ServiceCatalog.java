@@ -14,6 +14,9 @@ public interface ServiceCatalog {
     /** Os serviços encontrados, com o que a agenda precisa. */
     List<BookableService> findBookable(Collection<UUID> ids);
 
+    /** Os serviços ativos que o cliente pode marcar pelo aplicativo, por nome. */
+    List<OnlineService> findOnline();
+
     /** A comissão cadastrada em cada serviço encontrado. */
     List<ServiceCommission> findCommissions(Collection<UUID> ids);
 

@@ -41,7 +41,7 @@ public class BookedAppointmentsService implements BookedAppointments {
                 .toList();
     }
 
-    private static BookedAppointment toBooked(Appointment appointment) {
+    static BookedAppointment toBooked(Appointment appointment) {
         return new BookedAppointment(
                 appointment.getId(),
                 appointment.getUnitId(),
@@ -49,6 +49,7 @@ public class BookedAppointmentsService implements BookedAppointments {
                 appointment.getStartsAt(),
                 appointment.getTotalPrice(),
                 appointment.getItems().stream().map(AppointmentItem::getServiceId).toList(),
-                appointment.getStatus().isOpen());
+                appointment.getStatus().isOpen(),
+                appointment.getRequestedAt() != null);
     }
 }

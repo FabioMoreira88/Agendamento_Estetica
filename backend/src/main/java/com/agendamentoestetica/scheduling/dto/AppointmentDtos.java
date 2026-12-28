@@ -119,6 +119,8 @@ public final class AppointmentDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ItemResponse> items,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal totalPrice,
             String notes,
+            @Schema(description = "Quando o cliente pediu pelo aplicativo. Ausente depois da resposta da recepção")
+                    Instant requestedAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Situações para as quais você pode mudar")
                     List<AppointmentStatus> nextStatuses,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Se você pode remarcar")

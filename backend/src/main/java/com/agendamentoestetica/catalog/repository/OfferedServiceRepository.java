@@ -18,6 +18,8 @@ public interface OfferedServiceRepository
 
     List<OfferedService> findByIdInOrderByName(Collection<UUID> ids);
 
+    List<OfferedService> findByActiveTrueAndOnlineBookingTrueOrderByName();
+
     boolean existsByCategoryIdAndActiveTrue(UUID categoryId);
 
     @Query("SELECT COUNT(s) > 0 FROM OfferedService s WHERE s.active AND :typeId MEMBER OF s.resourceTypeIds")

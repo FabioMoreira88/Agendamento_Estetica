@@ -95,6 +95,13 @@ function Content({ details }: { details: Details }) {
       >
         <StatusBadge status={appointment.status} />
       </PageHeader>
+      {appointment.requestedAt && (
+        <p className="mb-4 rounded-lg border border-primary/40 bg-primary/5 p-4">
+          O cliente pediu este horário pelo aplicativo em{" "}
+          {formatInstant(appointment.requestedAt, appointment.unit.timeZone)}. O horário está guardado
+          {manages && ". Confirme, remarque ou cancele, e o cliente recebe um aviso"}.
+        </p>
+      )}
       <Actions appointment={appointment} />
       {freed && manages && <Matches appointment={appointment} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">

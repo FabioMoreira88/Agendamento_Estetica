@@ -26,5 +26,7 @@ public interface ClientPackageRepository
     List<ClientPackage> findByUnitIdAndCancelledAtIsNullAndExpiresOnBetweenOrderByExpiresOnAscIdAsc(
             UUID unitId, LocalDate from, LocalDate to);
 
+    List<ClientPackage> findByClientIdInOrderBySoldOnDescIdDesc(Collection<UUID> clientIds);
+
     boolean existsByClientId(UUID clientId);
 }

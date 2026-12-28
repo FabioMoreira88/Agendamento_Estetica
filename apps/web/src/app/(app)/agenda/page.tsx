@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { AppointmentList } from "@/components/appointment-list";
 import { LoadError, PageHeader, RequirePermission } from "@/components/page";
 import { useSession } from "@/components/session-provider";
@@ -21,6 +21,8 @@ import { formatLongDate, formatMonth, formatPlainDate, formatShortDay } from "@/
 import { everyPage } from "@/lib/pages";
 import { addDays } from "@/lib/schedule";
 import { MonthGrid } from "./month-grid";
+import { OnlineBookingDialog } from "./online-booking-dialog";
+import { RequestsBanner } from "./requests-banner";
 import { TimeGrid } from "./time-grid";
 import { WeekList } from "./week-list";
 
@@ -45,6 +47,7 @@ function Agenda() {
   const today = todayIn(unit?.timeZone);
   const date = parseDate(params.get("dia")) ?? today;
   const asked = params.get("visao");
+  const [settingUp, setSettingUp] = useState(false);
   // As colunas de tempo são de uma unidade só. Com todas elas, começa pela lista.
   const view: CalendarView = asked && asked in VIEW_LABELS ? (asked as CalendarView) : unit ? "dia" : "lista";
   const canFilter =
@@ -74,14 +77,23 @@ function Agenda() {
   return (
     <>
       <PageHeader title="Agenda" description={period}>
-        {can(profile, "appointment:manage") && (
-          <Button asChild>
-            <Link href={bookingHref({ professionalId, startsAt: date < today ? undefined : date })}>
-              <Plus /> Novo agendamento
-            </Link>
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {can(profile, "online-booking:manage") && (
+            <Button variant="outline" onClick={() => setSettingUp(true)}>
+              Marcação pelo aplicativo
+            </Button>
+          )}
+          {can(profile, "appointment:manage") && (
+            <Button asChild>
+              <Link href={bookingHref({ professionalId, startsAt: date < today ? undefined : date })}>
+                <Plus /> Novo agendamento
+              </Link>
+            </Button>
+          )}
+        </div>
       </PageHeader>
+      {can(profile, "appointment:manage") && <RequestsBanner unitId={unit?.id} />}
+      {settingUp && <OnlineBookingDialog onClose={() => setSettingUp(false)} />}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Button variant="outline" size="icon" aria-label="Anterior" onClick={() => router.replace(href({ date: step(-1) }))}>
           <ChevronLeft />

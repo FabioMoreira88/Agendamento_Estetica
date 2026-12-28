@@ -14,6 +14,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -38,6 +39,9 @@ public class Appointment extends BaseEntity {
 
     @Column(nullable = false)
     private Instant endsAt;
+
+    /** Presente enquanto um pedido do cliente espera a resposta da recepção. */
+    private Instant requestedAt;
 
     private String notes;
 
@@ -71,9 +75,16 @@ public class Appointment extends BaseEntity {
 
     public void changeStatus(AppointmentStatus status) {
         this.status = status;
+        requestedAt = null;
         if (!status.occupiesTime()) {
             items.forEach(AppointmentItem::release);
         }
+    }
+
+    /** O cliente pediu este horário. Volta a esperar a recepção, mesmo que o horário anterior estivesse confirmado. */
+    public void request() {
+        status = AppointmentStatus.PENDING;
+        requestedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public void setNotes(String notes) {
@@ -106,6 +117,10 @@ public class Appointment extends BaseEntity {
 
     public Instant getEndsAt() {
         return endsAt;
+    }
+
+    public Instant getRequestedAt() {
+        return requestedAt;
     }
 
     public String getNotes() {

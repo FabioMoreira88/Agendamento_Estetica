@@ -1,5 +1,7 @@
 package com.agendamentoestetica.client;
 
+import com.agendamentoestetica.shared.CurrentUser;
+import com.agendamentoestetica.shared.exception.ApiException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +16,12 @@ public interface ClientDirectory {
 
     /** Os cadastros que uma conta do aplicativo alcança. Vazio quando a pessoa não é cliente. */
     Optional<AccountClients> findByAccount(UUID userId);
+
+    /** Os cadastros de quem chama. Recusa quem não é cliente. */
+    default AccountClients requireOwn() {
+        return findByAccount(CurrentUser.requireClient())
+                .orElseThrow(() -> ApiException.notFound("Cadastro não encontrado."));
+    }
 
     /** @param mainId o que recebe os próximos agendamentos, também presente em {@code ids} */
     record AccountClients(UUID mainId, Set<UUID> ids) {}

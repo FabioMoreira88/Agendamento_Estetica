@@ -84,7 +84,8 @@ public class OfferedServiceService {
                 request.bufferMinutes(),
                 ServiceCosts.money(request.price()),
                 request.costs() == null ? null : request.costs().normalized(),
-                request.resourceTypeIds() == null ? Set.of() : Set.copyOf(request.resourceTypeIds()));
+                request.resourceTypeIds() == null ? Set.of() : Set.copyOf(request.resourceTypeIds()),
+                !Boolean.FALSE.equals(request.onlineBooking()));
         requireFreeName(details.name(), null);
         requireValid(details);
         requireActiveCategory(details.categoryId());
@@ -112,7 +113,8 @@ public class OfferedServiceService {
                 request.costs() == null ? before.costs() : request.costs().normalized(),
                 request.resourceTypeIds() == null
                         ? before.resourceTypeIds()
-                        : Set.copyOf(request.resourceTypeIds()));
+                        : Set.copyOf(request.resourceTypeIds()),
+                request.onlineBooking() == null ? before.onlineBooking() : request.onlineBooking());
         boolean active = request.active() == null ? service.isActive() : request.active();
         boolean reactivated = active && !service.isActive();
         requireFreeName(after.name(), id);
@@ -184,6 +186,7 @@ public class OfferedServiceService {
                         .map(CatalogLabel::getName)
                         .sorted()
                         .toList());
+        state.put("onlineBooking", details.onlineBooking());
         state.put("active", service.isActive());
         return state;
     }
@@ -214,6 +217,7 @@ public class OfferedServiceService {
                         .map(OfferedServiceService::reference)
                         .sorted(Comparator.comparing(ServiceDtos.LabelReference::name))
                         .toList(),
+                details.onlineBooking(),
                 service.isActive(),
                 service.getVersion());
     }

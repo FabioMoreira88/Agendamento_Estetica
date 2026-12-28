@@ -20,6 +20,7 @@ public interface BookedAppointments {
     /**
      * @param serviceIds na ordem em que são feitos
      * @param open se o cliente ainda não chegou e o horário continua marcado
+     * @param requested se o cliente pediu o horário e a recepção ainda não respondeu
      */
     record BookedAppointment(
             UUID id,
@@ -28,5 +29,6 @@ public interface BookedAppointments {
             Instant startsAt,
             BigDecimal totalPrice,
             List<UUID> serviceIds,
-            boolean open) {}
+            boolean open,
+            boolean requested) {}
 }
