@@ -51,7 +51,8 @@ class DepositApiTests {
         "sale:discount",
         "payment:register",
         "payment:refund",
-        "deposit-policy:manage"
+        "deposit-policy:manage",
+        "cash:operate"
     };
     private static final String SALES = "/api/v1/sales";
     private static final String DEPOSITS = "/api/v1/deposits";
@@ -79,6 +80,8 @@ class DepositApiTests {
         actorId = jdbc.queryForObject(
                 "SELECT id::text FROM app_user WHERE email = ?::citext", String.class, IntegrationTest.ADMIN_EMAIL);
         unit = createUnit();
+        send(post("/api/v1/cash-sessions"), "{'unitId': '%s', 'openingAmount': 100}".formatted(unit), ADMIN)
+                .andExpect(status().isCreated());
         String category = create("/api/v1/service-categories", "{'name': '%s'}".formatted(unique("Categoria")));
         String facial = createService("Facial", category, "150");
         String massage = createService("Massagem", category, "80.50");

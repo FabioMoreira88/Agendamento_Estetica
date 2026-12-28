@@ -18,6 +18,7 @@ const ANY = "tudo";
 const ENTITY_TYPES = {
   appointment: "Agendamentos",
   sale: "Contas e pagamentos",
+  cash_session: "Caixa",
   client: "Clientes",
   consent_term: "Termos de consentimento",
   professional: "Profissionais",
