@@ -33,10 +33,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { can, canInUnit } from "@/lib/access";
 import { bookingHref } from "@/lib/appointments";
-import { formatLocalDateTime, formatLongDate, formatMoney, formatTime } from "@/lib/format";
+import { formatInstant, formatLocalDateTime, formatLongDate, formatMoney, formatTime } from "@/lib/format";
 import { STATUS_LABELS, type AppointmentStatus } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
 import { CancelDialog } from "./cancel-dialog";
+import { Deposits } from "./deposits";
 import { NotesDialog } from "./notes-dialog";
 
 const ACTIONS: Partial<Record<AppointmentStatus, string>> = {
@@ -47,7 +48,6 @@ const ACTIONS: Partial<Record<AppointmentStatus, string>> = {
   CANCELLED: "Cancelar agendamento",
 };
 
-const WHEN = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
 export default function AppointmentPage() {
   const { id } = useParams<{ id: string }>();
@@ -150,6 +150,7 @@ function Content({ details }: { details: Details }) {
             )}
           </div>
         </section>
+        {canInUnit(profile, "sale:read", appointment.unit.id) && <Deposits appointment={appointment} />}
         <section aria-labelledby="historico" className="rounded-lg border bg-card p-6 lg:col-span-2">
           <h2 id="historico" className="mb-4 font-semibold">
             Histórico
@@ -159,7 +160,7 @@ function Content({ details }: { details: Details }) {
               <li key={index}>
                 <p>{describeEvent(event)}</p>
                 <p className="text-sm text-muted-foreground">
-                  {WHEN.format(new Date(event.occurredAt))}
+                  {formatInstant(event.occurredAt, appointment.unit.timeZone)}
                   {event.actorName && `, por ${event.actorName}`}
                 </p>
               </li>
@@ -172,10 +173,11 @@ function Content({ details }: { details: Details }) {
   );
 }
 
-function describeEvent({ type, status, startsAt, reason }: AppointmentEvent): string {
+function describeEvent({ type, status, startsAt, reason, cancelledBy }: AppointmentEvent): string {
   if (type === "CREATED") return `Agendado para ${formatLocalDateTime(startsAt)}`;
   if (type === "RESCHEDULED") return `Alterado, com início em ${formatLocalDateTime(startsAt)}`;
-  return reason ? `${STATUS_LABELS[status]}: ${reason}` : STATUS_LABELS[status];
+  const by = cancelledBy === "CLIENT" ? " pelo cliente" : cancelledBy === "ESTABLISHMENT" ? " pelo estabelecimento" : "";
+  return reason ? `${STATUS_LABELS[status]}${by}: ${reason}` : STATUS_LABELS[status];
 }
 
 function Actions({ appointment }: { appointment: Appointment }) {
@@ -222,7 +224,8 @@ function Actions({ appointment }: { appointment: Appointment }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Marcar falta de {appointment.client.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              O horário fica livre e a falta permanece no histórico. Não é possível desfazer.
+              O horário fica livre, e a falta permanece no histórico. Se houver sinal, ele fica com o estabelecimento. Não é
+              possível desfazer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 3 (financeiro). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos e estornos.
+O projeto está na Fase 3 (financeiro). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal e crédito do cliente.
 
 ## Estrutura
 

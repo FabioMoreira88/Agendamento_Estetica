@@ -76,7 +76,8 @@ class SaleController {
     @Operation(
             operationId = "refundPayment",
             summary = "Estornar um pagamento, inteiro ou em parte",
-            description = "Só registra a devolução. O dinheiro é devolvido por quem atende, na forma do pagamento")
+            description = "Só registra a devolução. O dinheiro é devolvido por quem atende, na forma do pagamento. "
+                    + "Sinal e crédito voltam como crédito do cliente")
     SaleDtos.DetailsResponse refund(
             @PathVariable UUID id,
             @PathVariable UUID paymentId,

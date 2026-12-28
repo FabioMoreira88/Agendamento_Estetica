@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +79,10 @@ class Appointment extends BaseEntity {
 
     boolean isAttendedBy(UUID professionalId) {
         return items.stream().anyMatch(item -> item.getProfessionalId().equals(professionalId));
+    }
+
+    BigDecimal getTotalPrice() {
+        return items.stream().map(AppointmentItem::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     UUID getUnitId() {

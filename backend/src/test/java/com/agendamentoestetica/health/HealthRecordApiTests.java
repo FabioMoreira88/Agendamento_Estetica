@@ -158,7 +158,7 @@ class HealthRecordApiTests {
         actorId = admin;
         sendJson(
                         put("/api/v1/appointments/" + appointment + "/status"),
-                        "{'version': 0, 'status': 'CANCELLED', 'reason': 'x'}",
+                        "{'version': 0, 'status': 'CANCELLED', 'reason': 'x', 'cancelledBy': 'CLIENT'}",
                         ADMIN)
                 .andExpect(status().isOk());
         actorId = userId;

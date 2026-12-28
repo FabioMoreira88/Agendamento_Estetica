@@ -1,11 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { admin, signIn } from "./sign-in";
 
-const run = Date.now().toString(36);
-const client = `Clara ${run}`;
-
-/** Cliente com atendimento hoje. Os cadastros já têm os próprios testes, então aqui vão direto pela API. */
-async function prepare(request: APIRequestContext): Promise<string> {
+/** Cliente com atendimento hoje e outro daqui a três dias. Os cadastros já têm os próprios testes, então aqui vão direto pela API. */
+async function prepare(request: APIRequestContext, run: string) {
   const login = await request.post("/api/v1/auth/login", {
     data: { email: admin.email, password: admin.password, client: "WEB" },
   });
@@ -41,19 +38,25 @@ async function prepare(request: APIRequestContext): Promise<string> {
       endsAt: "23:59",
     })),
   });
-  const clientId = await send("POST", "/clients", { name: client, phone: `117${String(Date.now()).slice(-8)}` });
-  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format();
-  return send("POST", "/appointments", {
-    unitId,
-    clientId,
-    startsAt: `${today}T00:00`,
-    items: [{ serviceId, professionalId }],
-  });
+  const clientId = await send("POST", "/clients", { name: `Clara ${run}`, phone: `117${String(Date.now()).slice(-8)}` });
+  const book = (daysAhead: number) => {
+    const day = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format(
+      Date.now() + daysAhead * 24 * 60 * 60 * 1000,
+    );
+    return send("POST", "/appointments", {
+      unitId,
+      clientId,
+      startsAt: `${day}T00:00`,
+      items: [{ serviceId, professionalId }],
+    });
+  };
+  return { clientId, today: await book(0), later: await book(3) };
 }
 
 test("abre a conta na chegada, dá desconto, combina pagamentos, estorna e mostra o recibo", async ({ page, request }) => {
-  const appointmentId = await prepare(request);
-  await page.goto(`/entrar?voltar=/agenda/${appointmentId}`);
+  const run = Date.now().toString(36);
+  const { today } = await prepare(request, run);
+  await page.goto(`/entrar?voltar=/agenda/${today}`);
   await signIn(page, admin.email, admin.password);
   await page.getByRole("button", { name: "Registrar chegada" }).click();
   await page.getByRole("link", { name: "Receber pagamento" }).click();
@@ -94,5 +97,54 @@ test("abre a conta na chegada, dá desconto, combina pagamentos, estorna e mostr
   await page.getByRole("link", { name: "Recibo" }).click();
   await expect(page.getByText("Falta pagar R$ 30,00.")).toBeVisible();
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Contas e pagamentos" }).click();
-  await expect(page.getByRole("main").getByRole("link", { name: client })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: `Clara ${run}` })).toBeVisible();
+});
+
+test("recebe o sinal, transforma em crédito no cancelamento, usa em outra conta e devolve o resto", async ({
+  page,
+  request,
+}) => {
+  const run = Date.now().toString(36);
+  const { clientId, today, later } = await prepare(request, run);
+  const dialog = page.getByRole("dialog");
+  const choose = async (field: string, option: string) => {
+    await dialog.getByRole("combobox", { name: field }).click();
+    await page.getByRole("option", { name: option }).click();
+  };
+  await page.goto(`/entrar?voltar=/agenda/${later}`);
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("button", { name: "Receber sinal" }).click();
+  await expect(dialog.getByText("pelo menos 24 horas de antecedência")).toBeVisible();
+  await choose("Forma de pagamento", "Pix");
+  await dialog.getByLabel("Valor em reais").fill("50");
+  await dialog.getByRole("button", { name: "Registrar sinal" }).click();
+  await expect(page.getByText("Guardado", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cancelar agendamento" }).click();
+  await expect(dialog.getByText("vira crédito do cliente")).toBeVisible();
+  await choose("Quem cancelou", "O cliente");
+  await dialog.getByLabel("Motivo").fill("Viagem");
+  await dialog.getByRole("button", { name: "Cancelar agendamento" }).click();
+  await expect(page.getByText("Virou crédito", { exact: true })).toBeVisible();
+
+  await page.goto(`/agenda/${today}`);
+  await page.getByRole("button", { name: "Registrar chegada" }).click();
+  await page.getByRole("link", { name: "Receber pagamento" }).click();
+  await page.getByRole("button", { name: "Registrar pagamento" }).click();
+  await choose("Forma de pagamento", "Crédito do cliente");
+  await expect(dialog.getByLabel("Valor em reais")).toHaveValue("50,00");
+  await dialog.getByLabel("Valor em reais").fill("30");
+  await dialog.getByRole("button", { name: "Registrar" }).click();
+  await expect(page.getByText("Paga em parte")).toBeVisible();
+
+  await page.goto(`/clientes/${clientId}`);
+  const credit = page.getByRole("region", { name: "Crédito" });
+  await expect(credit.getByText("R$ 20,00", { exact: true })).toBeVisible();
+  await credit.getByRole("button", { name: "Devolver" }).click();
+  await choose("Unidade", `Norte ${run}`);
+  await choose("Forma de devolução", "Pix");
+  await dialog.getByLabel("Motivo").fill("Pediu de volta");
+  await dialog.getByRole("button", { name: "Devolver" }).click();
+  await expect(credit.getByText("R$ 0,00", { exact: true })).toBeVisible();
+  await expect(credit.getByText("Devolvido ao cliente, Pix")).toBeVisible();
 });

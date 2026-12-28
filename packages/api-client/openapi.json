@@ -235,6 +235,55 @@
         }
       }
     },
+    "/api/v1/deposit-policies/{unitId}" : {
+      "put" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Mudar a regra de cancelamento de uma unidade",
+        "description" : "Vale para os próximos sinais. Os já recebidos seguem a regra de quando foram pagos",
+        "operationId" : "changeDepositPolicy",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeDepositPolicyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DepositPolicy"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clients/{clientId}/health-record" : {
       "get" : {
         "tags" : [ "Ficha de saúde" ],
@@ -1102,7 +1151,7 @@
       "post" : {
         "tags" : [ "Contas e pagamentos" ],
         "summary" : "Estornar um pagamento, inteiro ou em parte",
-        "description" : "Só registra a devolução. O dinheiro é devolvido por quem atende, na forma do pagamento",
+        "description" : "Só registra a devolução. O dinheiro é devolvido por quem atende, na forma do pagamento. Sinal e crédito voltam como crédito do cliente",
         "operationId" : "refundPayment",
         "parameters" : [ {
           "name" : "id",
@@ -1447,6 +1496,140 @@
         }
       }
     },
+    "/api/v1/deposits" : {
+      "get" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Ver os sinais de um agendamento",
+        "operationId" : "listDeposits",
+        "parameters" : [ {
+          "name" : "appointmentId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Deposit"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Registrar o sinal de um agendamento",
+        "description" : "Na chegada do cliente, o sinal entra na conta sozinho. Devolve todos os sinais do agendamento",
+        "operationId" : "registerDeposit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterDepositRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Deposit"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/deposits/{id}/credit" : {
+      "post" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Transformar em crédito um sinal guardado ou retido",
+        "description" : "Exceção da gerência, que vale fora do prazo de cancelamento",
+        "operationId" : "creditDeposit",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreditDepositRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Deposit"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/consent-terms" : {
       "get" : {
         "tags" : [ "Termos de consentimento" ],
@@ -1738,6 +1921,55 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/credit/payouts" : {
+      "post" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Devolver o crédito ao cliente em dinheiro",
+        "description" : "Só registra a devolução. O dinheiro é devolvido por quem atende",
+        "operationId" : "payOutClientCredit",
+        "parameters" : [ {
+          "name" : "clientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayOutCreditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientCredit"
                 }
               }
             }
@@ -3042,6 +3274,76 @@
         }
       }
     },
+    "/api/v1/deposit-policies" : {
+      "get" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Ver a regra de cancelamento de cada unidade",
+        "operationId" : "listDepositPolicies",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DepositPolicy"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{clientId}/credit" : {
+      "get" : {
+        "tags" : [ "Sinal e crédito do cliente" ],
+        "summary" : "Ver o saldo e o extrato do crédito de um cliente",
+        "operationId" : "getClientCredit",
+        "parameters" : [ {
+          "name" : "clientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientCredit"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/calendar" : {
       "get" : {
         "tags" : [ "Agenda" ],
@@ -3483,7 +3785,7 @@
           },
           "method" : {
             "type" : "string",
-            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK" ]
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
           },
           "amount" : {
             "type" : "number"
@@ -3897,6 +4199,32 @@
         },
         "required" : [ "currentPassword", "newPassword" ]
       },
+      "ChangeDepositPolicyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "noticeHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 720,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "noticeHours" ]
+      },
+      "DepositPolicy" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "noticeHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Antecedência, em horas, para cancelar sem perder o sinal"
+          }
+        },
+        "required" : [ "noticeHours", "unit" ]
+      },
       "SaveHealthRecordRequest" : {
         "type" : "object",
         "description" : "Substitui a ficha inteira por uma nova versão",
@@ -4033,6 +4361,11 @@
             "description" : "Obrigatório ao cancelar",
             "maxLength" : 300,
             "minLength" : 0
+          },
+          "cancelledBy" : {
+            "type" : "string",
+            "description" : "Obrigatório ao cancelar. Decide o que acontece com o sinal",
+            "enum" : [ "CLIENT", "ESTABLISHMENT" ]
           }
         },
         "required" : [ "status", "version" ]
@@ -4622,7 +4955,7 @@
           },
           "method" : {
             "type" : "string",
-            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK" ]
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
           },
           "amount" : {
             "type" : "number",
@@ -4764,6 +5097,100 @@
           }
         },
         "required" : [ "name", "unitIds" ]
+      },
+      "RegisterDepositRequest" : {
+        "type" : "object",
+        "properties" : {
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Gerado por quem envia. Repetir o mesmo pedido não registra em dobro"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "installments" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Só no cartão de crédito. Ausente significa à vista",
+            "maximum" : 12,
+            "minimum" : 1
+          },
+          "authorizationCode" : {
+            "type" : "string",
+            "description" : "Código do comprovante da maquininha ou do banco. Nunca o número do cartão",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "appointmentId", "method", "requestId" ]
+      },
+      "Deposit" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "installments" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "authorizationCode" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "receivedBy" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "HELD", "APPLIED", "CREDITED", "KEPT" ]
+          },
+          "settleReason" : {
+            "type" : "string"
+          },
+          "cancellableUntil" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Até quando o cliente pode cancelar sem perder o sinal"
+          },
+          "cancellable" : {
+            "type" : "boolean",
+            "description" : "Se esse prazo ainda não passou"
+          }
+        },
+        "required" : [ "amount", "cancellable", "cancellableUntil", "id", "installments", "method", "receivedAt", "receivedBy", "status" ]
+      },
+      "CreditDepositRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
       },
       "PublishTermRequest" : {
         "type" : "object",
@@ -4950,6 +5377,87 @@
           }
         },
         "required" : [ "grantedAt", "id", "termVersion", "type" ]
+      },
+      "PayOutCreditRequest" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Gerado por quem envia. Repetir o mesmo pedido não devolve em dobro"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Unidade de onde sai o dinheiro"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "method", "reason", "requestId", "unitId" ]
+      },
+      "ClientCredit" : {
+        "type" : "object",
+        "properties" : {
+          "balance" : {
+            "type" : "number",
+            "description" : "Vale em todas as unidades"
+          },
+          "entries" : {
+            "type" : "array",
+            "description" : "Do mais novo para o mais antigo",
+            "items" : {
+              "$ref" : "#/components/schemas/ClientCreditEntry"
+            }
+          }
+        },
+        "required" : [ "balance", "entries" ]
+      },
+      "ClientCreditEntry" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DEPOSIT", "SALE_REFUND", "SALE_PAYMENT", "PAYOUT" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Negativo quando o crédito sai"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "actorName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "actorName", "amount", "id", "occurredAt", "type", "unit" ]
       },
       "AvailabilityRequest" : {
         "type" : "object",
@@ -6170,6 +6678,10 @@
           },
           "reason" : {
             "type" : "string"
+          },
+          "cancelledBy" : {
+            "type" : "string",
+            "enum" : [ "CLIENT", "ESTABLISHMENT" ]
           }
         },
         "required" : [ "occurredAt", "startsAt", "status", "type" ]

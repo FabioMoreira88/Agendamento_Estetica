@@ -19,10 +19,12 @@ class SaleOpening {
 
     private final SaleRepository sales;
     private final ServiceCatalog catalog;
+    private final DepositService deposits;
 
-    SaleOpening(SaleRepository sales, ServiceCatalog catalog) {
+    SaleOpening(SaleRepository sales, ServiceCatalog catalog, DepositService deposits) {
         this.sales = sales;
         this.catalog = catalog;
+        this.deposits = deposits;
     }
 
     @EventListener
@@ -43,6 +45,7 @@ class SaleOpening {
                     names.get(service.serviceId()),
                     service.price()));
         }
-        sales.save(new Sale(arrival.unitId(), arrival.clientId(), arrival.appointmentId(), items));
+        Sale sale = sales.save(new Sale(arrival.unitId(), arrival.clientId(), arrival.appointmentId(), items));
+        deposits.applyTo(sale);
     }
 }

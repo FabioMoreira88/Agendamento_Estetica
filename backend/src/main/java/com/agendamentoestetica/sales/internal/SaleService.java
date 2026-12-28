@@ -9,7 +9,6 @@ import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.PageResponse;
 import com.agendamentoestetica.shared.UnitScope;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,12 +33,19 @@ class SaleService {
 
     private final SaleRepository sales;
     private final SaleMapper mapper;
+    private final ClientCreditService credits;
     private final UnitDirectory units;
     private final AuditTrail audit;
 
-    SaleService(SaleRepository sales, SaleMapper mapper, UnitDirectory units, AuditTrail audit) {
+    SaleService(
+            SaleRepository sales,
+            SaleMapper mapper,
+            ClientCreditService credits,
+            UnitDirectory units,
+            AuditTrail audit) {
         this.sales = sales;
         this.mapper = mapper;
+        this.credits = credits;
         this.units = units;
         this.audit = audit;
     }
@@ -70,11 +76,11 @@ class SaleService {
         Map<UUID, BigDecimal> discounts = new HashMap<>();
         for (SaleDtos.ItemDiscount discount : request.discounts()) {
             if (!known.contains(discount.itemId())
-                    || discounts.put(discount.itemId(), money(discount.amount())) != null) {
+                    || discounts.put(discount.itemId(), PaymentInput.money(discount.amount())) != null) {
                 throw ApiException.invalid("Informe um desconto para cada serviço desta conta.");
             }
         }
-        String reason = optional(request.reason());
+        String reason = PaymentInput.optional(request.reason());
         if (reason == null && discounts.values().stream().anyMatch(amount -> amount.signum() > 0)) {
             throw ApiException.invalid("Informe o motivo do desconto.");
         }
@@ -91,31 +97,32 @@ class SaleService {
     @Transactional
     SaleDtos.DetailsResponse pay(UUID id, SaleDtos.PaymentRequest request) {
         Sale sale = requireForChange(id, REGISTER);
-        BigDecimal amount = money(request.amount());
-        int installments = request.installments() == null ? 1 : request.installments();
-        if (installments > 1 && !request.method().allowsInstallments()) {
-            throw ApiException.invalid("Só o cartão de crédito pode ser parcelado.");
+        BigDecimal amount = PaymentInput.money(request.amount());
+        int installments = PaymentInput.installments(request.method(), request.installments());
+        String authorizationCode = PaymentInput.authorizationCode(request.authorizationCode());
+        if (request.method() == PaymentMethod.DEPOSIT) {
+            throw ApiException.invalid("O sinal entra na conta sozinho, na chegada do cliente.");
         }
-        String authorizationCode = optional(request.authorizationCode());
-        if (authorizationCode != null && looksLikeCardNumber(authorizationCode)) {
-            throw ApiException.invalid("Não informe o número do cartão. Use o código que aparece no comprovante.");
-        }
-        for (Payment payment : sale.getPayments()) {
-            if (payment.getRequestId().equals(request.requestId())) {
-                boolean same = payment.getMethod() == request.method()
-                        && payment.getAmount().compareTo(amount) == 0
-                        && payment.getInstallments() == installments;
+        for (Payment previous : sale.getPayments()) {
+            if (previous.getRequestId().equals(request.requestId())) {
+                boolean same = previous.getMethod() == request.method()
+                        && previous.getAmount().compareTo(amount) == 0
+                        && previous.getInstallments() == installments;
                 return repeated(sale, same);
             }
         }
-        sale.receive(new Payment(
+        Payment payment = new Payment(
                 request.requestId(),
                 request.method(),
                 amount,
                 installments,
                 authorizationCode,
-                CurrentUser.id().orElseThrow()));
+                CurrentUser.id().orElseThrow());
+        sale.receive(payment);
         flushNewRequest();
+        if (request.method() == PaymentMethod.CLIENT_CREDIT) {
+            credits.spend(sale, payment);
+        }
         record("sale.payment_registered", sale, amounts(request.method(), amount));
         return mapper.toDetails(sale);
     }
@@ -127,7 +134,7 @@ class SaleService {
                 .filter(candidate -> candidate.getId().equals(paymentId))
                 .findFirst()
                 .orElseThrow(() -> ApiException.notFound("Pagamento não encontrado."));
-        BigDecimal amount = money(request.amount());
+        BigDecimal amount = PaymentInput.money(request.amount());
         for (Refund refund : payment.getRefunds()) {
             if (refund.getRequestId().equals(request.requestId())) {
                 return repeated(sale, refund.getAmount().compareTo(amount) == 0);
@@ -141,6 +148,9 @@ class SaleService {
                         request.reason().strip(),
                         CurrentUser.id().orElseThrow()));
         flushNewRequest();
+        if (!payment.getMethod().movesMoney()) {
+            credits.returnFromSale(sale, payment, amount, request.reason().strip());
+        }
         record("sale.payment_refunded", sale, amounts(payment.getMethod(), amount));
         return mapper.toDetails(sale);
     }
@@ -148,7 +158,7 @@ class SaleService {
     /** O mesmo pedido enviado de novo, por falha na conexão ou clique duplo, recebe a resposta sem registrar nada. */
     private SaleDtos.DetailsResponse repeated(Sale sale, boolean same) {
         if (!same) {
-            throw ApiException.conflict("Este pedido já foi usado com outros valores.");
+            throw PaymentInput.reusedRequest();
         }
         return mapper.toDetails(sale);
     }
@@ -185,20 +195,6 @@ class SaleService {
         values.put("paymentMethod", method);
         values.put("amount", amount);
         return AuditChanges.created(values);
-    }
-
-    /** A validação do pedido já garante no máximo duas casas. */
-    private static BigDecimal money(BigDecimal value) {
-        return value.setScale(2, RoundingMode.UNNECESSARY);
-    }
-
-    /** Os cartões têm de 13 a 19 dígitos. O sistema nunca guarda o número deles. */
-    private static boolean looksLikeCardNumber(String code) {
-        return code.replaceAll("[\\s.-]", "").matches("\\d{13,19}");
-    }
-
-    private static String optional(String text) {
-        return text == null || text.isBlank() ? null : text.strip();
     }
 
     private static ApiException notFound() {

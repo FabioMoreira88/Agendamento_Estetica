@@ -82,7 +82,9 @@ final class AppointmentDtos {
     record StatusRequest(
             @NotNull @Schema(description = "Versão lida antes da mudança") Long version,
             @NotNull AppointmentStatus status,
-            @Size(max = 300) @Schema(description = "Obrigatório ao cancelar") String reason) {}
+            @Size(max = 300) @Schema(description = "Obrigatório ao cancelar") String reason,
+            @Schema(description = "Obrigatório ao cancelar. Decide o que acontece com o sinal")
+                    CancelledBy cancelledBy) {}
 
     @Schema(name = "AppointmentClient")
     record ClientResponse(
@@ -128,7 +130,8 @@ final class AppointmentDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) AppointmentStatus status,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, type = "string", description = "Horário local da unidade")
                     String startsAt,
-            String reason) {}
+            String reason,
+            CancelledBy cancelledBy) {}
 
     @Schema(name = "AppointmentDetails")
     record DetailsResponse(

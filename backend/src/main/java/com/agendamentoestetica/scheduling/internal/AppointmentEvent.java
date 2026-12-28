@@ -49,9 +49,14 @@ class AppointmentEvent {
 
     private String reason;
 
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar")
+    private CancelledBy cancelledBy;
+
     protected AppointmentEvent() {}
 
-    AppointmentEvent(Appointment appointment, UUID actorId, Type type, String reason) {
+    AppointmentEvent(
+            Appointment appointment, UUID actorId, Type type, String reason, CancelledBy cancelledBy) {
         appointmentId = appointment.getId();
         occurredAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         this.actorId = actorId;
@@ -59,6 +64,7 @@ class AppointmentEvent {
         status = appointment.getStatus();
         startsAt = appointment.getStartsAt();
         this.reason = reason;
+        this.cancelledBy = cancelledBy;
     }
 
     Instant getOccurredAt() {
@@ -83,5 +89,9 @@ class AppointmentEvent {
 
     String getReason() {
         return reason;
+    }
+
+    CancelledBy getCancelledBy() {
+        return cancelledBy;
     }
 }

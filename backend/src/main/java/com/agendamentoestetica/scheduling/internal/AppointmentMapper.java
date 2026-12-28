@@ -10,7 +10,6 @@ import com.agendamentoestetica.identity.UserSummary;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.professional.ProfessionalDirectory;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -93,7 +92,8 @@ class AppointmentMapper {
                                 event.getType(),
                                 event.getStatus(),
                                 local(event.getStartsAt(), zone),
-                                event.getReason()))
+                                event.getReason(),
+                                event.getCancelledBy()))
                         .toList());
     }
 
@@ -146,9 +146,7 @@ class AppointmentMapper {
                                 local(item.getStartsAt(), zone),
                                 local(item.getEndsAt(), zone)))
                         .toList(),
-                appointment.getItems().stream()
-                        .map(AppointmentItem::getPrice)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add),
+                appointment.getTotalPrice(),
                 appointment.getNotes(),
                 appointment.getStatus().next().stream()
                         .filter(reach.permitted(appointment)::contains)

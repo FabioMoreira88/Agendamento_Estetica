@@ -125,9 +125,11 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await expect(page.getByText("10:00 às 11:00", { exact: false }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Cancelar agendamento" }).click();
+  await page.getByRole("combobox", { name: "Quem cancelou" }).click();
+  await page.getByRole("option", { name: "O cliente" }).click();
   await page.getByLabel("Motivo").fill("Imprevisto");
   await page.getByRole("dialog").getByRole("button", { name: "Cancelar agendamento" }).click();
-  await expect(page.getByText("Cancelado: Imprevisto")).toBeVisible();
+  await expect(page.getByText("Cancelado pelo cliente: Imprevisto")).toBeVisible();
 
   await page.getByRole("link", { name: `Agendar ${names.eva}` }).click();
   await expect(page.getByRole("button", { name: "10:00" })).toHaveAttribute("aria-pressed", "true");
