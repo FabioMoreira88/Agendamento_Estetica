@@ -16,6 +16,7 @@ import { ACTION_LABELS, ROLE_LABELS, type RoleCode } from "@/lib/labels";
 
 const ANY = "tudo";
 const ENTITY_TYPES = {
+  appointment: "Agendamentos",
   client: "Clientes",
   consent_term: "Termos de consentimento",
   professional: "Profissionais",

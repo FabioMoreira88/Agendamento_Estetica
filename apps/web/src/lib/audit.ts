@@ -6,7 +6,9 @@ import {
   DAY_LABELS,
   FIELD_LABELS,
   ROLE_LABELS,
+  STATUS_LABELS,
   TIME_ZONES,
+  type AppointmentStatus,
   type CommissionType,
   type ConsentType,
   type Day,
@@ -42,6 +44,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
     return Object.values(value).filter(Boolean).join(", ") || EMPTY;
   }
   if (field === "consentType") return CONSENT_LABELS[value as ConsentType] ?? String(value);
+  if (field === "appointmentStatus") return STATUS_LABELS[value as AppointmentStatus] ?? String(value);
   if (field === "commissionType") return COMMISSION_LABELS[value as CommissionType] ?? String(value);
   if (field === "price" || field === "estimatedCost") return formatMoney(Number(value));
   if (field === "durationMinutes" || field === "bufferMinutes") return formatDuration(Number(value));

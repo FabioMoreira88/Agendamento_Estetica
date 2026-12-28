@@ -62,6 +62,8 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await expect(guest.getByText(`Recepcionista em ${unit}`)).toBeVisible();
   await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText([
     "Início",
+    "Agenda",
+    "Lista de espera",
     "Clientes",
     "Profissionais",
     "Folgas e bloqueios",

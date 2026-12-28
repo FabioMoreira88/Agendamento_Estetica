@@ -1,10 +1,12 @@
 import {
   Building2,
+  CalendarDays,
   CalendarOff,
   ContactRound,
   DoorOpen,
   FileCheck,
   History,
+  Hourglass,
   House,
   KeyRound,
   Sparkles,
@@ -19,12 +21,27 @@ export type NavigationItem = {
   label: string;
   description: string;
   icon: LucideIcon;
-  permission?: PermissionCode;
+  /** Com uma lista, basta uma das permissões. */
+  permission?: PermissionCode | PermissionCode[];
 };
 
 /** Só módulos que já funcionam entram aqui. */
 export const NAVIGATION: NavigationItem[] = [
   { href: "/", label: "Início", description: "", icon: House },
+  {
+    href: "/agenda",
+    label: "Agenda",
+    description: "Veja os atendimentos do dia e marque novos",
+    icon: CalendarDays,
+    permission: ["appointment:read", "appointment:own"],
+  },
+  {
+    href: "/espera",
+    label: "Lista de espera",
+    description: "Anote quem quer ser chamado se abrir uma vaga",
+    icon: Hourglass,
+    permission: "appointment:manage",
+  },
   {
     href: "/clientes",
     label: "Clientes",

@@ -41,8 +41,15 @@ export function formatBlock({ startsAt, endsAt }: { startsAt: string; endsAt: st
     : `${formatLocalDateTime(startsAt)} até ${formatLocalDateTime(endsAt)}`;
 }
 
+/** Avisa que a mudança não desmarcou ninguém. */
+export function describeAffected(appointments: number): string {
+  return appointments === 1
+    ? "1 agendamento atingido continua marcado. Remarque ou cancele pela agenda."
+    : `${appointments} agendamentos atingidos continuam marcados. Remarque ou cancele pela agenda.`;
+}
+
 /** A conta é feita em UTC, onde todo dia tem 24 horas. */
-function addDays(date: string, days: number): string {
+export function addDays(date: string, days: number): string {
   const instant = new Date(`${date}T00:00:00Z`);
   instant.setUTCDate(instant.getUTCDate() + days);
   return instant.toISOString().slice(0, 10);

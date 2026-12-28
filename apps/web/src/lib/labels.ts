@@ -1,4 +1,4 @@
-import type { ConsentTerm, RoleInUnit, ServiceCosts, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, ConsentTerm, RoleInUnit, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -43,6 +43,26 @@ export const DAY_LABELS: Record<Day, string> = {
 
 export const DAYS = Object.keys(DAY_LABELS) as Day[];
 
+export type AppointmentStatus = Appointment["status"];
+
+export const STATUS_LABELS: Record<AppointmentStatus, string> = {
+  PENDING: "Pendente",
+  CONFIRMED: "Confirmado",
+  IN_PROGRESS: "Em atendimento",
+  COMPLETED: "Concluído",
+  CANCELLED: "Cancelado",
+  NO_SHOW: "Falta",
+};
+
+export type DayPeriod = WaitlistEntry["dayPeriod"];
+
+export const DAY_PERIOD_LABELS: Record<DayPeriod, string> = {
+  ANY: "Qualquer horário",
+  MORNING: "Manhã, até as 12h",
+  AFTERNOON: "Tarde, das 12h às 18h",
+  EVENING: "Noite, a partir das 18h",
+};
+
 export const TIME_ZONES: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (Sul, Sudeste, DF, GO)",
   "America/Bahia": "Bahia",
@@ -75,6 +95,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "user.access_link_issued": "Gerou um link de acesso para",
   "unit.created": "Criou a unidade",
   "unit.updated": "Editou a unidade",
+  "appointment.created": "Agendou",
+  "appointment.rescheduled": "Remarcou o atendimento de",
+  "appointment.status_changed": "Mudou a situação do atendimento de",
+  "client.waitlist_added": "Colocou na lista de espera",
+  "client.waitlist_removed": "Tirou da lista de espera",
   "client.created": "Cadastrou o cliente",
   "client.updated": "Editou o cliente",
   "client.consent_granted": "Registrou o consentimento de",
@@ -130,4 +155,6 @@ export const FIELD_LABELS: Record<string, string> = {
   schedule: "Horários",
   startsAt: "Início",
   endsAt: "Fim",
+  appointmentStatus: "Situação",
+  professionals: "Profissionais",
 };

@@ -16,6 +16,7 @@ import { can } from "@/lib/access";
 import { formatAddress, formatCpf, formatDay, formatPlainDate } from "@/lib/format";
 import { toProblem } from "@/lib/problem";
 import { ClientDialog } from "../client-dialog";
+import { ClientAppointments } from "./client-appointments";
 import { Consents } from "./consents";
 
 export default function ClientPage() {
@@ -75,7 +76,7 @@ function ClientDetails({ id }: { id: string }) {
           )}
         </div>
       </PageHeader>
-      <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <section aria-labelledby="dados" className="rounded-lg border bg-card p-6">
           <h2 id="dados" className="mb-4 font-semibold">
             Dados
@@ -92,6 +93,9 @@ function ClientDetails({ id }: { id: string }) {
           </dl>
         </section>
         <Consents clientId={id} editable={editable} />
+        {can(profile, ["appointment:read", "appointment:own"]) && (
+          <ClientAppointments clientId={id} active={data.active} />
+        )}
       </div>
       {editing && <ClientDialog client={data} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
     </>

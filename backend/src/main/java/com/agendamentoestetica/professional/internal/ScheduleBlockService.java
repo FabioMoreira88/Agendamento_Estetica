@@ -5,6 +5,7 @@ import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.professional.BookedTimes;
 import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.PageResponse;
@@ -37,6 +38,7 @@ class ScheduleBlockService {
     private final ProfessionalRepository professionals;
     private final ProfessionalAccess access;
     private final UnitDirectory units;
+    private final BookedTimes booked;
     private final AuditTrail audit;
 
     ScheduleBlockService(
@@ -44,11 +46,13 @@ class ScheduleBlockService {
             ProfessionalRepository professionals,
             ProfessionalAccess access,
             UnitDirectory units,
+            BookedTimes booked,
             AuditTrail audit) {
         this.blocks = blocks;
         this.professionals = professionals;
         this.access = access;
         this.units = units;
+        this.booked = booked;
         this.audit = audit;
     }
 
@@ -79,7 +83,7 @@ class ScheduleBlockService {
                         .collect(Collectors.toMap(Professional::getId, Professional::getName));
         return PageResponse.of(
                 found,
-                block -> toResponse(block, unitsById.get(block.getUnitId()), names.get(block.getProfessionalId())));
+                block -> toResponse(block, unitsById.get(block.getUnitId()), names.get(block.getProfessionalId()), null));
     }
 
     @Transactional
@@ -115,7 +119,12 @@ class ScheduleBlockService {
                         ? null
                         : request.reason().strip()));
         record("block_created", block, zone);
-        return toResponse(block, unit, professional == null ? null : professional.getName());
+        long affected = booked.findUpcoming(unitId, request.professionalId(), block.getStartsAt()).stream()
+                .filter(booking -> booking.startsAt().isBefore(block.getEndsAt()))
+                .map(BookedTimes.BookedTime::appointmentId)
+                .distinct()
+                .count();
+        return toResponse(block, unit, professional == null ? null : professional.getName(), affected);
     }
 
     @Transactional
@@ -147,7 +156,8 @@ class ScheduleBlockService {
                 AuditChanges.created(state)));
     }
 
-    private static ScheduleBlockDtos.Response toResponse(ScheduleBlock block, UnitSummary unit, String professional) {
+    private static ScheduleBlockDtos.Response toResponse(
+            ScheduleBlock block, UnitSummary unit, String professional, Long affected) {
         ZoneId zone = ZoneId.of(unit.timeZone());
         return new ScheduleBlockDtos.Response(
                 block.getId(),
@@ -157,7 +167,8 @@ class ScheduleBlockService {
                         : new ScheduleBlockDtos.ProfessionalReference(block.getProfessionalId(), professional),
                 local(block.getStartsAt(), zone),
                 local(block.getEndsAt(), zone),
-                block.getReason());
+                block.getReason(),
+                affected);
     }
 
     private static String local(Instant instant, ZoneId zone) {

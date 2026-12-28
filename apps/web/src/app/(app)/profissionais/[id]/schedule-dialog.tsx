@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { DAY_LABELS, DAYS, type Day } from "@/lib/labels";
-import { copyDay } from "@/lib/schedule";
+import { copyDay, describeAffected } from "@/lib/schedule";
 
 const TUESDAY_TO_FRIDAY: Day[] = ["TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
 
@@ -48,8 +48,9 @@ export function ScheduleDialog({
         body: { version: professional.version, unitId: unit.id, periods },
         throwOnError: true,
       }),
-    onSuccess: () => {
+    onSuccess: ({ data }) => {
       toast.success("Horários salvos");
+      if (data.affectedAppointments) toast.warning(describeAffected(data.affectedAppointments));
       onClose();
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["professionals"] }),

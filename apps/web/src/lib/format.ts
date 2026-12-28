@@ -43,6 +43,24 @@ export function formatCommission({ commissionType, commissionValue }: ServiceCos
   return commissionType === "PERCENT" ? `${commissionValue.toLocaleString("pt-BR")}%` : formatMoney(commissionValue);
 }
 
+const LONG_DATE = new Intl.DateTimeFormat("pt-BR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Como "segunda-feira, 4 de janeiro de 2027". */
+export function formatLongDate(date: string): string {
+  return LONG_DATE.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Horário de uma data e hora já no fuso da unidade. */
+export function formatTime(local: string): string {
+  return local.slice(11, 16);
+}
+
 /** Data e hora já no fuso da unidade, como 2027-01-04T09:00. Também não passa por Date. */
 export function formatLocalDateTime(local: string): string {
   const [date = "", time = ""] = local.split("T");

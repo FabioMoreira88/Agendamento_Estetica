@@ -8,11 +8,15 @@ import com.agendamentoestetica.catalog.ServiceSummary;
 import com.agendamentoestetica.identity.UserDirectory;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.professional.BookedTimes;
+import com.agendamentoestetica.professional.WorkWeek;
 import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.PageResponse;
 import com.agendamentoestetica.shared.UnitScope;
+import java.time.Instant;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -39,6 +43,7 @@ class ProfessionalService {
     private final UnitDirectory units;
     private final ServiceCatalog services;
     private final UserDirectory users;
+    private final BookedTimes booked;
     private final AuditTrail audit;
 
     ProfessionalService(
@@ -48,6 +53,7 @@ class ProfessionalService {
             UnitDirectory units,
             ServiceCatalog services,
             UserDirectory users,
+            BookedTimes booked,
             AuditTrail audit) {
         this.professionals = professionals;
         this.access = access;
@@ -55,6 +61,7 @@ class ProfessionalService {
         this.units = units;
         this.services = services;
         this.users = users;
+        this.booked = booked;
         this.audit = audit;
     }
 
@@ -112,6 +119,8 @@ class ProfessionalService {
         if (after.userId() != null && !after.userId().equals(before.userId())) {
             requireLinkable(after.userId(), id);
         }
+        boolean leaves = professional.isActive() && Boolean.FALSE.equals(request.active());
+        requireNoBookings(id, leaves ? before.unitIds() : added(after.unitIds(), before.unitIds()));
 
         Map<String, Object> personalBefore = ProfessionalMapper.personalState(professional);
         Map<String, Object> workBefore = mapper.workState(professional);
@@ -151,7 +160,28 @@ class ProfessionalService {
         if (!changes.isEmpty()) {
             audit.record(new AuditEntry("professional.schedule_changed", ENTITY_TYPE, id, unitId, changes));
         }
-        return mapper.toResponse(professional);
+        return mapper.toResponse(professional).withAffected(countOutside(professional, unitId));
+    }
+
+    /** Agendamentos futuros que ficaram fora do horário de trabalho. */
+    private long countOutside(Professional professional, UUID unitId) {
+        ZoneId zone = ZoneId.of(units.findByIds(List.of(unitId)).getFirst().timeZone());
+        WorkWeek week = WorkPeriod.weekIn(unitId, professional.getSchedule());
+        return booked.findUpcoming(unitId, professional.getId(), Instant.now()).stream()
+                .filter(booking -> !week.covers(zone, booking.startsAt(), booking.endsAt()))
+                .map(BookedTimes.BookedTime::appointmentId)
+                .distinct()
+                .count();
+    }
+
+    /** Quem sai de uma unidade ou é desativado não pode deixar clientes marcados sem atendimento. */
+    private void requireNoBookings(UUID id, Set<UUID> unitIds) {
+        Instant now = Instant.now();
+        if (unitIds.stream()
+                .anyMatch(unitId -> !booked.findUpcoming(unitId, id, now).isEmpty())) {
+            throw ApiException.conflict(
+                    "Este profissional tem agendamentos futuros. Remarque ou cancele cada um antes.");
+        }
     }
 
     private static List<String> scheduleIn(UUID unitId, List<WorkPeriod> schedule) {

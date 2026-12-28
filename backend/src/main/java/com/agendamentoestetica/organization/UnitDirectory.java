@@ -10,6 +10,9 @@ public interface UnitDirectory {
     /** As unidades encontradas, por nome. Ids desconhecidos são ignorados. */
     List<UnitSummary> findByIds(Collection<UUID> ids);
 
+    /** Todas as unidades, inclusive as desativadas, por nome. */
+    List<UnitSummary> findAll();
+
     /** Todas as unidades ativas, por nome. */
     List<UnitSummary> findActive();
 }

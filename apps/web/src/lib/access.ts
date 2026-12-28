@@ -14,11 +14,15 @@ export type PermissionCode =
   | "resource:manage"
   | "professional:read"
   | "professional:manage"
-  | "schedule-block:manage";
+  | "schedule-block:manage"
+  | "appointment:read"
+  | "appointment:manage"
+  | "appointment:own";
 
-/** Só decide o que mostrar. Quem protege os dados é a API, que confere cada chamada. */
-export function can(profile: Profile, permission: PermissionCode): boolean {
-  return profile.access.some((grant) => grant.permissions.includes(permission));
+/** Só decide o que mostrar. Quem protege os dados é a API, que confere cada chamada. Com uma lista, basta uma das permissões. */
+export function can(profile: Profile, permission: PermissionCode | PermissionCode[]): boolean {
+  const accepted: string[] = [permission].flat();
+  return profile.access.some((grant) => grant.permissions.some((code) => accepted.includes(code)));
 }
 
 export function canInUnit(profile: Profile, permission: PermissionCode, unitId: string): boolean {
