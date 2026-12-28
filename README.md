@@ -24,6 +24,8 @@ Requer Docker.
 
 Para enviar os avisos por e-mail, preencha os campos `SMTP_` do `.env` e ligue o envio de cada unidade em Avisos, Configurar avisos. Os mesmos campos são necessários para o cliente criar conta e recuperar a senha, porque o código chega por e-mail. `APP_NAME` é o nome que assina esses e-mails.
 
+Para enviar também pelo WhatsApp, siga [docs/whatsapp.md](docs/whatsapp.md).
+
 ## Desenvolver
 
 Requer Java 21, Node.js 24 e Docker. O pnpm é ativado com `corepack enable`.

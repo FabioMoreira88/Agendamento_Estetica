@@ -53,9 +53,12 @@ public class NotificationMapper {
                 .collect(Collectors.toMap(NotificationDtos.Response::id, Function.identity()));
     }
 
-    /** Só o que falhou e ainda faz sentido enviar. */
+    /** Só o que falhou e ainda faz sentido enviar. Com outro canal cuidando do aviso, o cliente receberia dois. */
     public static boolean isRetryable(NotificationDelivery delivery, Notification notification, Instant now) {
         return delivery.getStatus() == DeliveryStatus.FAILED
+                && notification.getDeliveries().stream()
+                        .allMatch(other -> other.getStatus() == DeliveryStatus.FAILED
+                                || other.getStatus() == DeliveryStatus.SKIPPED)
                 && (notification.getValidUntil() == null || now.isBefore(notification.getValidUntil()));
     }
 
@@ -67,6 +70,7 @@ public class NotificationMapper {
                 delivery.getSkipReason(),
                 delivery.getNextTryAt(),
                 delivery.getFinishedAt(),
+                delivery.getDeliveredAt(),
                 isRetryable(delivery, notification, now),
                 delivery.getAttempts().stream()
                         .map(attempt ->

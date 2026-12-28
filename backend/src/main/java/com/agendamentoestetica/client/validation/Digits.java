@@ -1,5 +1,7 @@
 package com.agendamentoestetica.client.validation;
 
+import java.util.List;
+
 /** Números de um texto digitado com pontuação. */
 public final class Digits {
 
@@ -18,5 +20,18 @@ public final class Digits {
         }
         String digits = only(phone);
         return digits.length() > LONGEST_NATIONAL_PHONE && digits.startsWith("55") ? digits.substring(2) : digits;
+    }
+
+    /** Telefone com o código do país. Sem ele, o número é do Brasil. */
+    public static String international(String phone) {
+        String digits = only(phone);
+        return phone.strip().startsWith("+") || digits.length() > LONGEST_NATIONAL_PHONE ? digits : "55" + digits;
+    }
+
+    /** O WhatsApp ainda identifica muitos celulares do Brasil sem o nono dígito. */
+    public static List<String> mobileVariants(String phone) {
+        String digits = ofPhone(phone);
+        boolean oldMobile = digits.length() == LONGEST_NATIONAL_PHONE - 1 && digits.charAt(2) >= '6';
+        return oldMobile ? List.of(digits, digits.substring(0, 2) + "9" + digits.substring(2)) : List.of(digits);
     }
 }

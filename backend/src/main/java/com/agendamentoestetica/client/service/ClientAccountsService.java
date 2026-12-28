@@ -52,7 +52,7 @@ public class ClientAccountsService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void open(ClientSignedUp signUp) {
         Client client = clients.saveAndFlush(new Client(new ClientDetails(
-                signUp.name(), null, signUp.phone(), null, signUp.email(), null, null, null, null)));
+                signUp.name(), null, signUp.phone(), null, signUp.email(), null, null, null, null, false)));
         accounts.save(new ClientAccount(client.getId(), signUp.userId(), null));
         audit.recordAs(signUp.userId(), new AuditEntry("client.created", "client", client.getId(), null, Map.of()));
     }

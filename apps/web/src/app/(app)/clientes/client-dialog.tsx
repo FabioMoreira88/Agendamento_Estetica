@@ -2,11 +2,14 @@
 
 import { createClient, updateClient, type Client } from "@agendamento-estetica/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useId } from "react";
 import { toast } from "sonner";
 import { AddressFields, readAddress } from "@/components/address-fields";
 import { FormError, text, TextAreaField, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { toProblem } from "@/lib/problem";
 
 export function ClientDialog({
@@ -18,6 +21,7 @@ export function ClientDialog({
   onClose: () => void;
   onSaved: (client: Client) => void;
 }) {
+  const id = useId();
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: async ({ form, allowDuplicatePhone }: { form: FormData; allowDuplicatePhone: boolean }) => {
@@ -30,6 +34,7 @@ export function ClientDialog({
         birthDate: text(form, "birthDate"),
         preferences: text(form, "preferences"),
         notes: text(form, "notes"),
+        whatsappNotices: form.has("whatsappNotices"),
         address: readAddress(form),
         allowDuplicatePhone,
       };
@@ -123,6 +128,20 @@ export function ClientDialog({
             maxLength={14}
             error={mutation.error}
           />
+          <div className="sm:col-span-6">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id={`${id}-notices`}
+                name="whatsappNotices"
+                defaultChecked={client?.whatsappNotices}
+                aria-describedby={`${id}-notices-hint`}
+              />
+              <Label htmlFor={`${id}-notices`}>Aceita receber avisos pelo WhatsApp</Label>
+            </div>
+            <p id={`${id}-notices-hint`} className="mt-1 text-sm text-muted-foreground">
+              Marque só depois de perguntar ao cliente. Ele pode parar quando quiser, respondendo SAIR.
+            </p>
+          </div>
           <TextField
             className="sm:col-span-6"
             label="E-mail"

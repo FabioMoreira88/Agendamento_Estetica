@@ -4,6 +4,7 @@ import com.agendamentoestetica.notifications.entity.Notification;
 import com.agendamentoestetica.notifications.entity.NotificationDelivery;
 import com.agendamentoestetica.notifications.enums.DeliveryStatus;
 import com.agendamentoestetica.notifications.enums.NotificationType;
+import com.agendamentoestetica.notifications.enums.SkipReason;
 import com.agendamentoestetica.organization.UnitFilters;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.shared.UnitScope;
@@ -39,7 +40,11 @@ public record NotificationFilter(
                         .select(cb.literal(1))
                         .where(
                                 cb.equal(delivery.get("notificationId"), notification.get("id")),
-                                cb.equal(delivery.get("status"), status))));
+                                cb.equal(delivery.get("status"), status),
+                                // Quem procura o que não foi enviado não quer ver o canal de reserva.
+                                cb.or(
+                                        cb.isNull(delivery.get("skipReason")),
+                                        cb.notEqual(delivery.get("skipReason"), SkipReason.OTHER_CHANNEL)))));
             }
             if (from != null || to != null) {
                 conditions.add(UnitFilters.inDays(

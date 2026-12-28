@@ -68,7 +68,8 @@ public class ClientService {
                 request.birthDate(),
                 request.address(),
                 optional(request.preferences()),
-                optional(request.notes()));
+                optional(request.notes()),
+                request.whatsappNotices());
         requireFreeCpf(details.cpf(), null);
         if (!request.allowDuplicatePhone()) {
             requireNewPhones(details, null);
@@ -93,7 +94,8 @@ public class ClientService {
                 request.birthDate() == null ? before.birthDate() : parseBirthDate(request.birthDate()),
                 request.address() == null ? before.address() : request.address(),
                 edited(request.preferences(), before.preferences()),
-                edited(request.notes(), before.notes()));
+                edited(request.notes(), before.notes()),
+                request.whatsappNotices() == null ? before.whatsappNotices() : request.whatsappNotices());
         requireFreeCpf(after.cpf(), id);
         boolean phonesChanged = !Objects.equals(before.phone(), after.phone())
                 || !Objects.equals(before.whatsapp(), after.whatsapp());

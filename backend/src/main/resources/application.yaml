@@ -66,6 +66,14 @@ app:
     password: ${ADMIN_PASSWORD:}
   mail:
     from: ${SMTP_FROM:}
+  # Sem estes valores, o envio pelo WhatsApp não pode ser ligado. O passo a passo está em docs/whatsapp.md.
+  whatsapp:
+    api-url: https://graph.facebook.com/v26.0
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    account-id: ${WHATSAPP_ACCOUNT_ID:}
+    token: ${WHATSAPP_TOKEN:}
+    app-secret: ${WHATSAPP_APP_SECRET:}
+    verify-token: ${WHATSAPP_VERIFY_TOKEN:}
 
 server:
   # Usa o endereço do cliente informado pelo Nginx.

@@ -1,13 +1,13 @@
 package com.agendamentoestetica.notifications.service;
 
+import com.agendamentoestetica.audit.AuditChanges;
+import com.agendamentoestetica.audit.AuditEntry;
+import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.notifications.channel.NotificationChannel;
 import com.agendamentoestetica.notifications.dto.NotificationDtos;
 import com.agendamentoestetica.notifications.entity.NotificationSetting;
 import com.agendamentoestetica.notifications.enums.Channel;
 import com.agendamentoestetica.notifications.repository.NotificationSettingRepository;
-import com.agendamentoestetica.audit.AuditChanges;
-import com.agendamentoestetica.audit.AuditEntry;
-import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.shared.CurrentUser;
@@ -16,6 +16,7 @@ import com.agendamentoestetica.shared.exception.ApiException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -30,7 +31,7 @@ public class NotificationSettingService {
     private final NotificationSettingRepository settings;
     private final UnitDirectory units;
     private final AuditTrail audit;
-    private final boolean emailConfigured;
+    private final Set<Channel> configured;
 
     public NotificationSettingService(
             NotificationSettingRepository settings,
@@ -40,8 +41,10 @@ public class NotificationSettingService {
         this.settings = settings;
         this.units = units;
         this.audit = audit;
-        emailConfigured = channels.stream()
-                .anyMatch(channel -> channel.channel() == Channel.EMAIL && channel.isConfigured());
+        configured = channels.stream()
+                .filter(NotificationChannel::isConfigured)
+                .map(NotificationChannel::channel)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Transactional(readOnly = true)
@@ -65,12 +68,19 @@ public class NotificationSettingService {
                 .orElseThrow(() -> ApiException.notFound("Unidade não encontrada."));
         NotificationSetting setting =
                 settings.findById(unitId).orElseGet(() -> new NotificationSetting(unitId));
-        if (request.emailEnabled() && !setting.isEmailEnabled() && !emailConfigured) {
+        if (request.emailEnabled() && !canEnable(setting, Channel.EMAIL)) {
             throw ApiException.conflict("O servidor ainda não tem um serviço de e-mail configurado.");
+        }
+        if (request.whatsappEnabled() && !canEnable(setting, Channel.WHATSAPP)) {
+            throw ApiException.conflict("O servidor ainda não tem o WhatsApp configurado.");
         }
         Map<String, Object> before = state(setting);
         setting.update(
-                request.emailEnabled(), request.reminderHours(), request.packageDays(), request.disabledTypes());
+                request.emailEnabled(),
+                request.whatsappEnabled(),
+                request.reminderHours(),
+                request.packageDays(),
+                request.disabledTypes());
         Map<String, AuditEntry.Change> changes = AuditChanges.between(before, state(setting));
         if (!changes.isEmpty()) {
             settings.save(setting);
@@ -79,11 +89,17 @@ public class NotificationSettingService {
         return toResponse(unit, setting);
     }
 
+    private boolean canEnable(NotificationSetting setting, Channel channel) {
+        return setting.isEnabled(channel) || configured.contains(channel);
+    }
+
     private NotificationDtos.SettingResponse toResponse(UnitSummary unit, NotificationSetting setting) {
         return new NotificationDtos.SettingResponse(
                 unit,
-                setting.isEmailEnabled(),
-                emailConfigured,
+                setting.isEnabled(Channel.EMAIL),
+                configured.contains(Channel.EMAIL),
+                setting.isEnabled(Channel.WHATSAPP),
+                configured.contains(Channel.WHATSAPP),
                 setting.getReminderHours(),
                 setting.getPackageDays(),
                 setting.getDisabledTypes().stream().sorted().toList());
@@ -91,7 +107,8 @@ public class NotificationSettingService {
 
     private static Map<String, Object> state(NotificationSetting setting) {
         Map<String, Object> state = new LinkedHashMap<>();
-        state.put("emailEnabled", setting.isEmailEnabled());
+        state.put("emailEnabled", setting.isEnabled(Channel.EMAIL));
+        state.put("whatsappEnabled", setting.isEnabled(Channel.WHATSAPP));
         state.put("reminderHours", setting.getReminderHours());
         state.put("packageDays", setting.getPackageDays());
         state.put("disabledTypes", setting.getDisabledTypes().stream().sorted().map(Enum::name).toList());

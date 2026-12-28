@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { can, canInUnit } from "@/lib/access";
 import { formatInstant } from "@/lib/format";
-import { DELIVERY_STATUS_LABELS, describeDelivery } from "@/lib/notifications";
+import { DELIVERY_STATUS_LABELS, describeDelivery, visibleDeliveries } from "@/lib/notifications";
 import { toProblem } from "@/lib/problem";
 
 const VARIANTS = {
@@ -70,7 +70,7 @@ export function NotificationList({
               </p>
             </div>
             <div className="grid content-start justify-items-start gap-2 text-sm">
-              {notification.deliveries.map((delivery) => (
+              {visibleDeliveries(notification.deliveries).map((delivery) => (
                 <div key={delivery.channel} className="grid justify-items-start gap-1">
                   <Badge variant={VARIANTS[delivery.status]}>{DELIVERY_STATUS_LABELS[delivery.status]}</Badge>
                   <p className="text-muted-foreground">{describeDelivery(delivery, unit.timeZone)}</p>

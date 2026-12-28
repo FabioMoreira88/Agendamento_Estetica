@@ -9,6 +9,7 @@ import com.agendamentoestetica.client.enums.ConsentType;
 import com.agendamentoestetica.client.repository.ClientAccountRepository;
 import com.agendamentoestetica.client.repository.ClientConsentRepository;
 import com.agendamentoestetica.client.repository.ClientRepository;
+import com.agendamentoestetica.client.validation.Digits;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +57,11 @@ public class ClientDirectoryService implements ClientDirectory {
                 .isPresent();
     }
 
+    private static String noticesNumber(ClientDetails details) {
+        String phone = details.whatsapp() == null ? details.phone() : details.whatsapp();
+        return details.whatsappNotices() && phone != null ? Digits.international(phone) : null;
+    }
+
     private static ClientSummary toSummary(Client client) {
         ClientDetails details = client.getDetails();
         return new ClientSummary(
@@ -63,6 +69,7 @@ public class ClientDirectoryService implements ClientDirectory {
                 details.name(),
                 details.phone() == null ? details.whatsapp() : details.phone(),
                 details.email(),
+                noticesNumber(details),
                 details.preferences(),
                 details.notes(),
                 client.isActive());

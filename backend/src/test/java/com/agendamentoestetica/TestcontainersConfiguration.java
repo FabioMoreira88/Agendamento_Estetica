@@ -29,6 +29,16 @@ public class TestcontainersConfiguration {
         return registry -> registry.add("SMTP_PORT", () -> mailServer.getSmtp().getPort());
     }
 
+    @Bean(destroyMethod = "stop")
+    WhatsAppStub whatsApp() throws IOException {
+        return new WhatsAppStub();
+    }
+
+    @Bean
+    DynamicPropertyRegistrar whatsAppUrl(WhatsAppStub whatsApp) {
+        return registry -> registry.add("app.whatsapp.api-url", whatsApp::url);
+    }
+
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {
