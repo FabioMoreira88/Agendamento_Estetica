@@ -8,6 +8,8 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 coverage/
+test-results/
+playwright-report/
 .gradle/
 build/
 !gradle-wrapper.jar

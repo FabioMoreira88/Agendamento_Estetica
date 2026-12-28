@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agendamento Estética",
+  title: { default: "Agendamento Estética", template: "%s · Agendamento Estética" },
   description: "Gestão para estabelecimentos de estética",
+  robots: { index: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body className="bg-stone-50 text-stone-900 antialiased">{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

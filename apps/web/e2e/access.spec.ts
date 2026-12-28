@@ -1,0 +1,76 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const admin = { email: process.env.ADMIN_EMAIL ?? "", password: process.env.ADMIN_PASSWORD ?? "" };
+const run = Date.now().toString(36);
+
+async function signIn(page: Page, email: string, password: string) {
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+test("quem não entrou vai para o login e volta para a página pedida", async ({ page }) => {
+  await page.goto("/usuarios");
+  await expect(page).toHaveURL("/entrar?voltar=%2Fusuarios");
+
+  await signIn(page, admin.email, "senha errada mesmo");
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toBeVisible();
+
+  await signIn(page, admin.email, admin.password);
+  await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
+
+  // Recarregar usa o cookie de renovação, já que o token de acesso fica só na memória.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
+
+  await page.getByRole("banner").getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Sair" }).click();
+  await expect(page).toHaveURL("/entrar");
+  await page.goto("/usuarios");
+  await expect(page).toHaveURL("/entrar?voltar=%2Fusuarios");
+});
+
+test("administrador convida uma recepcionista, que define a senha e entra", async ({ page, browser }) => {
+  const unit = `Unidade ${run}`;
+  const person = { name: `Rita ${run}`, email: `rita.${run}@teste.local`, password: "uma frase bem comprida" };
+
+  await page.goto("/entrar");
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Unidades" }).click();
+  await page.getByRole("button", { name: "Nova unidade" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill(unit);
+  await page.getByRole("button", { name: "Criar unidade" }).click();
+  await expect(page.getByRole("cell", { name: unit, exact: true })).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Usuários" }).click();
+  await page.getByRole("button", { name: "Convidar usuário" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill(person.name);
+  await page.getByLabel("E-mail", { exact: true }).fill(person.email);
+  await page.getByRole("combobox", { name: "Perfil 1", exact: true }).click();
+  await page.getByRole("option", { name: "Recepcionista" }).click();
+  await page.getByRole("combobox", { name: "Unidade do perfil 1" }).click();
+  await page.getByRole("option", { name: unit }).click();
+  await page.getByRole("button", { name: "Salvar e gerar link" }).click();
+  await page.getByRole("button", { name: "Gerar link" }).click();
+  const link = await page.getByRole("textbox", { name: "Link de acesso" }).inputValue();
+  await page.getByRole("button", { name: "Concluir" }).click();
+  await expect(page.getByRole("row", { name: person.name })).toContainText("Convite pendente");
+
+  const context = await browser.newContext();
+  const guest = await context.newPage();
+  await guest.goto(link);
+  await guest.getByLabel("Nova senha", { exact: true }).fill(person.password);
+  await guest.getByLabel("Repita a nova senha").fill(person.password);
+  await guest.getByRole("button", { name: "Salvar senha" }).click();
+  await guest.getByRole("link", { name: "Entrar" }).click();
+  await signIn(guest, person.email, person.password);
+  await expect(guest.getByRole("heading", { name: "Olá, Rita" })).toBeVisible();
+  await expect(guest.getByText(`Recepcionista em ${unit}`)).toBeVisible();
+  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText(["Início"]);
+  await guest.goto("/auditoria");
+  await expect(guest.getByRole("heading", { name: "Sem acesso" })).toBeVisible();
+  await context.close();
+
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Auditoria" }).click();
+  await expect(page.getByRole("row").filter({ hasText: `Criou o usuário ${person.name}` })).toBeVisible();
+});
