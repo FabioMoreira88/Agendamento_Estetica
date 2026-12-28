@@ -64,6 +64,7 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
     "Início",
     "Agenda",
     "Lista de espera",
+    "Avisos",
     "Contas e pagamentos",
     "Pacotes",
     "Caixa",

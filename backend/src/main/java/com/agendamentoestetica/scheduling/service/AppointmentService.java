@@ -11,6 +11,7 @@ import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.scheduling.AppointmentCompleted;
 import com.agendamentoestetica.scheduling.AppointmentReleased;
+import com.agendamentoestetica.scheduling.AppointmentScheduled;
 import com.agendamentoestetica.scheduling.ClientArrived;
 import com.agendamentoestetica.scheduling.dto.AppointmentDtos;
 import com.agendamentoestetica.scheduling.dto.Plan;
@@ -30,6 +31,7 @@ import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.dto.PageResponse;
 import com.agendamentoestetica.shared.enums.ErrorCode;
 import com.agendamentoestetica.shared.exception.ApiException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -132,6 +134,7 @@ public class AppointmentService {
         }
         events.save(event(appointment, AppointmentEventType.CREATED));
         record("appointment.created", appointment, AuditChanges.created(state(appointment, unit)));
+        publishScheduled(appointment, AppointmentScheduled.Change.BOOKED);
         return mapper.toResponse(appointment);
     }
 
@@ -169,6 +172,7 @@ public class AppointmentService {
         requireFreeClient(appointment.getClientId(), plan, appointment.getId(), request.allowClientOverlap());
 
         Map<String, Object> before = state(appointment, unit);
+        Instant startBefore = appointment.getStartsAt();
         List<UUID> professionalsBefore = professionalsOf(appointment);
         appointment.clearItems();
         appointments.flush();
@@ -181,6 +185,9 @@ public class AppointmentService {
         if (!changes.isEmpty()) {
             events.save(event(appointment, AppointmentEventType.RESCHEDULED));
             record("appointment.rescheduled", appointment, changes);
+        }
+        if (!appointment.getStartsAt().equals(startBefore)) {
+            publishScheduled(appointment, AppointmentScheduled.Change.RESCHEDULED);
         }
     }
 
@@ -225,9 +232,10 @@ public class AppointmentService {
         return mapper.toResponse(appointment);
     }
 
-    /** Avisa os outros módulos quando o atendimento começa, termina ou não vai mais acontecer. */
+    /** Avisa os outros módulos quando o atendimento é confirmado, começa, termina ou não vai mais acontecer. */
     private void publishOutcome(Appointment appointment, CancelledBy cancelledBy) {
         switch (appointment.getStatus()) {
+            case CONFIRMED -> publishScheduled(appointment, AppointmentScheduled.Change.CONFIRMED);
             case IN_PROGRESS ->
                 publisher.publishEvent(new ClientArrived(
                         appointment.getId(),
@@ -253,7 +261,22 @@ public class AppointmentService {
     }
 
     private void publishReleased(Appointment appointment, AppointmentReleased.Cause cause) {
-        publisher.publishEvent(new AppointmentReleased(appointment.getId(), appointment.getStartsAt(), cause));
+        publisher.publishEvent(new AppointmentReleased(
+                appointment.getId(),
+                appointment.getUnitId(),
+                appointment.getClientId(),
+                appointment.getStartsAt(),
+                cause));
+    }
+
+    private void publishScheduled(Appointment appointment, AppointmentScheduled.Change change) {
+        publisher.publishEvent(new AppointmentScheduled(
+                appointment.getId(),
+                appointment.getUnitId(),
+                appointment.getClientId(),
+                appointment.getStartsAt(),
+                appointment.getVersion(),
+                change));
     }
 
     /**

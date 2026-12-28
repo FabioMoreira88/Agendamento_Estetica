@@ -18,6 +18,7 @@ import { toProblem } from "@/lib/problem";
 import { ClientDialog } from "../client-dialog";
 import { ClientAppointments } from "./client-appointments";
 import { ClientCredit } from "./client-credit";
+import { ClientNotifications } from "./client-notifications";
 import { ClientPackages } from "./client-packages";
 import { ClientSales } from "./client-sales";
 import { Consents } from "./consents";
@@ -111,6 +112,7 @@ function ClientDetails({ id }: { id: string }) {
             <ClientCredit clientId={id} />
           </>
         )}
+        {can(profile, "notification:read") && <ClientNotifications clientId={id} />}
       </div>
       {editing && <ClientDialog client={data} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
     </>

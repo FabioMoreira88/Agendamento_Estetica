@@ -17,6 +17,12 @@ import org.springframework.context.annotation.Import;
             "REDIS_PASSWORD=",
             "API_DOCS_ENABLED=true",
             "JWT_SECRET=chave-usada-somente-nos-testes-automatizados",
+            "SMTP_HOST=localhost",
+            "SMTP_FROM=avisos@teste.local",
+            "SMTP_AUTH=false",
+            "SMTP_STARTTLS=false",
+            // Cada teste cria e envia os avisos quando precisa.
+            "app.notifications.scheduled=false",
             "ADMIN_EMAIL=" + IntegrationTest.ADMIN_EMAIL,
             "ADMIN_PASSWORD=" + IntegrationTest.ADMIN_PASSWORD
         })

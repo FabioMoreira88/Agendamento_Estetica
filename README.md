@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 4 (gestão). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal, crédito do cliente, caixa, recebimentos do cartão, comissões, contas a pagar, fluxo de caixa, indicadores, pacotes de sessões, estoque, relatórios em Excel e PDF, painel gerencial e metas dos profissionais.
+O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal, crédito do cliente, caixa, recebimentos do cartão, comissões, contas a pagar, fluxo de caixa, indicadores, pacotes de sessões, estoque, relatórios em Excel e PDF, painel gerencial, metas dos profissionais e avisos aos clientes por e-mail.
 
 ## Estrutura
 
@@ -21,6 +21,8 @@ Requer Docker.
 1. Copie `.env.example` para `.env` e preencha os campos vazios. `ADMIN_EMAIL` e `ADMIN_PASSWORD` criam o primeiro administrador.
 2. Execute `docker compose --profile app up --build`.
 3. Abra http://localhost:8000 e entre com esse administrador.
+
+Para enviar os avisos por e-mail, preencha os campos `SMTP_` do `.env` e ligue o envio de cada unidade em Avisos, Configurar avisos.
 
 ## Desenvolver
 

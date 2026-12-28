@@ -661,6 +661,55 @@
         }
       }
     },
+    "/api/v1/notification-settings/{unitId}" : {
+      "put" : {
+        "tags" : [ "Avisos" ],
+        "summary" : "Mudar o que uma unidade avisa aos clientes",
+        "description" : "Vale para os próximos avisos",
+        "operationId" : "changeNotificationSetting",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeNotificationSettingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NotificationSetting"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/password" : {
       "put" : {
         "tags" : [ "Meu perfil" ],
@@ -3011,6 +3060,44 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PackageTemplate"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{id}/retry" : {
+      "post" : {
+        "tags" : [ "Avisos" ],
+        "summary" : "Reenviar um aviso que falhou",
+        "operationId" : "retryNotification",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Notification"
                 }
               }
             }
@@ -6322,6 +6409,137 @@
         }
       }
     },
+    "/api/v1/notifications" : {
+      "get" : {
+        "tags" : [ "Avisos" ],
+        "summary" : "Listar os avisos aos clientes, do mais novo",
+        "operationId" : "listNotifications",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "clientId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "type",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "APPOINTMENT_BOOKED", "APPOINTMENT_CONFIRMED", "APPOINTMENT_RESCHEDULED", "APPOINTMENT_CANCELLED", "APPOINTMENT_REMINDER", "PAYMENT_RECEIVED", "PAYMENT_PENDING", "PACKAGE_EXPIRING" ]
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "SENDING", "SENT", "FAILED", "SKIPPED" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseNotification"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notification-settings" : {
+      "get" : {
+        "tags" : [ "Avisos" ],
+        "summary" : "Ver o que cada unidade avisa aos clientes",
+        "operationId" : "listNotificationSettings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NotificationSetting"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/indicators" : {
       "get" : {
         "tags" : [ "Fluxo de caixa e indicadores" ],
@@ -8567,6 +8785,68 @@
         },
         "required" : [ "price", "service", "sessions" ]
       },
+      "ChangeNotificationSettingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "emailEnabled" : {
+            "type" : "boolean"
+          },
+          "reminderHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 168,
+            "minimum" : 1
+          },
+          "packageDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 90,
+            "minimum" : 1
+          },
+          "disabledTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "APPOINTMENT_BOOKED", "APPOINTMENT_CONFIRMED", "APPOINTMENT_RESCHEDULED", "APPOINTMENT_CANCELLED", "APPOINTMENT_REMINDER", "PAYMENT_RECEIVED", "PAYMENT_PENDING", "PACKAGE_EXPIRING" ]
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "disabledTypes", "emailEnabled", "packageDays", "reminderHours" ]
+      },
+      "NotificationSetting" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "emailEnabled" : {
+            "type" : "boolean"
+          },
+          "emailConfigured" : {
+            "type" : "boolean",
+            "description" : "Se o servidor tem um serviço de e-mail configurado"
+          },
+          "reminderHours" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Horas entre o lembrete e o atendimento"
+          },
+          "packageDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Dias entre o aviso e o vencimento do pacote"
+          },
+          "disabledTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "APPOINTMENT_BOOKED", "APPOINTMENT_CONFIRMED", "APPOINTMENT_RESCHEDULED", "APPOINTMENT_CANCELLED", "APPOINTMENT_REMINDER", "PAYMENT_RECEIVED", "PAYMENT_PENDING", "PACKAGE_EXPIRING" ]
+            }
+          }
+        },
+        "required" : [ "disabledTypes", "emailConfigured", "emailEnabled", "packageDays", "reminderHours", "unit" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -10132,6 +10412,98 @@
           }
         },
         "required" : [ "items", "name", "validityDays" ]
+      },
+      "Notification" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "APPOINTMENT_BOOKED", "APPOINTMENT_CONFIRMED", "APPOINTMENT_RESCHEDULED", "APPOINTMENT_CANCELLED", "APPOINTMENT_REMINDER", "PAYMENT_RECEIVED", "PAYMENT_PENDING", "PACKAGE_EXPIRING" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deliveries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationDelivery"
+            }
+          }
+        },
+        "required" : [ "body", "clientId", "clientName", "createdAt", "deliveries", "id", "title", "type", "unit" ]
+      },
+      "NotificationAttempt" : {
+        "type" : "object",
+        "properties" : {
+          "attemptedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "result" : {
+            "type" : "string",
+            "enum" : [ "SENT", "ADDRESS_REJECTED", "NOT_AUTHENTICATED", "UNAVAILABLE", "INTERRUPTED" ]
+          }
+        },
+        "required" : [ "attemptedAt", "result" ]
+      },
+      "NotificationDelivery" : {
+        "type" : "object",
+        "properties" : {
+          "channel" : {
+            "type" : "string",
+            "enum" : [ "EMAIL" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "SENDING", "SENT", "FAILED", "SKIPPED" ]
+          },
+          "skipReason" : {
+            "type" : "string",
+            "description" : "Só quando o aviso não foi enviado",
+            "enum" : [ "CHANNEL_OFF", "NO_ADDRESS", "SUPERSEDED", "EXPIRED" ]
+          },
+          "nextTryAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Próxima tentativa"
+          },
+          "finishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "retryable" : {
+            "type" : "boolean",
+            "description" : "Se uma pessoa autorizada pode pedir o reenvio"
+          },
+          "attempts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationAttempt"
+            }
+          }
+        },
+        "required" : [ "attempts", "channel", "retryable", "status" ]
       },
       "CreateExpenseCategoryRequest" : {
         "type" : "object",
@@ -12405,6 +12777,34 @@
           }
         },
         "required" : [ "nextSevenDays", "nextThirtyDays", "overdue" ]
+      },
+      "PageResponseNotification" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Notification"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "MonthIndicators" : {
         "type" : "object",

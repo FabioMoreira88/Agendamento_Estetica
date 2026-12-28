@@ -24,11 +24,14 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
+    // Só para saber se o servidor de e-mail recusou o endereço ou pediu para tentar depois.
+    implementation("org.eclipse.angus:angus-mail")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
     implementation("org.dhatim:fastexcel:0.20.4")
     // A versão 4 exige Java 25.
@@ -44,6 +47,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.testcontainers:testcontainers-postgresql")
+    testImplementation("com.icegreen:greenmail:2.1.19")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

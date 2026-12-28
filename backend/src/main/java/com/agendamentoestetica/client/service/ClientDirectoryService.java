@@ -44,6 +44,7 @@ public class ClientDirectoryService implements ClientDirectory {
                 client.getId(),
                 details.name(),
                 details.phone() == null ? details.whatsapp() : details.phone(),
+                details.email(),
                 details.preferences(),
                 details.notes(),
                 client.isActive());

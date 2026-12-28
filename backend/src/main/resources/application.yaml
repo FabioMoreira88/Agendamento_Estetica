@@ -19,6 +19,28 @@ spring:
   jackson:
     # Campo sem valor não aparece na resposta, como descreve o contrato OpenAPI.
     default-property-inclusion: non_null
+  mail:
+    # Sem SMTP_HOST, os avisos ficam só no histórico.
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail.smtp:
+        auth: ${SMTP_AUTH:true}
+        starttls.enable: ${SMTP_STARTTLS:true}
+        starttls.required: ${SMTP_STARTTLS:true}
+        ssl.checkserveridentity: true
+        # Em milissegundos.
+        connectiontimeout: 10000
+        timeout: 20000
+        writetimeout: 20000
+  task:
+    scheduling:
+      pool:
+        # Um envio demorado não atrasa a criação dos lembretes.
+        size: 2
   web:
     # Mensagens de validação sempre em português.
     locale: pt_BR
@@ -40,6 +62,8 @@ app:
     name: ${ADMIN_NAME:Administrador}
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  notifications:
+    email-from: ${SMTP_FROM:}
 
 server:
   # Usa o endereço do cliente informado pelo Nginx.
@@ -57,6 +81,10 @@ springdoc:
     path: /api/docs
 
 management:
+  health:
+    mail:
+      # O sistema continua funcionando quando o serviço de e-mail está fora do ar.
+      enabled: false
   endpoints:
     web:
       exposure:

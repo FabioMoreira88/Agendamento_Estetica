@@ -1,0 +1,100 @@
+package com.agendamentoestetica.notifications.service;
+
+import com.agendamentoestetica.notifications.channel.NotificationChannel;
+import com.agendamentoestetica.notifications.dto.NotificationDtos;
+import com.agendamentoestetica.notifications.entity.NotificationSetting;
+import com.agendamentoestetica.notifications.enums.Channel;
+import com.agendamentoestetica.notifications.repository.NotificationSettingRepository;
+import com.agendamentoestetica.audit.AuditChanges;
+import com.agendamentoestetica.audit.AuditEntry;
+import com.agendamentoestetica.audit.AuditTrail;
+import com.agendamentoestetica.organization.UnitDirectory;
+import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.shared.CurrentUser;
+import com.agendamentoestetica.shared.UnitScope;
+import com.agendamentoestetica.shared.exception.ApiException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class NotificationSettingService {
+
+    private static final String MANAGE = "notification:manage";
+
+    private final NotificationSettingRepository settings;
+    private final UnitDirectory units;
+    private final AuditTrail audit;
+    private final boolean emailConfigured;
+
+    public NotificationSettingService(
+            NotificationSettingRepository settings,
+            UnitDirectory units,
+            AuditTrail audit,
+            List<NotificationChannel> channels) {
+        this.settings = settings;
+        this.units = units;
+        this.audit = audit;
+        emailConfigured = channels.stream()
+                .anyMatch(channel -> channel.channel() == Channel.EMAIL && channel.isConfigured());
+    }
+
+    @Transactional(readOnly = true)
+    public List<NotificationDtos.SettingResponse> list() {
+        UnitScope scope = CurrentUser.requireScope(MANAGE);
+        Map<UUID, NotificationSetting> saved = settings.findAll().stream()
+                .collect(Collectors.toMap(NotificationSetting::getUnitId, Function.identity()));
+        return units.findActive().stream()
+                .filter(unit -> scope.includes(unit.id()))
+                .map(unit -> toResponse(
+                        unit, saved.getOrDefault(unit.id(), new NotificationSetting(unit.id()))))
+                .toList();
+    }
+
+    @Transactional
+    public NotificationDtos.SettingResponse change(UUID unitId, NotificationDtos.SettingRequest request) {
+        UnitScope scope = CurrentUser.requireScope(MANAGE);
+        UnitSummary unit = units.findByIds(List.of(unitId)).stream()
+                .filter(found -> scope.includes(found.id()))
+                .findFirst()
+                .orElseThrow(() -> ApiException.notFound("Unidade não encontrada."));
+        NotificationSetting setting =
+                settings.findById(unitId).orElseGet(() -> new NotificationSetting(unitId));
+        if (request.emailEnabled() && !setting.isEmailEnabled() && !emailConfigured) {
+            throw ApiException.conflict("O servidor ainda não tem um serviço de e-mail configurado.");
+        }
+        Map<String, Object> before = state(setting);
+        setting.update(
+                request.emailEnabled(), request.reminderHours(), request.packageDays(), request.disabledTypes());
+        Map<String, AuditEntry.Change> changes = AuditChanges.between(before, state(setting));
+        if (!changes.isEmpty()) {
+            settings.save(setting);
+            audit.record(new AuditEntry("unit.notifications_changed", "unit", unitId, unitId, changes));
+        }
+        return toResponse(unit, setting);
+    }
+
+    private NotificationDtos.SettingResponse toResponse(UnitSummary unit, NotificationSetting setting) {
+        return new NotificationDtos.SettingResponse(
+                unit,
+                setting.isEmailEnabled(),
+                emailConfigured,
+                setting.getReminderHours(),
+                setting.getPackageDays(),
+                setting.getDisabledTypes().stream().sorted().toList());
+    }
+
+    private static Map<String, Object> state(NotificationSetting setting) {
+        Map<String, Object> state = new LinkedHashMap<>();
+        state.put("emailEnabled", setting.isEmailEnabled());
+        state.put("reminderHours", setting.getReminderHours());
+        state.put("packageDays", setting.getPackageDays());
+        state.put("disabledTypes", setting.getDisabledTypes().stream().sorted().map(Enum::name).toList());
+        return state;
+    }
+}

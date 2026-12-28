@@ -24,6 +24,7 @@ import {
   type PaymentMethod,
   type RoleCode,
 } from "@/lib/labels";
+import { NOTIFICATION_LABELS, type NotificationType } from "@/lib/notifications";
 
 const EMPTY = "vazio";
 const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount", "openingAmount", "countedAmount", "expectedAmount", "difference", "credit", "cost", "goalRevenue"]);
@@ -49,6 +50,9 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (field === "schedule" && Array.isArray(value)) return value.map(formatPeriod).join(", ") || EMPTY;
   if (field === "cardRates" && Array.isArray(value)) return value.map(formatCardRate).join("; ") || EMPTY;
   if (field === "startsAt" || field === "endsAt") return formatLocalDateTime(String(value));
+  if (field === "disabledTypes" && Array.isArray(value)) {
+    return value.map((type) => NOTIFICATION_LABELS[type as NotificationType] ?? String(type)).join(", ") || EMPTY;
+  }
   if (Array.isArray(value)) {
     return value.map((item) => formatItem(item, names)).join(", ") || EMPTY;
   }

@@ -22,4 +22,7 @@ public interface ClientPackageRepository
                 and exists (select 1 from p.items i where i.serviceId in :serviceIds and i.used < i.sessions)
             order by p.id""")
     List<UUID> findUsable(UUID clientId, LocalDate day, Collection<UUID> serviceIds);
+
+    List<ClientPackage> findByUnitIdAndCancelledAtIsNullAndExpiresOnBetweenOrderByExpiresOnAscIdAsc(
+            UUID unitId, LocalDate from, LocalDate to);
 }

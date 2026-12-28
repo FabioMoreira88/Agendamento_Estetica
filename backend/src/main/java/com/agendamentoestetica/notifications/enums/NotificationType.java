@@ -1,0 +1,12 @@
+package com.agendamentoestetica.notifications.enums;
+
+public enum NotificationType {
+    APPOINTMENT_BOOKED,
+    APPOINTMENT_CONFIRMED,
+    APPOINTMENT_RESCHEDULED,
+    APPOINTMENT_CANCELLED,
+    APPOINTMENT_REMINDER,
+    PAYMENT_RECEIVED,
+    PAYMENT_PENDING,
+    PACKAGE_EXPIRING
+}
