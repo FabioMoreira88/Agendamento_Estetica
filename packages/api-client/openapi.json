@@ -791,6 +791,72 @@
         }
       }
     },
+    "/api/v1/me/notice-setting" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver se o próprio cliente recebe avisos pelo WhatsApp",
+        "operationId" : "getMyNoticeSetting",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnNoticeSetting"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Aceitar ou recusar os avisos pelo WhatsApp",
+        "operationId" : "changeMyNoticeSetting",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeOwnNoticeSettingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnNoticeSetting"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/expense-categories/{id}" : {
       "put" : {
         "tags" : [ "Contas a pagar" ],
@@ -10018,6 +10084,29 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "ChangeOwnNoticeSettingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "whatsapp" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "whatsapp" ]
+      },
+      "OwnNoticeSetting" : {
+        "type" : "object",
+        "properties" : {
+          "whatsapp" : {
+            "type" : "boolean",
+            "description" : "Se aceita avisos pelo WhatsApp"
+          },
+          "number" : {
+            "type" : "string",
+            "description" : "Número que recebe os avisos. Ausente quando o cadastro não tem telefone"
+          }
+        },
+        "required" : [ "whatsapp" ]
       },
       "UpdateExpenseCategoryRequest" : {
         "type" : "object",

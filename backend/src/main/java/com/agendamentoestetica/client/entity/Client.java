@@ -91,9 +91,9 @@ public class Client extends BaseEntity {
         active = false;
     }
 
-    /** A pessoa pediu para não receber mais. */
-    public void refuseWhatsapp() {
-        whatsappNotices = false;
+    /** A própria pessoa escolheu receber ou não os avisos. */
+    public void setWhatsappNotices(boolean accepted) {
+        whatsappNotices = accepted;
     }
 
     public Instant getDeletionRequestedAt() {

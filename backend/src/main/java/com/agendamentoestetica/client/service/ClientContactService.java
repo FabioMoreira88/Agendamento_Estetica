@@ -28,7 +28,7 @@ public class ClientContactService implements ClientContacts {
                 .flatMap(digits -> clients.findByAnyPhone(digits).stream())
                 .filter(client -> client.getDetails().whatsappNotices())
                 .forEach(client -> {
-                    client.refuseWhatsapp();
+                    client.setWhatsappNotices(false);
                     audit.record(new AuditEntry("client.whatsapp_refused", "client", client.getId(), null, Map.of()));
                 });
     }

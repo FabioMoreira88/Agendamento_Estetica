@@ -348,6 +348,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "client.account_linked": "Ligou à conta do aplicativo o cadastro de",
   "client.account_unlinked": "Desligou da conta do aplicativo o cadastro de",
   "client.whatsapp_refused": "Pediu para não receber mais avisos pelo WhatsApp:",
+  "client.whatsapp_accepted": "Aceitou avisos pelo WhatsApp:",
   "notification.texts_submitted": "Enviou os textos dos avisos para aprovação da Meta",
   "client.consent_granted": "Registrou o consentimento de",
   "client.consent_revoked": "Registrou a retirada do consentimento de",

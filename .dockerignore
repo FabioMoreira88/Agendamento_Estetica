@@ -3,4 +3,7 @@
 **/build
 **/.gradle
 .git
+**/.expo
+**/dist
+**/dist-web
 .env

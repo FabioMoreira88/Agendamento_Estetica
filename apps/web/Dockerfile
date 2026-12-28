@@ -6,7 +6,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/api-client/package.json packages/api-client/
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --filter web...
 COPY packages/api-client packages/api-client
 COPY apps/web apps/web
 RUN pnpm --filter web build
