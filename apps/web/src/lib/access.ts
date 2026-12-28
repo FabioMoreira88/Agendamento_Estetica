@@ -19,7 +19,11 @@ export type PermissionCode =
   | "appointment:manage"
   | "appointment:own"
   | "health-record:manage"
-  | "health-record:own";
+  | "health-record:own"
+  | "sale:read"
+  | "sale:discount"
+  | "payment:register"
+  | "payment:refund";
 
 /** Quem abre a ficha de saúde. O profissional só abre a de quem ele atende. */
 export const HEALTH_RECORD: PermissionCode[] = ["health-record:manage", "health-record:own"];

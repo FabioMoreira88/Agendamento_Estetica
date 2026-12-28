@@ -9,6 +9,7 @@ import {
   Hourglass,
   House,
   KeyRound,
+  ReceiptText,
   Sparkles,
   UserRound,
   Users,
@@ -41,6 +42,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Anote quem quer ser chamado se abrir uma vaga",
     icon: Hourglass,
     permission: "appointment:manage",
+  },
+  {
+    href: "/contas",
+    label: "Contas e pagamentos",
+    description: "Receba pelos atendimentos e veja quem ainda deve",
+    icon: ReceiptText,
+    permission: "sale:read",
   },
   {
     href: "/clientes",

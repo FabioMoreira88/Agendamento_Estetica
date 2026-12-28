@@ -1,19 +1,16 @@
 package com.agendamentoestetica.scheduling.internal;
 
+import com.agendamentoestetica.organization.UnitFilters;
 import com.agendamentoestetica.organization.UnitSummary;
-import com.agendamentoestetica.shared.UnitScope;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.data.jpa.domain.Specification;
 
 /** @param from primeiro dia, e {@code to} o último, no fuso de cada unidade */
@@ -37,7 +34,8 @@ record AppointmentFilter(
                 conditions.add(cb.equal(appointment.get("status"), status));
             }
             if (from != null || to != null) {
-                conditions.add(inDays(appointment, cb, units));
+                conditions.add(UnitFilters.inDays(
+                        appointment.get("unitId"), appointment.get("startsAt"), from, to, units, cb));
             }
             return cb.and(conditions.toArray(Predicate[]::new));
         };
@@ -45,22 +43,15 @@ record AppointmentFilter(
 
     private static Predicate visible(
             Root<Appointment> appointment, CriteriaQuery<?> query, CriteriaBuilder cb, AppointmentAccess.Reach reach) {
-        Predicate asStaff = inScope(appointment, cb, reach.read());
+        Predicate asStaff = UnitFilters.inScope(appointment.get("unitId"), reach.read(), cb);
         if (reach.professionalId() == null) {
             return asStaff;
         }
         return cb.or(
                 asStaff,
                 cb.and(
-                        inScope(appointment, cb, reach.own()),
+                        UnitFilters.inScope(appointment.get("unitId"), reach.own(), cb),
                         attendedBy(reach.professionalId(), appointment, query, cb)));
-    }
-
-    private static Predicate inScope(Root<Appointment> appointment, CriteriaBuilder cb, UnitScope scope) {
-        if (scope.everywhere()) {
-            return cb.conjunction();
-        }
-        return scope.isEmpty() ? cb.disjunction() : appointment.get("unitId").in(scope.unitIds());
     }
 
     private static Predicate attendedBy(
@@ -68,29 +59,5 @@ record AppointmentFilter(
         Subquery<UUID> subquery = query.subquery(UUID.class);
         var item = subquery.correlate(appointment).join("items");
         return cb.exists(subquery.select(item.get("id")).where(cb.equal(item.get("professionalId"), professionalId)));
-    }
-
-    /** O mesmo dia começa em instantes diferentes conforme o fuso da unidade. */
-    private Predicate inDays(Root<Appointment> appointment, CriteriaBuilder cb, List<UnitSummary> units) {
-        Map<String, List<UUID>> unitsByZone = units.stream()
-                .collect(Collectors.groupingBy(
-                        UnitSummary::timeZone, Collectors.mapping(UnitSummary::id, Collectors.toList())));
-        List<Predicate> zones = new ArrayList<>();
-        unitsByZone.forEach((id, unitIds) -> {
-            ZoneId zone = ZoneId.of(id);
-            List<Predicate> conditions = new ArrayList<>();
-            conditions.add(appointment.get("unitId").in(unitIds));
-            if (from != null) {
-                conditions.add(cb.greaterThanOrEqualTo(
-                        appointment.get("startsAt"), from.atStartOfDay(zone).toInstant()));
-            }
-            if (to != null) {
-                conditions.add(cb.lessThan(
-                        appointment.get("startsAt"),
-                        to.plusDays(1).atStartOfDay(zone).toInstant()));
-            }
-            zones.add(cb.and(conditions.toArray(Predicate[]::new)));
-        });
-        return cb.or(zones.toArray(Predicate[]::new));
     }
 }

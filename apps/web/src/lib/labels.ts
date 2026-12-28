@@ -1,4 +1,4 @@
-import type { Appointment, ConsentTerm, HealthRecordVersion, RoleInUnit, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, ConsentTerm, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -72,6 +72,27 @@ export const PREGNANCY_LABELS: Record<Pregnancy, string> = {
   BREASTFEEDING: "Amamentando",
 };
 
+export type PaymentMethod = Payment["method"];
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: "Dinheiro",
+  PIX: "Pix",
+  DEBIT_CARD: "Cartão de débito",
+  CREDIT_CARD: "Cartão de crédito",
+  BANK_TRANSFER: "Transferência",
+  PAYMENT_LINK: "Link de pagamento",
+};
+
+export const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[];
+
+export type SaleStatus = Sale["status"];
+
+export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
+  DUE: "A receber",
+  PARTIAL: "Paga em parte",
+  PAID: "Paga",
+};
+
 export const TIME_ZONES: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (Sul, Sudeste, DF, GO)",
   "America/Bahia": "Bahia",
@@ -107,6 +128,9 @@ export const ACTION_LABELS: Record<string, string> = {
   "appointment.created": "Agendou",
   "appointment.rescheduled": "Remarcou o atendimento de",
   "appointment.status_changed": "Mudou a situação do atendimento de",
+  "sale.discounted": "Mudou o desconto da conta de",
+  "sale.payment_registered": "Registrou um pagamento de",
+  "sale.payment_refunded": "Estornou um pagamento de",
   "client.waitlist_added": "Colocou na lista de espera",
   "client.waitlist_removed": "Tirou da lista de espera",
   "client.created": "Cadastrou o cliente",
@@ -169,4 +193,8 @@ export const FIELD_LABELS: Record<string, string> = {
   endsAt: "Fim",
   appointmentStatus: "Situação",
   professionals: "Profissionais",
+  discount: "Desconto",
+  total: "Total",
+  amount: "Valor",
+  paymentMethod: "Forma de pagamento",
 };

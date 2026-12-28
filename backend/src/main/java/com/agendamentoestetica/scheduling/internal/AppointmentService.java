@@ -9,6 +9,7 @@ import com.agendamentoestetica.client.ClientDirectory;
 import com.agendamentoestetica.client.ClientSummary;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.scheduling.ClientArrived;
 import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.ErrorCode;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -47,6 +49,7 @@ class AppointmentService {
     private final UnitDirectory units;
     private final AuditTrail audit;
     private final JdbcClient jdbc;
+    private final ApplicationEventPublisher publisher;
 
     AppointmentService(
             AppointmentRepository appointments,
@@ -60,7 +63,8 @@ class AppointmentService {
             ServiceCatalog catalog,
             UnitDirectory units,
             AuditTrail audit,
-            JdbcClient jdbc) {
+            JdbcClient jdbc,
+            ApplicationEventPublisher publisher) {
         this.appointments = appointments;
         this.events = events;
         this.access = access;
@@ -73,6 +77,7 @@ class AppointmentService {
         this.units = units;
         this.audit = audit;
         this.jdbc = jdbc;
+        this.publisher = publisher;
     }
 
     @Transactional(readOnly = true)
@@ -194,6 +199,16 @@ class AppointmentService {
                 "appointment.status_changed",
                 appointment,
                 Map.of("appointmentStatus", new AuditEntry.Change(before, next)));
+        if (next == AppointmentStatus.IN_PROGRESS) {
+            publisher.publishEvent(new ClientArrived(
+                    appointment.getId(),
+                    appointment.getUnitId(),
+                    appointment.getClientId(),
+                    appointment.getItems().stream()
+                            .map(item -> new ClientArrived.AttendedService(
+                                    item.getServiceId(), item.getProfessionalId(), item.getPrice()))
+                            .toList()));
+        }
         return mapper.toResponse(appointment);
     }
 

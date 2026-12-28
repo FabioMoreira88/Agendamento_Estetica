@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { STATUS_LABELS, type AppointmentStatus } from "@/lib/labels";
+import { SALE_STATUS_LABELS, STATUS_LABELS, type AppointmentStatus, type SaleStatus } from "@/lib/labels";
 
 const VARIANTS = {
   PENDING: "outline",
@@ -12,4 +12,10 @@ const VARIANTS = {
 
 export function StatusBadge({ status }: { status: AppointmentStatus }) {
   return <Badge variant={VARIANTS[status]}>{STATUS_LABELS[status]}</Badge>;
+}
+
+const SALE_VARIANTS = { DUE: "outline", PARTIAL: "outline", PAID: "secondary" } as const;
+
+export function SaleStatusBadge({ status }: { status: SaleStatus }) {
+  return <Badge variant={SALE_VARIANTS[status]}>{SALE_STATUS_LABELS[status]}</Badge>;
 }

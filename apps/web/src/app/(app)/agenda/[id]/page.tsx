@@ -3,6 +3,7 @@
 import {
   changeAppointmentStatus,
   getAppointment,
+  listSales,
   listWaitlistMatches,
   type Appointment,
   type AppointmentDetails as Details,
@@ -17,7 +18,7 @@ import { toast } from "sonner";
 import { BackLink } from "@/components/back-link";
 import { LoadError, PageHeader, RequirePermission } from "@/components/page";
 import { useSession } from "@/components/session-provider";
-import { StatusBadge } from "@/components/status-badge";
+import { SaleStatusBadge, StatusBadge } from "@/components/status-badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -119,6 +120,7 @@ function Content({ details }: { details: Details }) {
           <p className="mt-4 flex justify-between gap-4 border-t pt-4 font-medium">
             Total <span className="tabular-nums">{formatMoney(appointment.totalPrice)}</span>
           </p>
+          {canInUnit(profile, "sale:read", appointment.unit.id) && <SaleLink appointment={appointment} />}
         </section>
         <section aria-labelledby="cliente" className="rounded-lg border bg-card p-6">
           <h2 id="cliente" className="mb-4 font-semibold">
@@ -229,6 +231,27 @@ function Actions({ appointment }: { appointment: Appointment }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+/** A conta só existe depois da chegada do cliente. */
+function SaleLink({ appointment }: { appointment: Appointment }) {
+  const arrived = appointment.status === "IN_PROGRESS" || appointment.status === "COMPLETED";
+  const sales = useQuery({
+    queryKey: ["sales", "appointment", appointment.id],
+    queryFn: async () =>
+      (await listSales({ query: { appointmentId: appointment.id }, throwOnError: true })).data.items,
+    enabled: arrived,
+  });
+  const sale = sales.data?.[0];
+  if (!sale) return null;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <Button variant="outline" size="sm" asChild>
+        <Link href={`/contas/${sale.id}`}>{sale.balance > 0 ? "Receber pagamento" : "Ver conta"}</Link>
+      </Button>
+      <SaleStatusBadge status={sale.status} />
     </div>
   );
 }
