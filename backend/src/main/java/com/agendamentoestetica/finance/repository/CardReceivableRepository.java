@@ -3,6 +3,7 @@ package com.agendamentoestetica.finance.repository;
 import com.agendamentoestetica.finance.entity.CardReceivable;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -39,4 +40,9 @@ public interface CardReceivableRepository
             where r.settlementId is null and r.unitId in :unitIds
             group by r.unitId, r.dueOn""")
     List<DayTotal> sumPending(Collection<UUID> unitIds);
+
+    @Query("""
+            select coalesce(sum(r.fee), 0) from CardReceivable r
+            where r.unitId in :unitIds and r.soldAt >= :from and r.soldAt < :until""")
+    BigDecimal sumFees(Collection<UUID> unitIds, Instant from, Instant until);
 }

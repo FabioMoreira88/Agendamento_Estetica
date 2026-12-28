@@ -48,4 +48,12 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID>, J
                 and (c.source is null or c.due <> c.paidOut or c.due <> c.amount)
             group by c.unitId, c.professionalId""")
     List<ProfessionalTotal> sumOpen(Collection<UUID> unitIds, LocalDate until);
+
+    @Query("""
+            select coalesce(sum(c.amount), 0) from Commission c
+            where c.unitId in :unitIds and c.performedOn between :from and :to""")
+    BigDecimal sumEarned(Collection<UUID> unitIds, LocalDate from, LocalDate to);
+
+    @Query("select coalesce(sum(c.due - c.paidOut), 0) from Commission c where c.unitId in :unitIds")
+    BigDecimal sumPayable(Collection<UUID> unitIds);
 }

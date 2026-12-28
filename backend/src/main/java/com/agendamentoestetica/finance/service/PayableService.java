@@ -90,14 +90,14 @@ public class PayableService {
         BigDecimal nextThirtyDays = BigDecimal.ZERO;
         for (PayableRepository.DayTotal day : payables.sumOpen(today.keySet())) {
             LocalDate unitToday = today.get(day.unitId());
-            if (day.dueOn().isBefore(unitToday)) {
+            if (day.day().isBefore(unitToday)) {
                 overdue = overdue.add(day.amount());
                 continue;
             }
-            if (!day.dueOn().isAfter(unitToday.plusDays(7))) {
+            if (!day.day().isAfter(unitToday.plusDays(7))) {
                 nextSevenDays = nextSevenDays.add(day.amount());
             }
-            if (!day.dueOn().isAfter(unitToday.plusDays(30))) {
+            if (!day.day().isAfter(unitToday.plusDays(30))) {
                 nextThirtyDays = nextThirtyDays.add(day.amount());
             }
         }

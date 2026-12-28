@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentEvent, CashMovement, ClientCreditEntry, Commission, ConsentTerm, Deposit, ExpenseCategory, HealthRecordVersion, Payable, PayablePayment, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, AppointmentEvent, CashFlowTotal, CashMovement, ClientCreditEntry, Commission, ConsentTerm, Deposit, ExpenseCategory, HealthRecordVersion, Payable, PayablePayment, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -54,6 +54,14 @@ export type Bond = Commission["bond"];
 export const BOND_LABELS: Record<Bond, string> = {
   EMPLOYEE: "Empregado",
   PARTNER: "Parceiro",
+};
+
+export const CASH_FLOW_CATEGORY_LABELS: Record<CashFlowTotal["category"], string> = {
+  RECEIPTS: "Dinheiro, Pix e transferências recebidos",
+  CARD_DEPOSITS: "Depósitos do cartão",
+  REFUNDS: "Devoluções aos clientes",
+  EXPENSES: "Contas a pagar",
+  COMMISSIONS: "Comissões",
 };
 
 export type ExpenseKind = ExpenseCategory["kind"];
@@ -234,6 +242,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "unit.card_terms_changed": "Mudou as taxas do cartão da unidade",
   "unit.card_deposit_settled": "Conferiu um depósito da operadora na unidade",
   "unit.card_deposit_reversed": "Desfez a conferência de um depósito na unidade",
+  "unit.opening_balance_changed": "Mudou o saldo inicial da unidade",
   "commission_rule.created": "Criou a regra de comissão",
   "commission_rule.updated": "Mudou a regra de comissão",
   "commission_rule.deleted": "Apagou uma regra de comissão",
@@ -328,6 +337,7 @@ export const FIELD_LABELS: Record<string, string> = {
   document: "CNPJ ou CPF",
   expenseKind: "Tipo",
   dueOn: "Vencimento",
+  asOf: "Dia",
   referenceMonth: "Mês da despesa",
   months: "Meses",
 };
