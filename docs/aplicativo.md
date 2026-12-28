@@ -30,6 +30,7 @@ Para usar outro endereço, crie `apps/mobile/.env` com `EXPO_PUBLIC_API_URL=http
 - Vê serviços, preços e horários livres, e pede um horário. A recepção confirma.
 - Remarca e cancela até o prazo do sinal.
 - Acompanha os próximos horários, o histórico, os pacotes, os sinais, o crédito e as contas.
+- Recebe os avisos no celular, e o toque abre o horário, os pagamentos ou os pacotes.
 - Muda os próprios dados, a senha, os termos aceitos e os avisos pelo WhatsApp, e exclui a conta.
 
 Os pagamentos continuam na recepção até a integração com um meio de pagamento, na Fase 6.
@@ -45,6 +46,26 @@ O aplicativo mostra esta área a quem tem o usuário ligado a um cadastro de pro
 - Bloqueia a própria agenda, se o perfil tiver a permissão "Bloquear a própria agenda". Ela começa desligada. Ligue no sistema web, em Perfis.
 
 O telefone do cliente não aparece para o profissional, como no sistema web.
+
+## Avisos no celular
+
+O cliente recebe pelo aplicativo quando ativa os avisos na tela inicial. O WhatsApp e o e-mail entram só quando o aplicativo falha ou não foi ativado.
+
+O Expo Go não recebe estes avisos. É preciso gerar o aplicativo, e o sistema precisa estar em um endereço `https://`, porque o aplicativo gerado não aceita `http://`.
+
+1. Crie uma conta gratuita em https://expo.dev. Em `apps/mobile`, execute `npx eas-cli@latest login` e depois `npx eas-cli@latest init`. Guarde o identificador do projeto que ele mostra.
+2. **Android:** crie um projeto em https://console.firebase.google.com e, nele, um aplicativo Android com o identificador `br.com.agendamentoestetica.app`. Baixe o `google-services.json`.
+3. Ainda no Firebase, em Configurações, Contas de serviço, gere uma chave privada. No site do Expo, abra o projeto, em Project settings, Credentials, Android, e envie a chave em FCM V1 service account key. Essa chave dá acesso ao envio: não a coloque no Git.
+4. **iPhone:** precisa de uma conta paga de desenvolvedor da Apple. O Expo cria a chave dos avisos no primeiro `eas build`, se você aceitar.
+5. No site do Expo, em Environment variables do projeto, crie para os ambientes `preview` e `production`:
+   - `EXPO_PUBLIC_API_URL`: o endereço `https://` do sistema.
+   - `EAS_PROJECT_ID`: o identificador do passo 1.
+   - `GOOGLE_SERVICES_JSON`: do tipo arquivo, com o `google-services.json`.
+6. Nas configurações da conta do Expo, crie um Access token e ligue Enhanced security for push notifications. Ponha o valor em `EXPO_ACCESS_TOKEN`, no `.env` do servidor, e suba o sistema de novo.
+7. No sistema web, em Avisos, Configurar avisos, ligue "Enviar os avisos pelo aplicativo" em cada unidade.
+8. Para testar no Android, execute `npx eas-cli@latest build --platform android --profile preview` e instale o arquivo pelo link que ele mostra. Entre com a conta de um cliente e toque em "Ativar avisos".
+
+Depois de marcar um horário para esse cliente, o aviso chega em segundos. Em Avisos, o histórico mostra por onde ele saiu.
 
 ## Publicar nas lojas
 

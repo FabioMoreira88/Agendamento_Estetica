@@ -857,6 +857,59 @@
         }
       }
     },
+    "/api/v1/me/device" : {
+      "put" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Receber avisos neste celular",
+        "description" : "Vale até sair da conta. Repetir com outro endereço troca o anterior",
+        "operationId" : "registerMyDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterMyDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Parar de receber avisos neste celular",
+        "operationId" : "removeMyDevice",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/expense-categories/{id}" : {
       "put" : {
         "tags" : [ "Contas a pagar" ],
@@ -10088,6 +10141,9 @@
       "ChangeNotificationSettingRequest" : {
         "type" : "object",
         "properties" : {
+          "appEnabled" : {
+            "type" : "boolean"
+          },
           "emailEnabled" : {
             "type" : "boolean"
           },
@@ -10115,13 +10171,20 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "disabledTypes", "emailEnabled", "packageDays", "reminderHours", "whatsappEnabled" ]
+        "required" : [ "appEnabled", "disabledTypes", "emailEnabled", "packageDays", "reminderHours", "whatsappEnabled" ]
       },
       "NotificationSetting" : {
         "type" : "object",
         "properties" : {
           "unit" : {
             "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "appEnabled" : {
+            "type" : "boolean"
+          },
+          "appConfigured" : {
+            "type" : "boolean",
+            "description" : "Se o servidor pode avisar pelo aplicativo"
           },
           "emailEnabled" : {
             "type" : "boolean"
@@ -10155,7 +10218,7 @@
             }
           }
         },
-        "required" : [ "disabledTypes", "emailConfigured", "emailEnabled", "packageDays", "reminderHours", "unit", "whatsappConfigured", "whatsappEnabled" ]
+        "required" : [ "appConfigured", "appEnabled", "disabledTypes", "emailConfigured", "emailEnabled", "packageDays", "reminderHours", "unit", "whatsappConfigured", "whatsappEnabled" ]
       },
       "ChangePasswordRequest" : {
         "type" : "object",
@@ -10195,6 +10258,17 @@
           }
         },
         "required" : [ "whatsapp" ]
+      },
+      "RegisterMyDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "description" : "O endereço que o Expo deu a este celular",
+            "pattern" : "Expo(nent)?PushToken\\[[\\w-]{1,100}]"
+          }
+        },
+        "required" : [ "token" ]
       },
       "UpdateExpenseCategoryRequest" : {
         "type" : "object",
@@ -11840,7 +11914,7 @@
         "properties" : {
           "channel" : {
             "type" : "string",
-            "enum" : [ "WHATSAPP", "EMAIL" ]
+            "enum" : [ "APP", "WHATSAPP", "EMAIL" ]
           },
           "status" : {
             "type" : "string",

@@ -2,6 +2,7 @@ import { changeMyNoticeSetting } from "@agendamento-estetica/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StyleSheet, Switch, View } from "react-native";
 import { FormError, Loaded } from "@/components/feedback";
+import { PushSetting } from "@/components/push-setting";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { noticeSettingQuery } from "@/lib/own-data";
@@ -19,6 +20,7 @@ export default function NoticesScreen() {
   return (
     <Screen>
       <Text>Avisamos quando um horário é marcado, confirmado, mudado ou cancelado, e lembramos antes do dia.</Text>
+      <PushSetting />
       <FormError error={mutation.error} />
       <Loaded query={setting}>
         {({ whatsapp, number }) => (
@@ -27,7 +29,7 @@ export default function NoticesScreen() {
               <Text variant="strong">Receber pelo WhatsApp</Text>
               <Text variant="small" tone="muted">
                 {number
-                  ? `No número ${number}. Desligado, os avisos vão por e-mail.`
+                  ? `No número ${number}. Desligado, o que não chegar pelo aplicativo vai por e-mail.`
                   : "Para usar, informe seu celular em Seus dados."}
               </Text>
             </View>

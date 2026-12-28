@@ -420,6 +420,7 @@ export const FIELD_LABELS: Record<string, string> = {
   onlineBooking: "Marcação pelo aplicativo",
   leadHours: "Antecedência mínima do pedido, em horas",
   daysAhead: "Dias de agenda abertos",
+  appEnabled: "Envio pelo aplicativo",
   emailEnabled: "Envio por e-mail",
   whatsappEnabled: "Envio pelo WhatsApp",
   whatsappNotices: "Aceita avisos pelo WhatsApp",

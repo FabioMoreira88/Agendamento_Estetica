@@ -96,6 +96,7 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
       return changeNotificationSetting({
         path: { unitId: setting.unit.id },
         body: {
+          appEnabled: form.has("appEnabled"),
           emailEnabled: form.has("emailEnabled"),
           whatsappEnabled: form.has("whatsappEnabled"),
           reminderHours: Number(text(form, "reminderHours")),
@@ -126,6 +127,23 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
       <div>
         <div className="flex items-center gap-2">
           <Checkbox
+            id={`${id}-app`}
+            name="appEnabled"
+            defaultChecked={setting.appEnabled}
+            disabled={!setting.appConfigured && !setting.appEnabled}
+            aria-describedby={`${id}-app-hint`}
+          />
+          <Label htmlFor={`${id}-app`}>Enviar os avisos pelo aplicativo</Label>
+        </div>
+        <p id={`${id}-app-hint`} className="mt-1 text-sm text-muted-foreground">
+          {setting.appConfigured
+            ? "Vai para os clientes que ativaram os avisos no celular, sem custo por mensagem."
+            : "O servidor ainda não tem os avisos do aplicativo configurados."}
+        </p>
+      </div>
+      <div>
+        <div className="flex items-center gap-2">
+          <Checkbox
             id={`${id}-whatsapp`}
             name="whatsappEnabled"
             defaultChecked={setting.whatsappEnabled}
@@ -136,7 +154,7 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
         </div>
         <p id={`${id}-whatsapp-hint`} className="mt-1 text-sm text-muted-foreground">
           {setting.whatsappConfigured
-            ? "Vai para os clientes que aceitaram receber. A Meta cobra por mensagem."
+            ? "Vai para os clientes que aceitaram receber e não foram avisados pelo aplicativo. A Meta cobra por mensagem."
             : "O servidor ainda não tem o WhatsApp configurado."}
         </p>
       </div>
@@ -153,7 +171,7 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
         </div>
         <p id={`${id}-email-hint`} className="mt-1 text-sm text-muted-foreground">
           {setting.emailConfigured
-            ? "Vai para os clientes que têm e-mail no cadastro. Com os dois ligados, só sai por e-mail o que não sair pelo WhatsApp."
+            ? "Vai para os clientes que têm e-mail no cadastro. Só sai por e-mail o que não sair pelos outros envios ligados."
             : "O servidor ainda não tem um serviço de e-mail. Até lá, os avisos ficam só neste histórico."}
         </p>
       </div>

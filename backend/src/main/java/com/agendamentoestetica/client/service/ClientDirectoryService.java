@@ -67,6 +67,11 @@ public class ClientDirectoryService implements ClientDirectory {
     }
 
     @Override
+    public Optional<UUID> findAccount(UUID clientId) {
+        return accounts.findById(clientId).map(ClientAccount::getUserId);
+    }
+
+    @Override
     public boolean allowsHealthData(UUID clientId) {
         return consents.findByClientIdAndTypeAndRevokedAtIsNull(clientId, ConsentType.HEALTH_DATA)
                 .isPresent();

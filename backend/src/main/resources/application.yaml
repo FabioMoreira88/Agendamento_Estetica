@@ -74,6 +74,10 @@ app:
     token: ${WHATSAPP_TOKEN:}
     app-secret: ${WHATSAPP_APP_SECRET:}
     verify-token: ${WHATSAPP_VERIFY_TOKEN:}
+  # Sem este valor, os avisos pelo aplicativo não podem ser ligados. O passo a passo está em docs/aplicativo.md.
+  push:
+    api-url: https://exp.host/--/api/v2/push
+    access-token: ${EXPO_ACCESS_TOKEN:}
 
 server:
   # Usa o endereço do cliente informado pelo Nginx.

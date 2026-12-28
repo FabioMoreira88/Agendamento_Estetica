@@ -68,6 +68,9 @@ public class NotificationSettingService {
                 .orElseThrow(() -> ApiException.notFound("Unidade não encontrada."));
         NotificationSetting setting =
                 settings.findById(unitId).orElseGet(() -> new NotificationSetting(unitId));
+        if (request.appEnabled() && !canEnable(setting, Channel.APP)) {
+            throw ApiException.conflict("O servidor ainda não tem os avisos do aplicativo configurados.");
+        }
         if (request.emailEnabled() && !canEnable(setting, Channel.EMAIL)) {
             throw ApiException.conflict("O servidor ainda não tem um serviço de e-mail configurado.");
         }
@@ -76,6 +79,7 @@ public class NotificationSettingService {
         }
         Map<String, Object> before = state(setting);
         setting.update(
+                request.appEnabled(),
                 request.emailEnabled(),
                 request.whatsappEnabled(),
                 request.reminderHours(),
@@ -96,6 +100,8 @@ public class NotificationSettingService {
     private NotificationDtos.SettingResponse toResponse(UnitSummary unit, NotificationSetting setting) {
         return new NotificationDtos.SettingResponse(
                 unit,
+                setting.isEnabled(Channel.APP),
+                configured.contains(Channel.APP),
                 setting.isEnabled(Channel.EMAIL),
                 configured.contains(Channel.EMAIL),
                 setting.isEnabled(Channel.WHATSAPP),
@@ -107,6 +113,7 @@ public class NotificationSettingService {
 
     private static Map<String, Object> state(NotificationSetting setting) {
         Map<String, Object> state = new LinkedHashMap<>();
+        state.put("appEnabled", setting.isEnabled(Channel.APP));
         state.put("emailEnabled", setting.isEnabled(Channel.EMAIL));
         state.put("whatsappEnabled", setting.isEnabled(Channel.WHATSAPP));
         state.put("reminderHours", setting.getReminderHours());

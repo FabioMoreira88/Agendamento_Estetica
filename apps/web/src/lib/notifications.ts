@@ -24,13 +24,20 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
 };
 
 const CHANNEL_LABELS: Record<NotificationDelivery["channel"], string> = {
+  APP: "aplicativo",
   WHATSAPP: "WhatsApp",
   EMAIL: "e-mail",
 };
 
-const SKIP_REASONS: Record<NonNullable<NotificationDelivery["skipReason"]>, string> = {
+/** Por que falta o endereço, que em cada canal é outra coisa. */
+const MISSING_ADDRESS: Record<NotificationDelivery["channel"], string> = {
+  APP: "o cliente não ativou os avisos no celular",
+  WHATSAPP: "o cliente não aceitou receber ou não tem telefone",
+  EMAIL: "falta o endereço no cadastro do cliente",
+};
+
+const SKIP_REASONS: Record<Exclude<NonNullable<NotificationDelivery["skipReason"]>, "NO_ADDRESS">, string> = {
   CHANNEL_OFF: "o envio estava desligado",
-  NO_ADDRESS: "falta o endereço no cadastro do cliente",
   OTHER_CHANNEL: "só se o outro envio falhar",
   SUPERSEDED: "algo mudou antes do envio",
   EXPIRED: "o prazo do aviso passou",
@@ -39,7 +46,7 @@ const SKIP_REASONS: Record<NonNullable<NotificationDelivery["skipReason"]>, stri
 const FAILURES: Record<Exclude<NotificationDelivery["attempts"][number]["result"], "SENT">, string> = {
   ADDRESS_REJECTED: "o endereço não existe ou não recebe mensagens",
   NOT_AUTHENTICATED: "o serviço de envio recusou a senha do sistema",
-  ACCOUNT_REFUSED: "a Meta recusou a conta da empresa. Confira o acesso e o pagamento",
+  ACCOUNT_REFUSED: "o serviço de envio recusou a conta da empresa. Confira a configuração e o pagamento",
   TEXT_NOT_APPROVED: "a Meta ainda não aprovou o texto, ou o pausou",
   UNAVAILABLE: "o serviço de envio não respondeu",
   INTERRUPTED: "o envio foi interrompido, e o cliente pode ter recebido",
@@ -60,9 +67,7 @@ export function describeDelivery(delivery: NotificationDelivery, timeZone: strin
       if (delivery.deliveredAt) return `Por ${channel}, recebido em ${formatInstant(delivery.deliveredAt, timeZone)}`;
       return `Por ${channel}${delivery.finishedAt ? `, em ${formatInstant(delivery.finishedAt, timeZone)}` : ""}`;
     case "SKIPPED":
-      if (delivery.channel === "WHATSAPP" && delivery.skipReason === "NO_ADDRESS") {
-        return "Por WhatsApp: o cliente não aceitou receber ou não tem telefone";
-      }
+      if (delivery.skipReason === "NO_ADDRESS") return `Por ${channel}: ${MISSING_ADDRESS[delivery.channel]}`;
       return `Por ${channel}: ${delivery.skipReason ? SKIP_REASONS[delivery.skipReason] : "não foi preciso"}`;
     case "FAILED":
       return `Por ${channel}: ${failure ?? "motivo desconhecido"}`;

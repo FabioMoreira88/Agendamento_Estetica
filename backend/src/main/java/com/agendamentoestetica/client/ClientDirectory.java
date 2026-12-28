@@ -21,6 +21,9 @@ public interface ClientDirectory {
     /** Os cadastros que uma conta do aplicativo alcança. Vazio quando a pessoa não é cliente. */
     Optional<AccountClients> findByAccount(UUID userId);
 
+    /** A conta do aplicativo que alcança o cadastro. Vazio quando o cliente não tem uma. */
+    Optional<UUID> findAccount(UUID clientId);
+
     /** Os cadastros de quem chama. Recusa quem não é cliente. */
     default AccountClients requireOwn() {
         return findByAccount(CurrentUser.requireClient())

@@ -26,6 +26,7 @@ import org.springframework.context.annotation.Import;
             "WHATSAPP_TOKEN=" + WhatsAppStub.TOKEN,
             "WHATSAPP_APP_SECRET=" + WhatsAppStub.APP_SECRET,
             "WHATSAPP_VERIFY_TOKEN=" + WhatsAppStub.VERIFY_TOKEN,
+            "EXPO_ACCESS_TOKEN=" + ExpoStub.TOKEN,
             // Cada teste cria e envia os avisos quando precisa.
             "app.notifications.scheduled=false",
             "ADMIN_EMAIL=" + IntegrationTest.ADMIN_EMAIL,

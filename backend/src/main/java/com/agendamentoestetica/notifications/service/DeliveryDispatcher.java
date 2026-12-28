@@ -67,6 +67,9 @@ public class DeliveryDispatcher {
                                 .getFirst()
                                 .name(),
                         client.name(),
+                        notification.getType(),
+                        notification.getSubjectId(),
+                        notification.getValidUntil(),
                         notification.getTitle(),
                         notification.getBody(),
                         notification.getText(),

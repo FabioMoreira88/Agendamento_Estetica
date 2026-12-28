@@ -365,7 +365,7 @@ class WhatsAppApiTests {
         return send(
                 put("/api/v1/notification-settings/" + unit),
                 """
-                {'emailEnabled': %s, 'whatsappEnabled': %s, 'reminderHours': 24, 'packageDays': 7,
+                {'appEnabled': false, 'emailEnabled': %s, 'whatsappEnabled': %s, 'reminderHours': 24, 'packageDays': 7,
                     'disabledTypes': []}""".formatted(email, whatsapp),
                 ADMIN);
     }
