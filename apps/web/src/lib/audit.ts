@@ -5,6 +5,7 @@ import {
   CONSENT_LABELS,
   DAY_LABELS,
   FIELD_LABELS,
+  PAYMENT_METHOD_LABELS,
   ROLE_LABELS,
   STATUS_LABELS,
   TIME_ZONES,
@@ -12,10 +13,12 @@ import {
   type CommissionType,
   type ConsentType,
   type Day,
+  type PaymentMethod,
   type RoleCode,
 } from "@/lib/labels";
 
 const EMPTY = "vazio";
+const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount"]);
 
 type Names = { units: Map<string, string>; permissions: Map<string, string> };
 
@@ -46,7 +49,8 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (field === "consentType") return CONSENT_LABELS[value as ConsentType] ?? String(value);
   if (field === "appointmentStatus") return STATUS_LABELS[value as AppointmentStatus] ?? String(value);
   if (field === "commissionType") return COMMISSION_LABELS[value as CommissionType] ?? String(value);
-  if (field === "price" || field === "estimatedCost") return formatMoney(Number(value));
+  if (field === "paymentMethod") return PAYMENT_METHOD_LABELS[value as PaymentMethod] ?? String(value);
+  if (MONEY_FIELDS.has(field)) return formatMoney(Number(value));
   if (field === "durationMinutes" || field === "bufferMinutes") return formatDuration(Number(value));
   if (typeof value === "number") return value.toLocaleString("pt-BR");
   if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);

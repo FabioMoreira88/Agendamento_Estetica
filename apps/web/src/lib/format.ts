@@ -6,6 +6,11 @@ export function formatDay(instant: string): string {
   return DAY.format(new Date(instant));
 }
 
+/** Data e hora de um instante, no fuso da unidade. */
+export function formatInstant(instant: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone }).format(new Date(instant));
+}
+
 /** Data sem horário, como a de nascimento. Não passa por Date, que a mudaria de dia conforme o fuso. */
 export function formatPlainDate(date: string): string {
   return date.split("-").reverse().join("/");
@@ -26,6 +31,9 @@ export function parseMoney(text: string): number | undefined {
   const thousands = /^\d{1,3}(\.\d{3})+(,|$)/.test(text);
   return Number((thousands ? text.replaceAll(".", "") : text).replace(",", "."));
 }
+
+/** Atributos de um campo de valor em reais. */
+export const MONEY_INPUT = { inputMode: "decimal", pattern: MONEY_PATTERN, title: "Exemplo: 149,90", maxLength: 13 } as const;
 
 /** Valor já salvo, do jeito que a pessoa digita. */
 export function toMoneyInput(value: number | undefined): string {

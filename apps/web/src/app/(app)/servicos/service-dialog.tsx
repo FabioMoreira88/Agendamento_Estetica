@@ -14,11 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { MONEY_PATTERN, parseMoney, toMoneyInput } from "@/lib/format";
+import { MONEY_INPUT, parseMoney, toMoneyInput } from "@/lib/format";
 import { COMMISSION_LABELS, type CommissionType } from "@/lib/labels";
 
 const NO_COMMISSION = "NONE";
-const MONEY = { inputMode: "decimal", pattern: MONEY_PATTERN, title: "Exemplo: 149,90", maxLength: 13 } as const;
 
 export function ServiceDialog({
   service,
@@ -151,7 +150,7 @@ export function ServiceDialog({
             className="sm:col-span-2"
             label="Preço em reais"
             name="price"
-            {...MONEY}
+            {...MONEY_INPUT}
             defaultValue={toMoneyInput(service?.price)}
             required
             error={mutation.error}
@@ -172,8 +171,8 @@ export function ServiceDialog({
               className="sm:col-span-2"
               label={commission === "PERCENT" ? "Comissão em %" : "Comissão em reais"}
               name="costs.commissionValue"
-              {...MONEY}
-              title={commission === "PERCENT" ? "Exemplo: 40" : MONEY.title}
+              {...MONEY_INPUT}
+              title={commission === "PERCENT" ? "Exemplo: 40" : MONEY_INPUT.title}
               defaultValue={service?.costs?.commissionValue?.toLocaleString("pt-BR")}
               required
               error={mutation.error}
@@ -183,7 +182,7 @@ export function ServiceDialog({
             className="sm:col-span-2"
             label="Custo estimado em reais"
             name="costs.estimatedCost"
-            {...MONEY}
+            {...MONEY_INPUT}
             hint="Opcional. Só quem edita vê."
             defaultValue={toMoneyInput(service?.costs?.estimatedCost)}
             error={mutation.error}
