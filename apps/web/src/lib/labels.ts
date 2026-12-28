@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentEvent, CashMovement, ClientCreditEntry, Commission, ConsentTerm, Deposit, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, AppointmentEvent, CashMovement, ClientCreditEntry, Commission, ConsentTerm, Deposit, ExpenseCategory, HealthRecordVersion, Payable, PayablePayment, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -54,6 +54,33 @@ export type Bond = Commission["bond"];
 export const BOND_LABELS: Record<Bond, string> = {
   EMPLOYEE: "Empregado",
   PARTNER: "Parceiro",
+};
+
+export type ExpenseKind = ExpenseCategory["kind"];
+
+export const EXPENSE_KIND_LABELS: Record<ExpenseKind, string> = {
+  FIXED: "Fixa",
+  VARIABLE: "Variável",
+};
+
+export type PayableStatus = Payable["status"];
+
+export const PAYABLE_STATUS_LABELS: Record<PayableStatus, string> = {
+  OPEN: "Em aberto",
+  PAID: "Paga",
+  CANCELLED: "Cancelada",
+};
+
+export type PayableMethod = PayablePayment["method"];
+
+export const PAYABLE_METHOD_LABELS: Record<PayableMethod, string> = {
+  PIX: "Pix",
+  BANK_SLIP: "Boleto",
+  BANK_TRANSFER: "Transferência",
+  DIRECT_DEBIT: "Débito automático",
+  CASH: "Dinheiro",
+  DEBIT_CARD: "Cartão de débito",
+  CREDIT_CARD: "Cartão de crédito",
 };
 
 export type Day = WorkPeriod["day"];
@@ -212,6 +239,15 @@ export const ACTION_LABELS: Record<string, string> = {
   "commission_rule.deleted": "Apagou uma regra de comissão",
   "professional.commission_paid": "Pagou comissões de",
   "professional.commission_payment_reversed": "Desfez um pagamento de comissões de",
+  "supplier.created": "Cadastrou o fornecedor",
+  "supplier.updated": "Editou o fornecedor",
+  "expense_category.created": "Criou a categoria de despesa",
+  "expense_category.updated": "Editou a categoria de despesa",
+  "payable.created": "Registrou a despesa",
+  "payable.updated": "Editou a despesa",
+  "payable.paid": "Pagou a despesa",
+  "payable.payment_reversed": "Desfez o pagamento da despesa",
+  "payable.cancelled": "Cancelou a despesa",
   "client.waitlist_added": "Colocou na lista de espera",
   "client.waitlist_removed": "Tirou da lista de espera",
   "client.created": "Cadastrou o cliente",
@@ -289,4 +325,9 @@ export const FIELD_LABELS: Record<string, string> = {
   countedAmount: "Contado",
   expectedAmount: "Esperado",
   difference: "Diferença",
+  document: "CNPJ ou CPF",
+  expenseKind: "Tipo",
+  dueOn: "Vencimento",
+  referenceMonth: "Mês da despesa",
+  months: "Meses",
 };

@@ -1,11 +1,12 @@
 import type { AuditLogResponse } from "@agendamento-estetica/api-client";
-import { formatDuration, formatLocalDateTime, formatMoney, formatPlainDate } from "@/lib/format";
+import { formatDuration, formatLocalDateTime, formatMoney, formatMonth, formatPlainDate } from "@/lib/format";
 import {
   BOND_LABELS,
   COMMISSION_LABELS,
   COMMISSION_SOURCE_LABELS,
   CONSENT_LABELS,
   DAY_LABELS,
+  EXPENSE_KIND_LABELS,
   FIELD_LABELS,
   PAYMENT_METHOD_LABELS,
   ROLE_LABELS,
@@ -17,6 +18,7 @@ import {
   type CommissionType,
   type ConsentType,
   type Day,
+  type ExpenseKind,
   type PaymentMethod,
   type RoleCode,
 } from "@/lib/labels";
@@ -56,7 +58,9 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (field === "commissionType") return COMMISSION_LABELS[value as CommissionType] ?? String(value);
   if (field === "commissionSource") return COMMISSION_SOURCE_LABELS[value as CommissionSource] ?? String(value);
   if (field === "bond") return BOND_LABELS[value as Bond] ?? String(value);
-  if (field === "startsOn" || field === "endsOn") return formatPlainDate(String(value));
+  if (["startsOn", "endsOn", "dueOn"].includes(field)) return formatPlainDate(String(value));
+  if (field === "referenceMonth") return formatMonth(`${String(value)}-01`);
+  if (field === "expenseKind") return EXPENSE_KIND_LABELS[value as ExpenseKind] ?? String(value);
   if (field === "paymentMethod") return PAYMENT_METHOD_LABELS[value as PaymentMethod] ?? String(value);
   if (MONEY_FIELDS.has(field)) return formatMoney(Number(value));
   if (field === "durationMinutes" || field === "bufferMinutes") return formatDuration(Number(value));
