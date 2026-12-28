@@ -26,7 +26,9 @@ public final class ProfessionalDtos {
     @Schema(name = "CreateProfessionalRequest")
     public record CreateRequest(
             @NotBlank @Size(max = 120) String name,
-            @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
+            @Pattern(regexp = PhoneFormat.PERSON_REGEX, message = PhoneFormat.PERSON_MESSAGE)
+                    @Size(max = 20)
+                    String phone,
             @Email @Size(max = 254) String email,
             @Size(max = 300) String specialties,
             @NotNull @Schema(description = "Decide quando a comissão é devida") ProfessionalBond bond,
@@ -39,7 +41,7 @@ public final class ProfessionalDtos {
             @NotNull @Schema(description = "Versão lida antes da edição") Long version,
             @Size(min = 1, max = 120) @Pattern(regexp = ".*\\S.*", message = "não deve estar em branco") String name,
             @Schema(description = "Texto vazio remove o telefone")
-                    @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE)
+                    @Pattern(regexp = PhoneFormat.PERSON_REGEX_OR_EMPTY, message = PhoneFormat.PERSON_MESSAGE)
                     @Size(max = 20)
                     String phone,
             @Email @Size(max = 254) @Schema(description = "Texto vazio remove o e-mail") String email,

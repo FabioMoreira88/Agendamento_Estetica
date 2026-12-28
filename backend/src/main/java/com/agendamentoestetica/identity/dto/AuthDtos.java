@@ -63,7 +63,9 @@ public final class AuthDtos {
             @NotBlank @Email @Size(max = 254) String email,
             @NotNull @Pattern(regexp = CODE, message = CODE_MESSAGE) String code,
             @NotBlank @Size(max = 120) String name,
-            @NotNull @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
+            @NotNull @Pattern(regexp = PhoneFormat.PERSON_REGEX, message = PhoneFormat.PERSON_MESSAGE)
+                    @Size(max = 20)
+                    String phone,
             @Password String password,
             @NotNull ClientType client) {
 

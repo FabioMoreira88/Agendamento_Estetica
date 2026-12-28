@@ -37,6 +37,34 @@ test("cadastra um cliente, avisa sobre telefone repetido e registra um consentim
   await expect(page.getByRole("row").filter({ hasText: run })).toHaveCount(2);
 });
 
+test("um e-mail repetido atualiza o cadastro que já existe", async ({ page }) => {
+  await page.goto("/entrar?voltar=/clientes");
+  await signIn(page, admin.email, admin.password);
+  const open = async (name: string) => {
+    await page.getByRole("button", { name: "Novo cliente" }).click();
+    await page.getByLabel("Nome", { exact: true }).fill(name);
+    await page.getByLabel("E-mail", { exact: true }).fill(`larissa${run}@teste.local`);
+  };
+  await open(`Larissa ${run}`);
+  await page.getByLabel("Telefone", { exact: true }).fill("3899844189");
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click();
+  await expect(page.getByLabel("Telefone", { exact: true })).toHaveAccessibleDescription(/todos os números/);
+  await page.getByLabel("Telefone", { exact: true }).fill(`(38) 9${run.slice(0, 4)}-${run.slice(4)}`);
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click();
+  await expect(page.getByRole("heading", { name: `Larissa ${run}` })).toBeVisible();
+
+  await page.getByRole("main").getByRole("link", { name: "Clientes" }).click();
+  await open(`Larissa Neves ${run}`);
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click();
+  await expect(page.getByText(`Este e-mail já é de Larissa ${run}.`)).toBeVisible();
+  await page.getByRole("button", { name: "Atualizar o cadastro" }).click();
+  await expect(page.getByRole("heading", { name: `Larissa Neves ${run}` })).toBeVisible();
+
+  await page.getByRole("main").getByRole("link", { name: "Clientes" }).click();
+  await page.getByRole("searchbox").fill(`larissa${run}@`);
+  await expect(page.getByRole("row").filter({ hasText: run })).toHaveCount(1);
+});
+
 test("o CEP preenche o endereço, e quem cadastra ainda pode corrigir", async ({ page }) => {
   // A consulta verdadeira depende de um serviço de fora, então aqui a resposta é combinada.
   await page.route("**/api/v1/postal-codes/*", (route) =>

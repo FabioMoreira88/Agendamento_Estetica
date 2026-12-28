@@ -1,5 +1,6 @@
 package com.agendamentoestetica.client.service;
 
+import com.agendamentoestetica.audit.AuditChanges;
 import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.client.ClientRecords;
@@ -25,8 +26,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Liga as contas do aplicativo aos cadastros. Uma conta nova começa em um cadastro novo, e só a equipe a liga ao que já
- * existia: saber o telefone de alguém não pode bastar para ver o histórico dessa pessoa.
+ * Liga as contas do aplicativo aos cadastros. O e-mail é a chave: quem confirma o e-mail de um cadastro passa a
+ * usar esse cadastro. Pelo telefone, só a equipe liga, porque saber o de alguém não pode bastar para ver o histórico
+ * dessa pessoa.
  */
 @Service
 public class ClientAccountsService {
@@ -51,10 +53,27 @@ public class ClientAccountsService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void open(ClientSignedUp signUp) {
+        Client known = clients.findByEmail(signUp.email()).orElse(null);
+        if (known != null && !accounts.existsById(known.getId())) {
+            adopt(known, signUp);
+            return;
+        }
+        // Se o cadastro com este e-mail já é de outra conta, a equipe precisa resolver. Até lá, este fica sem e-mail.
+        String email = known == null ? signUp.email() : null;
         Client client = clients.saveAndFlush(new Client(new ClientDetails(
-                signUp.name(), null, signUp.phone(), null, signUp.email(), null, null, null, null, false)));
-        accounts.save(new ClientAccount(client.getId(), signUp.userId(), null));
+                signUp.name(), null, signUp.phone(), null, email, null, null, null, null, false)));
+        accounts.save(ClientAccount.first(client.getId(), signUp.userId(), false));
         audit.recordAs(signUp.userId(), new AuditEntry("client.created", "client", client.getId(), null, Map.of()));
+    }
+
+    private void adopt(Client client, ClientSignedUp signUp) {
+        ClientDetails before = client.getDetails();
+        client.adoptedBy(signUp.name(), signUp.phone(), signUp.email());
+        accounts.save(ClientAccount.first(client.getId(), signUp.userId(), true));
+        audit.recordAs(
+                signUp.userId(),
+                new AuditEntry(
+                        "client.account_linked", "client", client.getId(), null, changes(before, client.getDetails())));
     }
 
     /** O que nunca foi usado é apagado. O resto fica marcado, porque há registros que a lei manda guardar. */
@@ -63,7 +82,7 @@ public class ClientAccountsService {
         List<ClientAccount> linked = accounts.findByUserForChange(userId);
         for (ClientAccount account : linked) {
             Client client = clients.findById(account.getClientId()).orElseThrow();
-            boolean used = account.getLinkedBy() != null
+            boolean used = account.isAlreadyExisted()
                     || records.stream().anyMatch(source -> source.has(client.getId()));
             if (used) {
                 client.requestDeletion();
@@ -87,9 +106,7 @@ public class ClientAccountsService {
                 .map(match -> new ClientAccountDtos.MatchResponse(
                         match.getUserId(),
                         ClientMapper.toSummary(byId.get(match.getAccountClientId())),
-                        ClientMapper.toSummary(byId.get(match.getClientId())),
-                        match.getSameEmail(),
-                        match.getSamePhone()))
+                        ClientMapper.toSummary(byId.get(match.getClientId()))))
                 .toList();
     }
 
@@ -104,7 +121,10 @@ public class ClientAccountsService {
                 .orElse(new ClientAccountDtos.StatusResponse(null, List.of()));
     }
 
-    /** O cadastro antigo passa a receber os próximos agendamentos, porque é nele que estão os pacotes e o crédito. */
+    /**
+     * O cadastro antigo passa a receber os próximos agendamentos, porque é nele que estão os pacotes e o crédito. Ele
+     * fica com os dados da conta, e o que foi criado com ela sai da lista de clientes.
+     */
     @Transactional
     public ClientAccountDtos.StatusResponse link(UUID userId, UUID clientId) {
         List<ClientAccount> linked = requireAccount(userId);
@@ -116,11 +136,22 @@ public class ClientAccountsService {
         if (linked.size() > 1) {
             throw ApiException.conflict("Esta conta já foi ligada a um cadastro. Desligue o outro antes.");
         }
-        linked.forEach(account -> account.setMain(false));
-        accounts.flush();
+        ClientAccount first = linked.getFirst();
+        first.setMain(false);
+        Client own = clients.findById(first.getClientId()).orElseThrow();
+        ClientDetails contact = own.getDetails();
+        own.update(contact.withContact(contact.name(), contact.phone(), null));
+        // O e-mail é único, então precisa sair de um cadastro antes de entrar no outro.
+        clients.flush();
+        ClientDetails before = client.getDetails();
+        client.update(before.withContact(
+                contact.name(),
+                contact.phone() == null ? before.phone() : contact.phone(),
+                contact.email() == null ? before.email() : contact.email()));
         accounts.saveAndFlush(
-                new ClientAccount(client.getId(), userId, CurrentUser.id().orElseThrow()));
-        record("client.account_linked", clientId);
+                ClientAccount.linked(clientId, userId, CurrentUser.id().orElseThrow()));
+        audit.record(new AuditEntry(
+                "client.account_linked", "client", clientId, null, changes(before, client.getDetails())));
         return toStatus(userId);
     }
 
@@ -132,11 +163,16 @@ public class ClientAccountsService {
                 .findFirst()
                 .orElseThrow(ClientAccountsService::clientNotFound);
         if (removed.getLinkedBy() == null) {
-            throw ApiException.conflict("Este cadastro foi criado com a conta e não pode ser desligado dela.");
+            throw ApiException.conflict("Este é o primeiro cadastro da conta e não pode ser desligado dela.");
         }
+        ClientAccount first = linked.stream()
+                .filter(account -> account != removed)
+                .findFirst()
+                .orElseThrow();
         accounts.delete(removed);
         accounts.flush();
-        linked.stream().filter(account -> account != removed).forEach(account -> account.setMain(true));
+        returnEmail(clientId, first.getClientId());
+        first.setMain(true);
         accounts.flush();
         record("client.account_unlinked", clientId);
         return toStatus(userId);
@@ -149,6 +185,20 @@ public class ClientAccountsService {
             throw clientNotFound();
         }
         accounts.reject(userId, clientId, CurrentUser.id().orElseThrow());
+    }
+
+    /** O e-mail é de quem usa a conta, então volta para o cadastro que fica com ela. */
+    private void returnEmail(UUID fromId, UUID toId) {
+        Client to = clients.findById(toId).orElseThrow();
+        ClientDetails kept = to.getDetails();
+        if (kept.email() != null) {
+            return;
+        }
+        Client from = clients.findById(fromId).orElseThrow();
+        ClientDetails removed = from.getDetails();
+        from.update(removed.withContact(removed.name(), removed.phone(), null));
+        clients.flush();
+        to.update(kept.withContact(kept.name(), kept.phone(), removed.email()));
     }
 
     private List<ClientAccount> requireAccount(UUID userId) {
@@ -178,6 +228,11 @@ public class ClientAccountsService {
 
     private Map<UUID, Client> byId(List<UUID> ids) {
         return clients.findAllById(ids).stream().collect(Collectors.toMap(Client::getId, Function.identity()));
+    }
+
+    private static Map<String, AuditEntry.Change> changes(ClientDetails before, ClientDetails after) {
+        return AuditChanges.withoutValues(
+                AuditChanges.between(ClientMapper.toAuditState(before), ClientMapper.toAuditState(after)));
     }
 
     private void record(String action, UUID clientId) {

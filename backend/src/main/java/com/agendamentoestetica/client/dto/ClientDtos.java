@@ -20,21 +20,30 @@ public final class ClientDtos {
     private static final String DUPLICATE_PHONE_HELP =
             "Sem isto, um telefone que já é de outro cliente é recusado com DUPLICATE_PHONE";
 
+    private static final String UPDATE_EXISTING_HELP =
+            "Sem isto, um e-mail que já é de outro cliente é recusado com DUPLICATE_EMAIL. Com isto, o cadastro que "
+                    + "tem o e-mail recebe os campos preenchidos, e nenhum outro é criado";
+
     private ClientDtos() {}
 
     @Schema(name = "CreateClientRequest")
     public record CreateRequest(
             @NotBlank @Size(max = 120) String name,
             @Cpf String cpf,
-            @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
-            @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String whatsapp,
+            @Pattern(regexp = PhoneFormat.PERSON_REGEX, message = PhoneFormat.PERSON_MESSAGE)
+                    @Size(max = 20)
+                    String phone,
+            @Pattern(regexp = PhoneFormat.PERSON_REGEX, message = PhoneFormat.PERSON_MESSAGE)
+                    @Size(max = 20)
+                    String whatsapp,
             @Email @Size(max = 254) String email,
             @Past LocalDate birthDate,
             @Valid Address address,
             @Size(max = 2000) String preferences,
             @Size(max = 2000) @Schema(description = "Não registre dados de saúde") String notes,
             @Schema(description = "Se aceitou receber avisos pelo WhatsApp") boolean whatsappNotices,
-            @Schema(description = DUPLICATE_PHONE_HELP) boolean allowDuplicatePhone) {}
+            @Schema(description = DUPLICATE_PHONE_HELP) boolean allowDuplicatePhone,
+            @Schema(description = UPDATE_EXISTING_HELP) boolean updateExisting) {}
 
     @Schema(
             name = "UpdateClientRequest",
@@ -43,8 +52,10 @@ public final class ClientDtos {
             @NotNull @Schema(description = "Versão lida antes da edição") Long version,
             @Size(min = 1, max = 120) @Pattern(regexp = ".*\\S.*", message = "não deve estar em branco") String name,
             @Cpf String cpf,
-            @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
-            @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE)
+            @Pattern(regexp = PhoneFormat.PERSON_REGEX_OR_EMPTY, message = PhoneFormat.PERSON_MESSAGE)
+                    @Size(max = 20)
+                    String phone,
+            @Pattern(regexp = PhoneFormat.PERSON_REGEX_OR_EMPTY, message = PhoneFormat.PERSON_MESSAGE)
                     @Size(max = 20)
                     String whatsapp,
             @Email @Size(max = 254) String email,

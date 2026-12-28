@@ -1,8 +1,10 @@
 package com.agendamentoestetica.shared.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.stream.Stream;
 
 /** Endereço brasileiro. Serve à API e ao banco porque é só um valor, sem identidade. */
 @Embeddable
@@ -13,4 +15,12 @@ public record Address(
         @Size(max = 100) String complement,
         @Size(max = 100) String district,
         @Size(max = 100) String city,
-        @Pattern(regexp = "[A-Z]{2}", message = "deve ser a sigla do estado, como SP") String state) {}
+        @Pattern(regexp = "[A-Z]{2}", message = "deve ser a sigla do estado, como SP") String state) {
+
+    /** Se nenhum campo foi preenchido. */
+    @JsonIgnore
+    public boolean isBlank() {
+        return Stream.of(postalCode, street, number, complement, district, city, state)
+                .allMatch(field -> field == null || field.isBlank());
+    }
+}

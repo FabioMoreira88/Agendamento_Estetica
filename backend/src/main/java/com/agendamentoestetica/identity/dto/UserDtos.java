@@ -26,7 +26,9 @@ public final class UserDtos {
     public record CreateUserRequest(
             @NotBlank @Size(max = 120) String name,
             @NotBlank @Email @Size(max = 254) String email,
-            @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
+            @Pattern(regexp = PhoneFormat.PERSON_REGEX, message = PhoneFormat.PERSON_MESSAGE)
+                    @Size(max = 20)
+                    String phone,
             @NotEmpty Set<@Valid @NotNull RoleInUnit> roles) {}
 
     @Schema(description = "Campos ausentes ficam como estão")
@@ -35,7 +37,7 @@ public final class UserDtos {
             @Size(min = 1, max = 120) @Pattern(regexp = ".*\\S.*", message = "não deve estar em branco") String name,
             @Size(min = 1, max = 254) @Email String email,
             @Schema(description = "Texto vazio remove o telefone")
-                    @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE)
+                    @Pattern(regexp = PhoneFormat.PERSON_REGEX_OR_EMPTY, message = PhoneFormat.PERSON_MESSAGE)
                     @Size(max = 20)
                     String phone,
             @Schema(description = "Desativar encerra as sessões e invalida os links") Boolean active) {}

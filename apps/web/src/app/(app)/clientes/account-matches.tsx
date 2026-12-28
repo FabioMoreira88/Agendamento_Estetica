@@ -57,7 +57,7 @@ export function AccountMatches() {
         Contas do aplicativo para conferir
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Estas pessoas criaram conta com um telefone ou e-mail que já estava em outro cadastro.
+        Estas pessoas criaram conta com um telefone que já estava em outro cadastro.
       </p>
       <ul className="mt-4 divide-y">
         {matches.data.map((match) => (
@@ -69,7 +69,6 @@ export function AccountMatches() {
               <p className="break-words">
                 Conta de <ClientLink client={match.account} />, cadastro de <ClientLink client={match.client} />
               </p>
-              <p className="text-muted-foreground">{sameContact(match)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -93,8 +92,8 @@ export function AccountMatches() {
             <DialogHeader>
               <DialogTitle>Ligar a conta a {linking.client.name}?</DialogTitle>
               <DialogDescription>
-                Quem usa a conta de {linking.account.name} vai ver os horários, pacotes e pagamentos deste cadastro.
-                Confirme antes com o cliente, por telefone ou pessoalmente.
+                Quem usa a conta de {linking.account.name} vai ver os horários, pacotes e pagamentos deste cadastro,
+                que recebe o nome, o telefone e o e-mail da conta. A lista passa a mostrar só este. Confirme antes com o cliente, por telefone ou pessoalmente.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -121,9 +120,4 @@ function ClientLink({ client }: { client: ClientAccountMatch["client"] }) {
       {client.name}
     </Link>
   );
-}
-
-function sameContact({ sameEmail, samePhone }: ClientAccountMatch) {
-  if (sameEmail && samePhone) return "Mesmo telefone e e-mail";
-  return sameEmail ? "Mesmo e-mail" : "Mesmo telefone";
 }

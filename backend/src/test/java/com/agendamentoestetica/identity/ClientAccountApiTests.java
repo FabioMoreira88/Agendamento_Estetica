@@ -1,9 +1,11 @@
 package com.agendamentoestetica.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -171,11 +173,55 @@ class ClientAccountApiTests {
     // Ligação com o cadastro da recepção
 
     @Test
-    void theStaffDecidesWhetherTheAccountIsOfAnExistingClient() throws Exception {
+    void whoConfirmsTheEmailOfAClientUsesThatRecord() throws Exception {
+        String known =
+                createClient("Lia P.", ", 'email': '%s', 'notes': 'Prefere manhã'".formatted(email.toUpperCase()));
+        String token = JsonPath.read(body(signUp().andExpect(status().isOk())), "$.accessToken");
+        String account = JsonPath.read(body(call(get("/api/v1/me"), token)), "$.id");
+        staff(get("/api/v1/clients").param("search", email))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(known))
+                .andExpect(jsonPath("$.items[0].name").value("Lia Prado"))
+                .andExpect(jsonPath("$.items[0].phone").value(phone));
+        staff(get("/api/v1/clients/" + known)).andExpect(jsonPath("$.notes").value("Prefere manhã"));
+        staff(get("/api/v1/clients/" + known + "/account"))
+                .andExpect(jsonPath("$.accountId").value(account))
+                .andExpect(jsonPath("$.records.length()").value(1))
+                .andExpect(jsonPath("$.records[0].main").value(true));
+        staff(delete(ACCOUNTS + "/" + account + "/links/" + known)).andExpect(status().isConflict());
+
+        // O cadastro era da recepção, então a exclusão da conta não apaga os dados sem a equipe avaliar.
+        close(token, PASSWORD).andExpect(status().isNoContent());
+        staff(get("/api/v1/clients/" + known))
+                .andExpect(jsonPath("$.name").value("Lia Prado"))
+                .andExpect(jsonPath("$.deletionRequestedAt").isNotEmpty());
+        signUp().andExpect(status().isOk());
+        assertThat(clientOf(email)).isEqualTo(known);
+        staff(get("/api/v1/clients/" + known)).andExpect(jsonPath("$.deletionRequestedAt").doesNotExist());
+    }
+
+    @Test
+    void theEmailOfAnotherAccountDoesNotOpenItsRecord() throws Exception {
+        String wanted = "bia-" + UUID.randomUUID() + "@teste.local";
+        String owner = email;
+        signUp().andExpect(status().isOk());
+        String record = clientOf(owner);
+        staff(patch("/api/v1/clients/" + record), "{'version': 0, 'email': '%s'}".formatted(wanted))
+                .andExpect(status().isOk());
+        email = wanted;
+        String token = JsonPath.read(body(signUp().andExpect(status().isOk())), "$.accessToken");
+        String account = JsonPath.read(body(call(get("/api/v1/me"), token)), "$.id");
+        staff(get("/api/v1/clients/" + record + "/account"))
+                .andExpect(jsonPath("$.accountId").value(not(account)));
+    }
+
+    @Test
+    void theStaffDecidesWhetherAnAccountWithTheSamePhoneIsOfAnExistingClient() throws Exception {
         String known = createClient("Lia P.", ", 'whatsapp': '+55 %s'".formatted(phone));
-        String sister = createClient("Bia P.", ", 'email': '%s'".formatted(email.toUpperCase()));
+        String sister = createClient("Bia P.", ", 'phone': '%s', 'allowDuplicatePhone': true".formatted(phone));
         String token = JsonPath.read(body(signUp()), "$.accessToken");
         String account = JsonPath.read(body(call(get("/api/v1/me"), token)), "$.id");
+        String original = clientOf(email);
         assertThat(matchesOf(account)).containsExactlyInAnyOrder(known, sister);
 
         staff(post(ACCOUNTS + "/" + account + "/rejections"), "{'clientId': '%s'}".formatted(sister))
@@ -191,14 +237,17 @@ class ClientAccountApiTests {
         staff(post(ACCOUNTS + "/" + account + "/links"), "{'clientId': '%s'}".formatted(sister))
                 .andExpect(status().isConflict());
         staff(get("/api/v1/clients/" + known + "/account")).andExpect(jsonPath("$.accountId").value(account));
+        // A lista mostra a pessoa uma vez, com os dados que ela informou.
+        staff(get("/api/v1/clients").param("search", "Lia Prado").param("size", "100"))
+                .andExpect(jsonPath("$.items[?(@.id == '%s')]".formatted(original)).isEmpty())
+                .andExpect(jsonPath("$.items[?(@.id == '%s')].email".formatted(known)).value(email));
 
-        String original = JsonPath.read(
-                body(staff(get("/api/v1/clients/" + known + "/account"))), "$.records[0].clientId");
         staff(delete(ACCOUNTS + "/" + account + "/links/" + original)).andExpect(status().isConflict());
         staff(delete(ACCOUNTS + "/" + account + "/links/" + known))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.records.length()").value(1))
                 .andExpect(jsonPath("$.records[0].main").value(true));
+        assertThat(clientOf(email)).isEqualTo(original);
         staff(get("/api/v1/clients/" + known + "/account")).andExpect(jsonPath("$.accountId").doesNotExist());
         call(get(ACCOUNTS + "/matches"), token).andExpect(status().isForbidden());
         call(post(ACCOUNTS + "/" + account + "/links"), token, "{'clientId': '%s'}".formatted(known))

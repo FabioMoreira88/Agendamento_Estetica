@@ -14,6 +14,8 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -100,6 +102,50 @@ class ClientApiTests {
         // Editar outro campo não repete o aviso.
         send(patch("/api/v1/clients/" + id), "{\"version\": 0, \"notes\": \"Oi\"}", RECEPTION)
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void aRepeatedEmailUpdatesTheClientInsteadOfCreatingAnother() throws Exception {
+        String email = "eva-" + UUID.randomUUID() + "@teste.local";
+        String id = create("""
+                {"name": "Eva", "email": "%s", "notes": "Alguma coisa", "whatsappNotices": true}""".formatted(email));
+        String phone = randomPhone();
+        String again = """
+                {"name": "Eva Dias", "email": "%s", "phone": "%s", "address": {}, "updateExisting": %s}""";
+
+        send(post("/api/v1/clients"), again.formatted(email.toUpperCase(), phone, false), RECEPTION)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_EMAIL"))
+                .andExpect(jsonPath("$.detail").value("Este e-mail já é de Eva."));
+        send(post("/api/v1/clients"), again.formatted(email, phone, true), RECEPTION)
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.name").value("Eva Dias"))
+                .andExpect(jsonPath("$.phone").value(phone))
+                .andExpect(jsonPath("$.notes").value("Alguma coisa"))
+                .andExpect(jsonPath("$.whatsappNotices").value(true));
+        send(get("/api/v1/clients").param("search", email), RECEPTION)
+                .andExpect(jsonPath("$.totalItems").value(1));
+
+        String other = create("{\"name\": \"Gil\"}");
+        send(patch("/api/v1/clients/" + other), "{\"version\": 0, \"email\": \"%s\"}".formatted(email), RECEPTION)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_EMAIL"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"3899844189", "389998441890", "11888887777", "988887777", "0011988887777", "1199999 999"})
+    void anIncompletePhoneIsRefused(String phone) throws Exception {
+        send(post("/api/v1/clients"), "{\"name\": \"Ana\", \"phone\": \"%s\"}".formatted(phone), RECEPTION)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.length()").value(1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "38999844189", "(38) 99984-4189", "+55 38 99984-4189", "5538999844189", "(11) 3333-4444", "+351 912 345 678"
+    })
+    void aCompletePhoneIsAccepted(String phone) throws Exception {
+        create("{\"name\": \"Ana\", \"phone\": \"%s\", \"allowDuplicatePhone\": true}".formatted(phone));
     }
 
     @Test

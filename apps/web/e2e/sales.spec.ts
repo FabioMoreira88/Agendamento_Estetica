@@ -40,7 +40,7 @@ async function prepare(request: APIRequestContext, run: string, { openCash = tru
       endsAt: "23:59",
     })),
   });
-  const clientId = await send("POST", "/clients", { name: `Clara ${run}`, phone: `117${String(Date.now()).slice(-8)}` });
+  const clientId = await send("POST", "/clients", { name: `Clara ${run}`, phone: `119${String(Date.now()).slice(-8)}` });
   const book = (daysAhead: number) => {
     const day = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format(
       Date.now() + daysAhead * 24 * 60 * 60 * 1000,
