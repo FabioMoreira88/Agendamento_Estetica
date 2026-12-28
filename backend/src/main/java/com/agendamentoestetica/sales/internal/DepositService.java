@@ -5,6 +5,8 @@ import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.identity.UserDirectory;
 import com.agendamentoestetica.identity.UserSummary;
+import com.agendamentoestetica.sales.MoneyMoved;
+import com.agendamentoestetica.sales.PaymentMethod;
 import com.agendamentoestetica.scheduling.AppointmentReleased;
 import com.agendamentoestetica.scheduling.BookedAppointments;
 import com.agendamentoestetica.scheduling.BookedAppointments.BookedAppointment;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -38,6 +41,7 @@ class DepositService {
     private final BookedAppointments appointments;
     private final UserDirectory users;
     private final AuditTrail audit;
+    private final ApplicationEventPublisher events;
 
     DepositService(
             DepositRepository deposits,
@@ -45,13 +49,15 @@ class DepositService {
             ClientCreditService credits,
             BookedAppointments appointments,
             UserDirectory users,
-            AuditTrail audit) {
+            AuditTrail audit,
+            ApplicationEventPublisher events) {
         this.deposits = deposits;
         this.policies = policies;
         this.credits = credits;
         this.appointments = appointments;
         this.users = users;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -113,6 +119,13 @@ class DepositService {
             // O mesmo código foi usado ao mesmo tempo em outro agendamento.
             throw PaymentInput.reusedRequest();
         }
+        events.publishEvent(new MoneyMoved(
+                MoneyMoved.Cause.DEPOSIT,
+                deposit.getUnitId(),
+                deposit.getId(),
+                appointment.id(),
+                deposit.getMethod(),
+                amount));
         record("appointment.deposit_registered", deposit);
         return toResponses(appointment);
     }

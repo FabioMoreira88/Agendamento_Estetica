@@ -18,7 +18,7 @@ import {
 } from "@/lib/labels";
 
 const EMPTY = "vazio";
-const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount"]);
+const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount", "openingAmount", "countedAmount", "expectedAmount", "difference"]);
 
 type Names = { units: Map<string, string>; permissions: Map<string, string> };
 

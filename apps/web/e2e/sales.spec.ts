@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { admin, signIn } from "./sign-in";
 
 /** Cliente com atendimento hoje e outro daqui a três dias. Os cadastros já têm os próprios testes, então aqui vão direto pela API. */
-async function prepare(request: APIRequestContext, run: string) {
+async function prepare(request: APIRequestContext, run: string, { openCash = true } = {}) {
   const login = await request.post("/api/v1/auth/login", {
     data: { email: admin.email, password: admin.password, client: "WEB" },
   });
@@ -17,6 +17,7 @@ async function prepare(request: APIRequestContext, run: string) {
     return ((await response.json()) as { id: string }).id;
   };
   const unitId = await send("POST", "/units", { name: `Norte ${run}`, timeZone: "America/Sao_Paulo" });
+  if (openCash) await send("POST", "/cash-sessions", { unitId, openingAmount: 100 });
   const categoryId = await send("POST", "/service-categories", { name: `Corpo ${run}` });
   const serviceId = await send("POST", "/services", {
     name: `Drenagem ${run}`,
@@ -147,4 +148,54 @@ test("recebe o sinal, transforma em crédito no cancelamento, usa em outra conta
   await dialog.getByRole("button", { name: "Devolver" }).click();
   await expect(credit.getByText("R$ 0,00", { exact: true })).toBeVisible();
   await expect(credit.getByText("Devolvido ao cliente, Pix")).toBeVisible();
+});
+
+test("abre o caixa, recebe em dinheiro, faz sangria, fecha com diferença e justifica", async ({ page, request }) => {
+  const run = Date.now().toString(36);
+  const { today } = await prepare(request, run, { openCash: false });
+  const dialog = page.getByRole("dialog");
+  const payInCash = async () => {
+    await page.getByRole("button", { name: "Registrar pagamento" }).click();
+    await dialog.getByRole("combobox", { name: "Forma de pagamento" }).click();
+    await page.getByRole("option", { name: "Dinheiro" }).click();
+    await dialog.getByRole("button", { name: "Registrar" }).click();
+  };
+  await page.goto(`/entrar?voltar=/agenda/${today}`);
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("button", { name: "Registrar chegada" }).click();
+  await page.getByRole("link", { name: "Receber pagamento" }).click();
+  await payInCash();
+  await expect(dialog.getByText("O caixa desta unidade está fechado")).toBeVisible();
+  const sale = page.url();
+
+  await page.goto("/caixa");
+  await page.getByRole("button", { name: "Abrir caixa" }).click();
+  await dialog.getByRole("combobox", { name: "Unidade" }).click();
+  await page.getByRole("option", { name: `Norte ${run}` }).click();
+  await dialog.getByLabel("Troco inicial em reais").fill("50");
+  await dialog.getByRole("button", { name: "Abrir" }).click();
+  await expect(page.getByRole("heading", { name: `Caixa de Norte ${run}` })).toBeVisible();
+  const cash = page.url();
+
+  await page.goto(sale);
+  await payInCash();
+  await expect(page.getByText("Paga", { exact: true })).toBeVisible();
+
+  await page.goto(cash);
+  await page.getByRole("button", { name: "Sangria" }).click();
+  await dialog.getByLabel("Valor em reais").fill("100");
+  await dialog.getByLabel("Motivo").fill("Depósito no banco");
+  await dialog.getByRole("button", { name: "Registrar" }).click();
+  await expect(page.getByText("Depósito no banco")).toBeVisible();
+  await expect(page.getByText("Pagamento, Dinheiro")).toBeHidden();
+  await page.getByRole("button", { name: "Fechar caixa" }).click();
+  await dialog.getByLabel("Dinheiro contado em reais").fill("145");
+  await dialog.getByRole("button", { name: "Fechar caixa" }).click();
+  await expect(page.getByRole("region", { name: "Dinheiro" }).getByText("Faltaram R$ 5,00")).toBeVisible();
+  await expect(page.getByText("Pagamento, Dinheiro")).toBeVisible();
+  await page.getByRole("button", { name: "Justificar" }).click();
+  await dialog.getByLabel("Justificativa").fill("Troco errado");
+  await dialog.getByRole("button", { name: "Registrar" }).click();
+  await expect(page.getByText("Troco errado")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Justificar" })).toBeHidden();
 });

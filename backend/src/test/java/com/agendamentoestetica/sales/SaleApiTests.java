@@ -49,7 +49,8 @@ class SaleApiTests {
         "sale:read",
         "sale:discount",
         "payment:register",
-        "payment:refund"
+        "payment:refund",
+        "cash:operate"
     };
     private static final String SALES = "/api/v1/sales";
     private static final LocalDate TODAY = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
@@ -72,6 +73,8 @@ class SaleApiTests {
         actorId = jdbc.queryForObject(
                 "SELECT id::text FROM app_user WHERE email = ?::citext", String.class, IntegrationTest.ADMIN_EMAIL);
         unit = createUnit();
+        send(post("/api/v1/cash-sessions"), "{'unitId': '%s', 'openingAmount': 100}".formatted(unit), ADMIN)
+                .andExpect(status().isCreated());
         String category = create("/api/v1/service-categories", "{'name': '%s'}".formatted(unique("Categoria")));
         String facial = createService("Facial", category, "150");
         String massage = createService("Massagem", category, "80.50");

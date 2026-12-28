@@ -1,4 +1,5 @@
 import {
+  Banknote,
   Building2,
   CalendarDays,
   CalendarOff,
@@ -49,6 +50,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Receba pelos atendimentos e veja quem ainda deve",
     icon: ReceiptText,
     permission: "sale:read",
+  },
+  {
+    href: "/caixa",
+    label: "Caixa",
+    description: "Abra e feche o caixa e registre sangrias e suprimentos",
+    icon: Banknote,
+    permission: "cash:operate",
   },
   {
     href: "/clientes",

@@ -4,6 +4,8 @@ import com.agendamentoestetica.audit.AuditChanges;
 import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.organization.UnitDirectory;
+import com.agendamentoestetica.sales.MoneyMoved;
+import com.agendamentoestetica.sales.PaymentMethod;
 import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.PageResponse;
@@ -15,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -36,18 +39,21 @@ class SaleService {
     private final ClientCreditService credits;
     private final UnitDirectory units;
     private final AuditTrail audit;
+    private final ApplicationEventPublisher events;
 
     SaleService(
             SaleRepository sales,
             SaleMapper mapper,
             ClientCreditService credits,
             UnitDirectory units,
-            AuditTrail audit) {
+            AuditTrail audit,
+            ApplicationEventPublisher events) {
         this.sales = sales;
         this.mapper = mapper;
         this.credits = credits;
         this.units = units;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -122,6 +128,14 @@ class SaleService {
         flushNewRequest();
         if (request.method() == PaymentMethod.CLIENT_CREDIT) {
             credits.spend(sale, payment);
+        } else {
+            events.publishEvent(new MoneyMoved(
+                    MoneyMoved.Cause.SALE_PAYMENT,
+                    sale.getUnitId(),
+                    payment.getId(),
+                    sale.getId(),
+                    request.method(),
+                    amount));
         }
         record("sale.payment_registered", sale, amounts(request.method(), amount));
         return mapper.toDetails(sale);
@@ -135,20 +149,27 @@ class SaleService {
                 .findFirst()
                 .orElseThrow(() -> ApiException.notFound("Pagamento não encontrado."));
         BigDecimal amount = PaymentInput.money(request.amount());
-        for (Refund refund : payment.getRefunds()) {
-            if (refund.getRequestId().equals(request.requestId())) {
-                return repeated(sale, refund.getAmount().compareTo(amount) == 0);
+        for (Refund previous : payment.getRefunds()) {
+            if (previous.getRequestId().equals(request.requestId())) {
+                return repeated(sale, previous.getAmount().compareTo(amount) == 0);
             }
         }
-        sale.refund(
-                payment,
-                new Refund(
-                        request.requestId(),
-                        amount,
-                        request.reason().strip(),
-                        CurrentUser.id().orElseThrow()));
+        Refund refund = new Refund(
+                request.requestId(),
+                amount,
+                request.reason().strip(),
+                CurrentUser.id().orElseThrow());
+        sale.refund(payment, refund);
         flushNewRequest();
-        if (!payment.getMethod().movesMoney()) {
+        if (payment.getMethod().movesMoney()) {
+            events.publishEvent(new MoneyMoved(
+                    MoneyMoved.Cause.SALE_REFUND,
+                    sale.getUnitId(),
+                    refund.getId(),
+                    sale.getId(),
+                    payment.getMethod(),
+                    amount.negate()));
+        } else {
             credits.returnFromSale(sale, payment, amount, request.reason().strip());
         }
         record("sale.payment_refunded", sale, amounts(payment.getMethod(), amount));

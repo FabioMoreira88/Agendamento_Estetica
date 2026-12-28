@@ -1,6 +1,7 @@
-package com.agendamentoestetica.sales.internal;
+package com.agendamentoestetica.sales;
 
-enum PaymentMethod {
+/** Forma de um pagamento. */
+public enum PaymentMethod {
     CASH,
     PIX,
     DEBIT_CARD,
@@ -12,12 +13,12 @@ enum PaymentMethod {
     /** Saldo que o cliente já tinha no estabelecimento. */
     CLIENT_CREDIT;
 
-    boolean allowsInstallments() {
+    public boolean allowsInstallments() {
         return this == CREDIT_CARD;
     }
 
     /** Se o dinheiro entra ou sai agora. O sinal e o crédito já entraram antes. */
-    boolean movesMoney() {
+    public boolean movesMoney() {
         return this != DEPOSIT && this != CLIENT_CREDIT;
     }
 }

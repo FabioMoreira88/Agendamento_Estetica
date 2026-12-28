@@ -1,5 +1,6 @@
 package com.agendamentoestetica.sales.internal;
 
+import com.agendamentoestetica.sales.PaymentMethod;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

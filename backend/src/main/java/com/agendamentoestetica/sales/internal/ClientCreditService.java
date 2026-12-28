@@ -8,6 +8,7 @@ import com.agendamentoestetica.identity.UserDirectory;
 import com.agendamentoestetica.identity.UserSummary;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.sales.MoneyMoved;
 import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.CurrentUser;
 import java.math.BigDecimal;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -36,6 +38,7 @@ class ClientCreditService {
     private final UserDirectory users;
     private final AuditTrail audit;
     private final JdbcClient jdbc;
+    private final ApplicationEventPublisher events;
 
     ClientCreditService(
             CreditEntryRepository entries,
@@ -43,13 +46,15 @@ class ClientCreditService {
             UnitDirectory units,
             UserDirectory users,
             AuditTrail audit,
-            JdbcClient jdbc) {
+            JdbcClient jdbc,
+            ApplicationEventPublisher events) {
         this.entries = entries;
         this.clients = clients;
         this.units = units;
         this.users = users;
         this.audit = audit;
         this.jdbc = jdbc;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +85,7 @@ class ClientCreditService {
             return toResponse(clientId);
         }
         requireBalance(clientId, amount);
-        entries.saveAndFlush(CreditEntry.payout(
+        CreditEntry payout = entries.saveAndFlush(CreditEntry.payout(
                 clientId,
                 request.unitId(),
                 request.requestId(),
@@ -88,6 +93,13 @@ class ClientCreditService {
                 amount,
                 request.reason().strip(),
                 CurrentUser.id().orElseThrow()));
+        events.publishEvent(new MoneyMoved(
+                MoneyMoved.Cause.CREDIT_PAYOUT,
+                request.unitId(),
+                payout.getId(),
+                clientId,
+                request.method(),
+                payout.getAmount()));
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("paymentMethod", request.method());
         values.put("amount", amount);

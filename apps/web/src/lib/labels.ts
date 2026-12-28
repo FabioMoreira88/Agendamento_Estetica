@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentEvent, ClientCreditEntry, ConsentTerm, Deposit, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, AppointmentEvent, CashMovement, ClientCreditEntry, ConsentTerm, Deposit, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -106,6 +106,15 @@ export const CANCELLED_BY_LABELS: Record<CancelledBy, string> = {
   ESTABLISHMENT: "O estabelecimento",
 };
 
+export const CASH_MOVEMENT_LABELS: Record<CashMovement["type"], string> = {
+  SALE_PAYMENT: "Pagamento",
+  SALE_REFUND: "Estorno",
+  DEPOSIT: "Sinal",
+  CREDIT_PAYOUT: "Devolução de crédito",
+  SUPPLY: "Suprimento",
+  WITHDRAWAL: "Sangria",
+};
+
 export const CREDIT_ENTRY_LABELS: Record<ClientCreditEntry["type"], string> = {
   DEPOSIT: "Sinal não usado",
   SALE_REFUND: "Estorno de uma conta",
@@ -164,6 +173,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "appointment.deposit_kept": "Reteve o sinal de",
   "client.credit_paid_out": "Devolveu o crédito de",
   "unit.deposit_policy_changed": "Mudou a regra do sinal da unidade",
+  "cash.opened": "Abriu o caixa de",
+  "cash.supplied": "Fez um suprimento no caixa de",
+  "cash.withdrawn": "Fez uma sangria no caixa de",
+  "cash.closed": "Fechou o caixa de",
+  "cash.difference_justified": "Justificou a diferença do caixa de",
   "client.waitlist_added": "Colocou na lista de espera",
   "client.waitlist_removed": "Tirou da lista de espera",
   "client.created": "Cadastrou o cliente",
@@ -231,4 +245,8 @@ export const FIELD_LABELS: Record<string, string> = {
   amount: "Valor",
   paymentMethod: "Forma de pagamento",
   noticeHours: "Horas de antecedência",
+  openingAmount: "Troco inicial",
+  countedAmount: "Contado",
+  expectedAmount: "Esperado",
+  difference: "Diferença",
 };

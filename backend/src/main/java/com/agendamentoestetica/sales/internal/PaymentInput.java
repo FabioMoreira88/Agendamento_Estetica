@@ -1,5 +1,6 @@
 package com.agendamentoestetica.sales.internal;
 
+import com.agendamentoestetica.sales.PaymentMethod;
 import com.agendamentoestetica.shared.ApiException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
