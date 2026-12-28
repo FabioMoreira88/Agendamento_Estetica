@@ -162,7 +162,7 @@ export function ServiceDialog({
             defaultValue={commission}
             onValueChange={setCommission}
             options={[
-              { value: NO_COMMISSION, label: "Sem comissão" },
+              { value: NO_COMMISSION, label: "Sem comissão própria" },
               ...Object.entries(COMMISSION_LABELS).map(([value, label]) => ({ value, label })),
             ]}
           />

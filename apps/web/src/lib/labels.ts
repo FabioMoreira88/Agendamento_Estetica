@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentEvent, CashMovement, ClientCreditEntry, ConsentTerm, Deposit, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, AppointmentEvent, CashMovement, ClientCreditEntry, Commission, ConsentTerm, Deposit, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -28,6 +28,32 @@ export type CommissionType = NonNullable<ServiceCosts["commissionType"]>;
 export const COMMISSION_LABELS: Record<CommissionType, string> = {
   PERCENT: "Porcentagem do preço",
   FIXED: "Valor por atendimento",
+};
+
+export type CommissionSource = NonNullable<Commission["source"]>;
+
+export const COMMISSION_SOURCE_LABELS: Record<CommissionSource, string> = {
+  CAMPAIGN: "Campanha",
+  PROFESSIONAL_SERVICE: "Profissional e serviço",
+  PROFESSIONAL: "Profissional",
+  SERVICE: "Serviço",
+  CATEGORY: "Categoria",
+};
+
+export type CommissionStatus = Commission["status"];
+
+export const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
+  PAYABLE: "A pagar",
+  WAITING_CLIENT: "Aguardando o cliente",
+  SETTLED: "Acertada",
+  NO_RULE: "Sem regra",
+};
+
+export type Bond = Commission["bond"];
+
+export const BOND_LABELS: Record<Bond, string> = {
+  EMPLOYEE: "Empregado",
+  PARTNER: "Parceiro",
 };
 
 export type Day = WorkPeriod["day"];
@@ -181,6 +207,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "unit.card_terms_changed": "Mudou as taxas do cartão da unidade",
   "unit.card_deposit_settled": "Conferiu um depósito da operadora na unidade",
   "unit.card_deposit_reversed": "Desfez a conferência de um depósito na unidade",
+  "commission_rule.created": "Criou a regra de comissão",
+  "commission_rule.updated": "Mudou a regra de comissão",
+  "commission_rule.deleted": "Apagou uma regra de comissão",
+  "professional.commission_paid": "Pagou comissões de",
+  "professional.commission_payment_reversed": "Desfez um pagamento de comissões de",
   "client.waitlist_added": "Colocou na lista de espera",
   "client.waitlist_removed": "Tirou da lista de espera",
   "client.created": "Cadastrou o cliente",
@@ -230,6 +261,10 @@ export const FIELD_LABELS: Record<string, string> = {
   bufferMinutes: "Intervalo depois",
   price: "Preço",
   estimatedCost: "Custo estimado",
+  bond: "Vínculo",
+  commissionSource: "Regra por",
+  startsOn: "Início",
+  endsOn: "Fim",
   commissionType: "Tipo de comissão",
   commissionValue: "Valor da comissão",
   resourceTypes: "Salas e equipamentos exigidos",

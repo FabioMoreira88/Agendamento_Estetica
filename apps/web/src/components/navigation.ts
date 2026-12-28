@@ -8,6 +8,7 @@ import {
   DoorOpen,
   FileCheck,
   History,
+  HandCoins,
   Hourglass,
   House,
   KeyRound,
@@ -17,7 +18,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { PermissionCode } from "@/lib/access";
+import { COMMISSIONS, type PermissionCode } from "@/lib/access";
 
 export type NavigationItem = {
   href: string;
@@ -65,6 +66,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Veja o que a operadora vai depositar e confira com o extrato",
     icon: CreditCard,
     permission: "card:manage",
+  },
+  {
+    href: "/comissoes",
+    label: "Comissões",
+    description: "Veja o que cada profissional tem a receber",
+    icon: HandCoins,
+    permission: COMMISSIONS,
   },
   {
     href: "/clientes",

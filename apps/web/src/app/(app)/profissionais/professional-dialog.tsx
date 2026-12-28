@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { can, canInUnit } from "@/lib/access";
+import { BOND_LABELS, type Bond } from "@/lib/labels";
 import { everyPage } from "@/lib/pages";
 
 const NO_ACCOUNT = "NONE";
@@ -64,6 +65,7 @@ export function ProfessionalDialog({
         phone: text(form, "phone"),
         email: text(form, "email"),
         specialties: text(form, "specialties"),
+        bond: text(form, "bond") as Bond,
         unitIds: form.getAll("unitIds").map(String),
         serviceIds: form.getAll("serviceIds").map(String),
       };
@@ -138,6 +140,17 @@ export function ProfessionalDialog({
               type="email"
               defaultValue={professional?.email}
               maxLength={254}
+              error={mutation.error}
+            />
+            <SelectField
+              className="sm:col-span-2"
+              label="Vínculo"
+              name="bond"
+              hint="Decide quando a comissão é devida: para empregado, na conclusão do atendimento; para parceiro, conforme o cliente paga."
+              placeholder="Escolha"
+              defaultValue={professional?.bond}
+              required
+              options={Object.entries(BOND_LABELS).map(([value, label]) => ({ value, label }))}
               error={mutation.error}
             />
             <CheckboxGroup

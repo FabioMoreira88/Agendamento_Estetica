@@ -130,7 +130,7 @@ class HealthRecordApiTests {
                         .formatted(unique("Massagem"), category));
         String gabi = create(
                 "/api/v1/professionals",
-                "{'name': 'Gabi', 'userId': '%s', 'unitIds': ['%s'], 'serviceIds': ['%s']}"
+                "{'name': 'Gabi', 'bond': 'EMPLOYEE', 'userId': '%s', 'unitIds': ['%s'], 'serviceIds': ['%s']}"
                         .formatted(userId, unit, service));
         LocalDate day = LocalDate.now().plusDays(8);
         sendJson(put("/api/v1/professionals/" + gabi + "/schedule"), """

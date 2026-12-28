@@ -56,6 +56,10 @@ public class SaleItem {
         return id;
     }
 
+    public UUID getServiceId() {
+        return serviceId;
+    }
+
     public UUID getProfessionalId() {
         return professionalId;
     }

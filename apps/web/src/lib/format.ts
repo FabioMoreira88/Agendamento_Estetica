@@ -47,7 +47,7 @@ export function formatDuration(minutes: number): string {
 }
 
 export function formatCommission({ commissionType, commissionValue }: ServiceCosts = {}): string {
-  if (commissionValue === undefined) return "Sem comissão";
+  if (commissionValue === undefined) return "Não definida";
   return commissionType === "PERCENT" ? `${commissionValue.toLocaleString("pt-BR")}%` : formatMoney(commissionValue);
 }
 

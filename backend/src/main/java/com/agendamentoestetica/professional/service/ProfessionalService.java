@@ -94,6 +94,7 @@ public class ProfessionalService {
                 optional(request.email()),
                 optional(request.specialties()),
                 request.userId(),
+                request.bond(),
                 Set.copyOf(request.unitIds()),
                 request.serviceIds() == null ? Set.of() : Set.copyOf(request.serviceIds()));
         access.requireMove(Set.of(), details.unitIds());
@@ -118,6 +119,7 @@ public class ProfessionalService {
                 request.email() == null ? before.email() : optional(request.email()),
                 request.specialties() == null ? before.specialties() : optional(request.specialties()),
                 request.account() == null ? before.userId() : request.account().userId(),
+                request.bond() == null ? before.bond() : request.bond(),
                 request.unitIds() == null ? before.unitIds() : Set.copyOf(request.unitIds()),
                 request.serviceIds() == null ? before.serviceIds() : Set.copyOf(request.serviceIds()));
         access.requireMove(before.unitIds(), after.unitIds());

@@ -1,5 +1,6 @@
 package com.agendamentoestetica.professional;
 
+import com.agendamentoestetica.professional.enums.ProfessionalBond;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -12,6 +13,9 @@ public interface ProfessionalDirectory {
 
     /** Nome de cada profissional encontrado, inclusive dos desativados. */
     Map<UUID, String> findNames(Collection<UUID> ids);
+
+    /** Vínculo de cada profissional encontrado. */
+    Map<UUID, ProfessionalBond> findBonds(Collection<UUID> ids);
 
     /** Profissional ligado a um usuário. */
     Optional<UUID> findByUser(UUID userId);

@@ -9,6 +9,7 @@ import com.agendamentoestetica.client.ClientDirectory;
 import com.agendamentoestetica.client.ClientSummary;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.scheduling.AppointmentCompleted;
 import com.agendamentoestetica.scheduling.AppointmentReleased;
 import com.agendamentoestetica.scheduling.ClientArrived;
 import com.agendamentoestetica.scheduling.dto.AppointmentDtos;
@@ -224,7 +225,7 @@ public class AppointmentService {
         return mapper.toResponse(appointment);
     }
 
-    /** Avisa os outros módulos quando fica certo que o atendimento vai ou não vai acontecer. */
+    /** Avisa os outros módulos quando o atendimento começa, termina ou não vai mais acontecer. */
     private void publishOutcome(Appointment appointment, CancelledBy cancelledBy) {
         switch (appointment.getStatus()) {
             case IN_PROGRESS ->
@@ -236,6 +237,9 @@ public class AppointmentService {
                                 .map(item -> new ClientArrived.AttendedService(
                                         item.getServiceId(), item.getProfessionalId(), item.getPrice()))
                                 .toList()));
+            case COMPLETED ->
+                publisher.publishEvent(new AppointmentCompleted(
+                        appointment.getId(), appointment.getUnitId(), appointment.getStartsAt()));
             case CANCELLED ->
                 publishReleased(
                         appointment,

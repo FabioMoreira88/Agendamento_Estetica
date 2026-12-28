@@ -5,6 +5,7 @@ import com.agendamentoestetica.professional.BookableProfessional;
 import com.agendamentoestetica.professional.ProfessionalDirectory;
 import com.agendamentoestetica.professional.entity.Professional;
 import com.agendamentoestetica.professional.entity.WorkPeriod;
+import com.agendamentoestetica.professional.enums.ProfessionalBond;
 import com.agendamentoestetica.professional.repository.ProfessionalRepository;
 import com.agendamentoestetica.professional.repository.ScheduleBlockRepository;
 import com.agendamentoestetica.professional.specification.ProfessionalFilter;
@@ -40,6 +41,12 @@ public class ProfessionalDirectoryService implements ProfessionalDirectory {
     public Map<UUID, String> findNames(Collection<UUID> ids) {
         return professionals.findAllById(ids).stream()
                 .collect(Collectors.toMap(Professional::getId, Professional::getName));
+    }
+
+    @Override
+    public Map<UUID, ProfessionalBond> findBonds(Collection<UUID> ids) {
+        return professionals.findAllById(ids).stream()
+                .collect(Collectors.toMap(Professional::getId, Professional::getBond));
     }
 
     @Override

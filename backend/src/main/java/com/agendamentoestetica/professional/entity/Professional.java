@@ -1,11 +1,14 @@
 package com.agendamentoestetica.professional.entity;
 
 import com.agendamentoestetica.professional.dto.ProfessionalDetails;
+import com.agendamentoestetica.professional.enums.ProfessionalBond;
 import com.agendamentoestetica.shared.entity.BaseEntity;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +29,10 @@ public class Professional extends BaseEntity {
     private String specialties;
 
     private UUID userId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar")
+    private ProfessionalBond bond;
 
     @ElementCollection
     @CollectionTable(name = "professional_unit", joinColumns = @JoinColumn(name = "professional_id"))
@@ -60,6 +67,7 @@ public class Professional extends BaseEntity {
         email = details.email();
         specialties = details.specialties();
         userId = details.userId();
+        bond = details.bond();
         replace(unitIds, details.unitIds());
         replace(serviceIds, details.serviceIds());
         schedule.removeIf(period -> !unitIds.contains(period.unitId()));
@@ -77,7 +85,7 @@ public class Professional extends BaseEntity {
 
     public ProfessionalDetails getDetails() {
         return new ProfessionalDetails(
-                name, phone, email, specialties, userId, Set.copyOf(unitIds), Set.copyOf(serviceIds));
+                name, phone, email, specialties, userId, bond, Set.copyOf(unitIds), Set.copyOf(serviceIds));
     }
 
     public List<WorkPeriod> getSchedule() {
@@ -90,6 +98,10 @@ public class Professional extends BaseEntity {
 
     public String getName() {
         return name;
+    }
+
+    public ProfessionalBond getBond() {
+        return bond;
     }
 
     public boolean isActive() {

@@ -12,7 +12,7 @@ import java.math.RoundingMode;
 
 /** Valores internos do estabelecimento, que só quem edita o catálogo vê. */
 @Embeddable
-@Schema(description = "Comissão sem tipo e sem valor significa que o serviço não gera comissão")
+@Schema(description = "Sem tipo e sem valor, vale a comissão da categoria")
 public record ServiceCosts(
         @DecimalMin("0") @Digits(integer = 10, fraction = 2) BigDecimal estimatedCost,
         @Enumerated(EnumType.STRING) CommissionType commissionType,

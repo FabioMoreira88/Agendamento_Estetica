@@ -15,6 +15,8 @@ test("cadastra um profissional, define os horários e bloqueia uma folga", async
   await menu.getByRole("link", { name: "Profissionais" }).click();
   await page.getByRole("button", { name: "Novo profissional" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(`Marta ${run}`);
+  await page.getByRole("combobox", { name: "Vínculo" }).click();
+  await page.getByRole("option", { name: "Parceiro" }).click();
   await page.getByRole("checkbox", { name: `Norte ${run}` }).check();
   await page.getByRole("button", { name: "Cadastrar profissional" }).click();
   await expect(page.getByRole("heading", { name: `Marta ${run}` })).toBeVisible();

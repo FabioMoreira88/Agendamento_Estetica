@@ -1,7 +1,9 @@
 import type { AuditLogResponse } from "@agendamento-estetica/api-client";
-import { formatDuration, formatLocalDateTime, formatMoney } from "@/lib/format";
+import { formatDuration, formatLocalDateTime, formatMoney, formatPlainDate } from "@/lib/format";
 import {
+  BOND_LABELS,
   COMMISSION_LABELS,
+  COMMISSION_SOURCE_LABELS,
   CONSENT_LABELS,
   DAY_LABELS,
   FIELD_LABELS,
@@ -10,6 +12,8 @@ import {
   STATUS_LABELS,
   TIME_ZONES,
   type AppointmentStatus,
+  type Bond,
+  type CommissionSource,
   type CommissionType,
   type ConsentType,
   type Day,
@@ -50,6 +54,9 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (field === "consentType") return CONSENT_LABELS[value as ConsentType] ?? String(value);
   if (field === "appointmentStatus") return STATUS_LABELS[value as AppointmentStatus] ?? String(value);
   if (field === "commissionType") return COMMISSION_LABELS[value as CommissionType] ?? String(value);
+  if (field === "commissionSource") return COMMISSION_SOURCE_LABELS[value as CommissionSource] ?? String(value);
+  if (field === "bond") return BOND_LABELS[value as Bond] ?? String(value);
+  if (field === "startsOn" || field === "endsOn") return formatPlainDate(String(value));
   if (field === "paymentMethod") return PAYMENT_METHOD_LABELS[value as PaymentMethod] ?? String(value);
   if (MONEY_FIELDS.has(field)) return formatMoney(Number(value));
   if (field === "durationMinutes" || field === "bufferMinutes") return formatDuration(Number(value));
