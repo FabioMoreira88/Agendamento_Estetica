@@ -34,6 +34,15 @@ interface AppointmentRepository extends JpaRepository<Appointment, UUID>, JpaSpe
     boolean isClientBusy(UUID clientId, Instant from, Instant to, UUID ignoredId);
 
     @Query("""
+            select new com.agendamentoestetica.scheduling.internal.BookedStart(a.startsAt, a.status)
+            from Appointment a
+            where a.unitId = :unitId and a.status not in (CANCELLED, NO_SHOW)
+              and a.startsAt >= :from and a.startsAt < :to
+              and (:everyone = true
+                or exists (select 1 from a.items i where i.professionalId = :professionalId))""")
+    List<BookedStart> findStarts(UUID unitId, boolean everyone, UUID professionalId, Instant from, Instant to);
+
+    @Query("""
             select new com.agendamentoestetica.professional.BookedTimes$BookedTime(a.id, i.startsAt, i.endsAt)
             from Appointment a join a.items i
             where a.unitId = :unitId and a.status in (PENDING, CONFIRMED) and i.endsAt > :from

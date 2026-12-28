@@ -103,8 +103,20 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await page.getByRole("button", { name: "Adicionar", exact: true }).click();
   await expect(page.getByText(`${names.service} com qualquer profissional`)).toBeVisible();
 
+  // O calendário mostra o atendimento nas quatro visões.
   await page.goto(`/agenda?dia=${tomorrow}`);
-  await page.getByRole("link", { name: names.clara }).click();
+  const booked = page.getByRole("main").getByRole("link", { name: names.clara });
+  await expect(page.getByRole("region", { name: names.ana }).getByRole("link", { name: names.clara })).toBeVisible();
+  for (const view of ["Semana", "Lista"]) {
+    await page.getByRole("button", { name: view, exact: true }).click();
+    await expect(booked).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Mês", exact: true }).click();
+  await page.getByRole("link", { name: "1 atendimento, 1 a confirmar" }).click();
+  await page.getByRole("link", { name: `Agendar com ${names.ana} às 11:00` }).click();
+  await expect(page.getByRole("combobox", { name: "Profissional 1" })).toHaveText(names.ana);
+  await page.goBack();
+  await booked.click();
   await page.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByText("Confirmado", { exact: true }).first()).toBeVisible();
   await page.getByRole("link", { name: "Remarcar" }).click();

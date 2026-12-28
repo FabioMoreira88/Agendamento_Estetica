@@ -384,6 +384,74 @@ class AppointmentApiTests {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void calendarShowsWhatOccupiesTheWeek() throws Exception {
+        create(APPOINTMENTS, booking(client, "09:00", item(facial, ana), item(massage, bia)));
+        String cancelled = create(APPOINTMENTS, booking(createClient("Ivo"), "11:00", item(massage, bia)));
+        changeStatus(cancelled, "CANCELLED", "Viagem", ADMIN).andExpect(status().isOk());
+        String block = "{'unitId': '%s', 'professionalId': '%s', 'startsAt': '%s', 'endsAt': '%s'}";
+        LocalDate next = DAY.plusDays(1);
+        create("/api/v1/schedule-blocks", block.formatted(unit, bia, next + "T00:00", next.plusDays(1) + "T00:00"));
+
+        String to = DAY.plusDays(6).toString();
+        send(calendar("", DAY.toString(), to), ADMIN)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.professionals.length()").value(2))
+                .andExpect(jsonPath("$.professionals[0].workPeriods.length()").value(2))
+                .andExpect(jsonPath("$.events.length()").value(2))
+                .andExpect(jsonPath("$.events[1].clientName").value("Clara"))
+                .andExpect(jsonPath("$.events[1].professionalId").value(bia))
+                .andExpect(jsonPath("$.events[1].startsAt").value(DAY + "T10:00"))
+                .andExpect(jsonPath("$.blocks.length()").value(1));
+        send(calendar("", DAY.toString(), to).param("professionalId", ana), ADMIN)
+                .andExpect(jsonPath("$.professionals.length()").value(1))
+                .andExpect(jsonPath("$.events.length()").value(1))
+                .andExpect(jsonPath("$.blocks.length()").value(0));
+
+        send(calendar("/days", DAY.toString(), to), ADMIN)
+                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$[0].appointments").value(1))
+                .andExpect(jsonPath("$[0].pending").value(1))
+                // A folga da Bia só fecha o dia dela.
+                .andExpect(jsonPath("$[1].closed").value(false));
+        send(calendar("/days", DAY.toString(), to).param("professionalId", bia), ADMIN)
+                .andExpect(jsonPath("$[0].appointments").value(1))
+                .andExpect(jsonPath("$[0].closed").value(false))
+                .andExpect(jsonPath("$[1].closed").value(true));
+
+        send(calendar("", DAY.toString(), DAY.plusDays(7).toString()), ADMIN)
+                .andExpect(status().isBadRequest());
+        send(calendar("/days", to, DAY.toString()), ADMIN).andExpect(status().isBadRequest());
+        send(calendar("", DAY.toString(), to), "appointment:read@" + createUnit())
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void professionalSeesOnlyTheirOwnCalendar() throws Exception {
+        String userId = create(
+                "/api/v1/users",
+                "{'name': 'Gabi', 'email': '%s@teste.local', 'roles': [{'role': 'PROFESSIONAL', 'unitId': '%s'}]}"
+                        .formatted(UUID.randomUUID(), unit));
+        String gabi = createProfessional("Gabi", userId, massage);
+        create(APPOINTMENTS, booking(client, "09:00", item(massage, gabi), item(massage, ana)));
+        create(APPOINTMENTS, booking(createClient("Hugo"), "09:00", item(massage, bia)));
+        String own = "appointment:own@" + unit;
+        send(calendar("", DAY.toString(), DAY.toString()), own).andExpect(status().isForbidden());
+
+        actorId = userId;
+        // Pedir a agenda de outra pessoa não muda o que ela recebe.
+        send(calendar("", DAY.toString(), DAY.toString()).param("professionalId", bia), own)
+                .andExpect(jsonPath("$.professionals.length()").value(1))
+                .andExpect(jsonPath("$.professionals[0].id").value(gabi))
+                .andExpect(jsonPath("$.events.length()").value(1));
+        send(calendar("/days", DAY.toString(), DAY.toString()), own)
+                .andExpect(jsonPath("$[0].appointments").value(1));
+    }
+
+    private MockHttpServletRequestBuilder calendar(String path, String from, String to) {
+        return get("/api/v1/calendar" + path).param("unitId", unit).param("from", from).param("to", to);
+    }
+
     private int statusOf(String booking) throws Exception {
         return sendJson(post(APPOINTMENTS), booking, ADMIN).andReturn().getResponse().getStatus();
     }

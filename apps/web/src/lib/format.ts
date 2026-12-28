@@ -56,6 +56,19 @@ export function formatLongDate(date: string): string {
   return LONG_DATE.format(new Date(`${date}T00:00:00Z`));
 }
 
+const SHORT_DAY = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric", timeZone: "UTC" });
+const MONTH = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** Como "seg., 4". */
+export function formatShortDay(date: string): string {
+  return SHORT_DAY.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Como "janeiro de 2027". */
+export function formatMonth(date: string): string {
+  return MONTH.format(new Date(`${date}T00:00:00Z`));
+}
+
 /** Horário de uma data e hora já no fuso da unidade. */
 export function formatTime(local: string): string {
   return local.slice(11, 16);

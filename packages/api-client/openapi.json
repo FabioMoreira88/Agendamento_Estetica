@@ -2637,6 +2637,133 @@
         }
       }
     },
+    "/api/v1/calendar" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Ver atendimentos, horários de trabalho e bloqueios de até 7 dias",
+        "operationId" : "getCalendar",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/calendar/days" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Contar os agendamentos de cada dia, em até 42 dias",
+        "operationId" : "listCalendarDays",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CalendarDay"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/audit-logs" : {
       "get" : {
         "tags" : [ "Auditoria" ],
@@ -4927,6 +5054,146 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "Calendar" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "professionals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CalendarProfessional"
+            }
+          },
+          "events" : {
+            "type" : "array",
+            "description" : "Um por serviço. Cancelamentos e faltas ficam de fora, porque liberam o horário",
+            "items" : {
+              "$ref" : "#/components/schemas/CalendarEvent"
+            }
+          },
+          "blocks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CalendarBlock"
+            }
+          }
+        },
+        "required" : [ "blocks", "events", "professionals", "unit" ]
+      },
+      "CalendarBlock" : {
+        "type" : "object",
+        "properties" : {
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando vale para a unidade inteira"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          }
+        },
+        "required" : [ "endsAt", "startsAt" ]
+      },
+      "CalendarEvent" : {
+        "type" : "object",
+        "properties" : {
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          }
+        },
+        "required" : [ "appointmentId", "clientName", "endsAt", "professionalId", "serviceName", "startsAt", "status" ]
+      },
+      "CalendarProfessional" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "workPeriods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CalendarWorkPeriod"
+            }
+          }
+        },
+        "required" : [ "id", "name", "workPeriods" ]
+      },
+      "CalendarWorkPeriod" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          }
+        },
+        "required" : [ "day", "endsAt", "startsAt" ]
+      },
+      "CalendarDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "appointments" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Agendamentos do dia, sem os cancelamentos e as faltas"
+          },
+          "pending" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Quantos ainda não foram confirmados"
+          },
+          "closed" : {
+            "type" : "boolean",
+            "description" : "Bloqueado do começo ao fim do dia"
+          }
+        },
+        "required" : [ "appointments", "closed", "date", "pending" ]
       },
       "AuditLogResponse" : {
         "type" : "object",

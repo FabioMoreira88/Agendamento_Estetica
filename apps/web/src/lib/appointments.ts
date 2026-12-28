@@ -7,6 +7,13 @@ export function todayIn(timeZone: string | undefined, now = new Date()): string 
   return new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone }).format(now);
 }
 
+/** Minutos desde a meia-noite, agora, no fuso da unidade. */
+export function minutesNowIn(timeZone: string, now = new Date()): number {
+  const time = new Intl.DateTimeFormat("sv-SE", { timeStyle: "short", timeZone }).format(now);
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
 /** Lê uma data do endereço da página, que qualquer um pode escrever. */
 export function parseDate(value: string | null): string | undefined {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : undefined;
