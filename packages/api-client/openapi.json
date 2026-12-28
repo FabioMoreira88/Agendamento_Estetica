@@ -187,6 +187,150 @@
         }
       }
     },
+    "/api/v1/appointments/{id}/status" : {
+      "put" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Confirmar, registrar chegada, concluir, cancelar ou marcar falta",
+        "operationId" : "changeAppointmentStatus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeAppointmentStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/waitlist" : {
+      "get" : {
+        "tags" : [ "Lista de espera" ],
+        "summary" : "Listar a espera por ordem de chegada",
+        "operationId" : "listWaitlist",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseWaitlistEntry"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Lista de espera" ],
+        "summary" : "Colocar um cliente na lista de espera",
+        "operationId" : "createWaitlistEntry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateWaitlistEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WaitlistEntry"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users" : {
       "get" : {
         "tags" : [ "Usuários" ],
@@ -1343,6 +1487,49 @@
         }
       }
     },
+    "/api/v1/availability" : {
+      "post" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Consultar horários livres em um dia",
+        "description" : "Só consulta. Usa POST porque recebe a lista de serviços na ordem.",
+        "operationId" : "searchAvailability",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AvailableSlot"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/refresh" : {
       "post" : {
         "tags" : [ "Autenticação" ],
@@ -1485,6 +1672,150 @@
           }
         },
         "security" : [ ]
+      }
+    },
+    "/api/v1/appointments" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Listar agendamentos pelo início",
+        "operationId" : "listAppointments",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "clientId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "newestFirst",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAppointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Agendar",
+        "operationId" : "createAppointment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAppointmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/users/{id}" : {
@@ -2117,6 +2448,131 @@
         }
       }
     },
+    "/api/v1/appointments/{id}" : {
+      "get" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Ver um agendamento e seu histórico",
+        "operationId" : "getAppointment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppointmentDetails"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Agenda" ],
+        "summary" : "Remarcar, trocar serviços ou editar as observações",
+        "operationId" : "updateAppointment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAppointmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/waitlist/matches" : {
+      "get" : {
+        "tags" : [ "Lista de espera" ],
+        "summary" : "Ver quem cabe no horário liberado por um cancelamento ou uma falta",
+        "operationId" : "listWaitlistMatches",
+        "parameters" : [ {
+          "name" : "appointmentId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WaitlistMatch"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/roles" : {
       "get" : {
         "tags" : [ "Perfis e permissões" ],
@@ -2266,6 +2722,37 @@
                 }
               }
             }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/waitlist/{id}" : {
+      "delete" : {
+        "tags" : [ "Lista de espera" ],
+        "summary" : "Tirar um cliente da lista de espera",
+        "operationId" : "deleteWaitlistEntry",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           },
           "default" : {
             "description" : "Erro",
@@ -2565,6 +3052,11 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "affectedAppointments" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Só na resposta desta mudança: agendamentos futuros atingidos, que continuam marcados"
           }
         },
         "required" : [ "active", "editable", "id", "name", "schedule", "services", "units", "version" ]
@@ -2655,6 +3147,224 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "ChangeAppointmentStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da mudança"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "Obrigatório ao cancelar",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "status", "version" ]
+      },
+      "Appointment" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "client" : {
+            "$ref" : "#/components/schemas/AppointmentClient"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AppointmentItem"
+            }
+          },
+          "totalPrice" : {
+            "type" : "number"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "nextStatuses" : {
+            "type" : "array",
+            "description" : "Situações para as quais você pode mudar",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+            }
+          },
+          "editable" : {
+            "type" : "boolean",
+            "description" : "Se você pode remarcar"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "client", "editable", "endsAt", "id", "items", "nextStatuses", "startsAt", "status", "totalPrice", "unit", "version" ]
+      },
+      "AppointmentClient" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Só para quem vê a agenda da unidade"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "AppointmentItem" : {
+        "type" : "object",
+        "properties" : {
+          "service" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "resources" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          }
+        },
+        "required" : [ "endsAt", "price", "professional", "resources", "service", "startsAt" ]
+      },
+      "NamedReference" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "CreateWaitlistEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando qualquer profissional serve"
+          },
+          "firstDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lastDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dayPeriod" : {
+            "type" : "string",
+            "enum" : [ "ANY", "MORNING", "AFTERNOON", "EVENING" ]
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "clientId", "dayPeriod", "firstDate", "lastDate", "serviceId", "unitId" ]
+      },
+      "WaitlistEntry" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "client" : {
+            "$ref" : "#/components/schemas/AppointmentClient"
+          },
+          "service" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference",
+            "description" : "Ausente quando qualquer profissional serve"
+          },
+          "firstDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lastDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dayPeriod" : {
+            "type" : "string",
+            "enum" : [ "ANY", "MORNING", "AFTERNOON", "EVENING" ]
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "client", "createdAt", "dayPeriod", "firstDate", "id", "lastDate", "service", "unit" ]
       },
       "CreateUserRequest" : {
         "type" : "object",
@@ -3025,6 +3735,11 @@
           },
           "reason" : {
             "type" : "string"
+          },
+          "affectedAppointments" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Só na resposta desta mudança: agendamentos futuros atingidos, que continuam marcados"
           }
         },
         "required" : [ "endsAt", "id", "startsAt", "unit" ]
@@ -3316,6 +4031,70 @@
         },
         "required" : [ "grantedAt", "id", "termVersion", "type" ]
       },
+      "AvailabilityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Na ordem em que serão feitos",
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceChoice"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Agendamento que está sendo remarcado"
+          }
+        },
+        "required" : [ "date", "items", "unitId" ]
+      },
+      "ServiceChoice" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando qualquer profissional serve"
+          }
+        },
+        "required" : [ "serviceId" ]
+      },
+      "AvailableSlot" : {
+        "type" : "object",
+        "properties" : {
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "professionals" : {
+            "type" : "array",
+            "description" : "Quem faz cada serviço, na mesma ordem",
+            "items" : {
+              "$ref" : "#/components/schemas/NamedReference"
+            }
+          }
+        },
+        "required" : [ "endsAt", "professionals", "startsAt" ]
+      },
       "RefreshRequest" : {
         "type" : "object",
         "properties" : {
@@ -3381,6 +4160,62 @@
           }
         },
         "required" : [ "client", "email", "password" ]
+      },
+      "BookedService" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "professionalId", "serviceId" ]
+      },
+      "CreateAppointmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade, sem fuso",
+            "example" : "2027-01-04T09:00"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Na ordem em que serão feitos",
+            "items" : {
+              "$ref" : "#/components/schemas/BookedService"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "allowClientOverlap" : {
+            "type" : "boolean",
+            "description" : "Confirma a marcação mesmo que o cliente tenha outro atendimento no horário"
+          },
+          "waitlistEntryId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Pedido da lista de espera que este agendamento atende"
+          }
+        },
+        "required" : [ "clientId", "items", "startsAt", "unitId" ]
       },
       "UpdateUserRequest" : {
         "type" : "object",
@@ -3780,6 +4615,82 @@
         },
         "required" : [ "version" ]
       },
+      "UpdateAppointmentRequest" : {
+        "type" : "object",
+        "description" : "Campos ausentes ficam como estão",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade, sem fuso",
+            "example" : "2027-01-04T09:00"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "Substitui a lista inteira. Serviços mantidos conservam preço e duração",
+            "items" : {
+              "$ref" : "#/components/schemas/BookedService"
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Texto vazio remove as observações",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "allowClientOverlap" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "PageResponseWaitlistEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WaitlistEntry"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "WaitlistMatch" : {
+        "type" : "object",
+        "properties" : {
+          "entry" : {
+            "$ref" : "#/components/schemas/WaitlistEntry"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Primeiro horário em que cabe, no horário local da unidade"
+          }
+        },
+        "required" : [ "entry", "startsAt" ]
+      },
       "PageResponseUser" : {
         "type" : "object",
         "properties" : {
@@ -4098,6 +5009,83 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseAppointment" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Appointment"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "AppointmentDetails" : {
+        "type" : "object",
+        "properties" : {
+          "appointment" : {
+            "$ref" : "#/components/schemas/Appointment"
+          },
+          "clientPreferences" : {
+            "type" : "string"
+          },
+          "clientNotes" : {
+            "type" : "string"
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AppointmentEvent"
+            }
+          }
+        },
+        "required" : [ "appointment", "history" ]
+      },
+      "AppointmentEvent" : {
+        "type" : "object",
+        "properties" : {
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "actorName" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "RESCHEDULED", "STATUS_CHANGED" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NO_SHOW" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "occurredAt", "startsAt", "status", "type" ]
+      },
       "ApiProblem" : {
         "type" : "object",
         "properties" : {
@@ -4114,7 +5102,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "TOO_MANY_ATTEMPTS", "INTERNAL_ERROR" ]
+            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "INTERNAL_ERROR" ]
           },
           "fields" : {
             "type" : "array",

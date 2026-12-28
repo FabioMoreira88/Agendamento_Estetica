@@ -1,6 +1,7 @@
 package com.agendamentoestetica.catalog.internal;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,8 @@ interface ResourceRepository extends JpaRepository<Resource, UUID> {
             value = "SELECT * FROM resource WHERE unit_id = :unitId AND name = CAST(:name AS citext)",
             nativeQuery = true)
     Optional<Resource> findByUnitIdAndCitextName(UUID unitId, String name);
+
+    List<Resource> findByUnitIdAndActiveTrueOrderByName(UUID unitId);
 
     boolean existsByTypeIdAndActiveTrue(UUID typeId);
 

@@ -87,5 +87,14 @@ final class ProfessionalDtos {
                             requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "Se você pode editar o cadastro. Os horários dependem só da unidade")
                     boolean editable,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {}
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version,
+            @Schema(description = "Só na resposta desta mudança: agendamentos futuros atingidos, que continuam marcados")
+                    Long affectedAppointments) {
+
+        Response withAffected(long appointments) {
+            return new Response(
+                    id, name, phone, email, specialties, user, units, services, schedule, active, editable, version,
+                    appointments);
+        }
+    }
 }

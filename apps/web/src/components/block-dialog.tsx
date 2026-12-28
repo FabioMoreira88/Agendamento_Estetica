@@ -2,7 +2,6 @@
 
 import {
   createScheduleBlock,
-  listProfessionals,
   type Professional,
   type UnitSummary,
 } from "@agendamento-estetica/api-client";
@@ -15,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { everyPage } from "@/lib/pages";
-import { blockPeriod } from "@/lib/schedule";
+import { professionalsInUnitQuery } from "@/lib/booking";
+import { blockPeriod, describeAffected } from "@/lib/schedule";
 
 const WHOLE_UNIT = "UNIT";
 
@@ -36,9 +35,7 @@ export function BlockDialog({
   const [firstDay, setFirstDay] = useState("");
   const [wholeDays, setWholeDays] = useState(true);
   const professionals = useQuery({
-    queryKey: ["professionals", "in-unit", unitId],
-    queryFn: () =>
-      everyPage((page) => listProfessionals({ query: { unitId, active: true, page, size: 100 }, throwOnError: true })),
+    ...professionalsInUnitQuery(unitId),
     enabled: !professional && !!unitId,
   });
   const mutation = useMutation({
@@ -55,8 +52,9 @@ export function BlockDialog({
         throwOnError: true,
       });
     },
-    onSuccess: () => {
+    onSuccess: ({ data }) => {
       toast.success("Período bloqueado");
+      if (data.affectedAppointments) toast.warning(describeAffected(data.affectedAppointments));
       onClose();
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["schedule-blocks"] }),

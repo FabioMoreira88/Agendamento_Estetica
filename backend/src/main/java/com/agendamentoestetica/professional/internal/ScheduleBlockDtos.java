@@ -41,5 +41,7 @@ final class ScheduleBlockDtos {
             @Schema(description = "Ausente quando a unidade inteira fecha") ProfessionalReference professional,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Horário local da unidade", type = "string") String startsAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Horário local da unidade", type = "string") String endsAt,
-            String reason) {}
+            String reason,
+            @Schema(description = "Só na resposta desta mudança: agendamentos futuros atingidos, que continuam marcados")
+                    Long affectedAppointments) {}
 }

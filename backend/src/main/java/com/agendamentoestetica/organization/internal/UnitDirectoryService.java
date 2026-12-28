@@ -5,6 +5,7 @@ import com.agendamentoestetica.organization.UnitSummary;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,13 @@ class UnitDirectoryService implements UnitDirectory {
                 : units.findByIdInOrderByName(ids).stream()
                         .map(UnitDirectoryService::toSummary)
                         .toList();
+    }
+
+    @Override
+    public List<UnitSummary> findAll() {
+        return units.findAll(Sort.by("name")).stream()
+                .map(UnitDirectoryService::toSummary)
+                .toList();
     }
 
     @Override

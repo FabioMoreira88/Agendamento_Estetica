@@ -31,7 +31,7 @@ export function RequirePermission({
   permission,
   children,
 }: {
-  permission: PermissionCode;
+  permission: PermissionCode | PermissionCode[];
   children: React.ReactNode;
 }) {
   const { profile } = useSession();

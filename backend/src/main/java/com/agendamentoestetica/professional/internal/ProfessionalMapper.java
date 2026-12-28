@@ -84,7 +84,8 @@ class ProfessionalMapper {
                         .toList(),
                 professional.isActive(),
                 access.canEdit(details.unitIds()),
-                professional.getVersion());
+                professional.getVersion(),
+                null);
     }
 
     /** Dados da pessoa, dos quais a auditoria guarda só os nomes dos campos. */
