@@ -20,6 +20,8 @@ O celular e o computador precisam estar na mesma rede Wi-Fi.
 
 6. Leia o QR code que aparece no terminal: no Android, pelo Expo Go. No iPhone, pela câmera.
 
+Se aparecer `Cannot find module ... pnpm.cjs`, o Node é antigo e não conhece o pnpm 12. Instale o Node 24 atual, apague a pasta `corepack` que fica em `%LOCALAPPDATA%\node` no Windows, ou em `~/.cache/node` no Linux e no macOS, e repita o passo 5.
+
 Se o aplicativo abrir e não falar com o servidor, confira se `http://IP-DO-COMPUTADOR:8000` abre no navegador do celular. No Windows, libere a porta 8000 no firewall para redes privadas.
 
 Para usar outro endereço, crie `apps/mobile/.env` com `EXPO_PUBLIC_API_URL=https://endereco-do-sistema`.
