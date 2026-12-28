@@ -15,6 +15,7 @@
     "e2e": "pnpm build:web && playwright test",
     "prestart": "pnpm --filter @agendamento-estetica/api-client generate",
     "prebuild": "pnpm --filter @agendamento-estetica/api-client generate",
+    "prebuild:web": "pnpm --filter @agendamento-estetica/api-client generate",
     "pretypecheck": "pnpm --filter @agendamento-estetica/api-client generate",
     "pretest": "pnpm --filter @agendamento-estetica/api-client generate"
   },
