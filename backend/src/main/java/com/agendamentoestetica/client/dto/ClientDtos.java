@@ -77,6 +77,8 @@ public final class ClientDtos {
             Address address,
             String preferences,
             String notes,
+            @Schema(description = "Quando a pessoa excluiu a conta do aplicativo e pediu a exclusão dos dados")
+                    Instant deletionRequestedAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean active,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,

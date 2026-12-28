@@ -37,6 +37,15 @@ public class AppUser extends BaseEntity {
         this.email = email;
     }
 
+    /** Apaga os dados pessoais e impede o acesso. O e-mail fica livre para outra conta. */
+    public void close() {
+        name = "Conta excluída";
+        email = "excluida-" + getId() + "@conta.invalid";
+        phone = null;
+        passwordHash = null;
+        active = false;
+    }
+
     public void setActive(boolean active) {
         this.active = active;
     }

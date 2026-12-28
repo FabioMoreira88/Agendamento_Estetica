@@ -8,7 +8,9 @@ import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 public class Client extends BaseEntity {
@@ -47,6 +49,8 @@ public class Client extends BaseEntity {
     @Column(nullable = false)
     private boolean active = true;
 
+    private Instant deletionRequestedAt;
+
     protected Client() {}
 
     public Client(ClientDetails details) {
@@ -69,6 +73,21 @@ public class Client extends BaseEntity {
 
     public ClientDetails getDetails() {
         return new ClientDetails(name, cpf, phone, whatsapp, email, birthDate, address, preferences, notes);
+    }
+
+    /** Marca o cadastro para a gerência decidir o que precisa ser guardado. */
+    public void requestDeletion() {
+        deletionRequestedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+    }
+
+    /** Apaga todos os dados pessoais. Só para cadastros sem nenhum registro. */
+    public void erase() {
+        update(new ClientDetails("Cadastro excluído", null, null, null, null, null, null, null, null));
+        active = false;
+    }
+
+    public Instant getDeletionRequestedAt() {
+        return deletionRequestedAt;
     }
 
     public void setActive(boolean active) {

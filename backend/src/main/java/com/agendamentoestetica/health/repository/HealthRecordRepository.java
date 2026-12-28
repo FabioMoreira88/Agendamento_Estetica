@@ -14,4 +14,6 @@ public interface HealthRecordRepository extends JpaRepository<HealthRecord, UUID
     @Modifying
     @Query("delete from HealthRecord r where r.clientId = :clientId")
     int eraseByClientId(UUID clientId);
+
+    boolean existsByClientId(UUID clientId);
 }

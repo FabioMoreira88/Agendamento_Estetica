@@ -16,6 +16,7 @@ import { can } from "@/lib/access";
 import { formatAddress, formatCpf, formatDay, formatPlainDate } from "@/lib/format";
 import { toProblem } from "@/lib/problem";
 import { ClientDialog } from "../client-dialog";
+import { ClientAccount } from "./client-account";
 import { ClientAppointments } from "./client-appointments";
 import { ClientCredit } from "./client-credit";
 import { ClientNotifications } from "./client-notifications";
@@ -85,6 +86,12 @@ function ClientDetails({ id }: { id: string }) {
           )}
         </div>
       </PageHeader>
+      {data.deletionRequestedAt && (
+        <p role="status" className="mb-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
+          O cliente excluiu a conta do aplicativo em {formatDay(data.deletionRequestedAt)} e pediu a exclusão dos dados. O
+          cadastro foi mantido porque pode ter histórico. Avalie o que ainda precisa ser guardado.
+        </p>
+      )}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
         <section aria-labelledby="dados" className="rounded-lg border bg-card p-6">
           <h2 id="dados" className="mb-4 font-semibold">
@@ -102,6 +109,7 @@ function ClientDetails({ id }: { id: string }) {
           </dl>
         </section>
         <Consents clientId={id} editable={editable} />
+        <ClientAccount clientId={id} editable={editable} />
         {can(profile, ["appointment:read", "appointment:own"]) && (
           <ClientAppointments clientId={id} active={data.active} />
         )}

@@ -1,10 +1,10 @@
-package com.agendamentoestetica.notifications.channel;
+package com.agendamentoestetica.mail;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.agendamentoestetica.notifications.config.NotificationProperties;
-import com.agendamentoestetica.notifications.dto.OutgoingMessage;
-import com.agendamentoestetica.notifications.enums.AttemptResult;
+import com.agendamentoestetica.mail.config.MailSettings;
+import com.agendamentoestetica.mail.enums.MailResult;
+import com.agendamentoestetica.mail.service.SmtpMailer;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -21,42 +21,43 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
-class EmailChannelTests {
-
-    private static final OutgoingMessage MESSAGE =
-            new OutgoingMessage(UUID.randomUUID(), "Centro", "Clara", "Horário marcado", "Seu horário foi marcado.");
+class SmtpMailerTests {
 
     /** Só a recusa definitiva do endereço encerra as tentativas. */
     @ParameterizedTest
     @CsvSource({"550, ADDRESS_REJECTED", "450, UNAVAILABLE"})
-    void theAnswerAboutTheAddressDecidesWhetherToTryAgain(int code, AttemptResult expected) throws Exception {
+    void theAnswerAboutTheAddressDecidesWhetherToTryAgain(int code, MailResult expected) throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
                 ExecutorService executor = Executors.newSingleThreadExecutor()) {
             executor.submit(() -> refuseRecipient(server, code));
-            assertThat(channel("localhost", server.getLocalPort()).send("clara@teste.local", MESSAGE))
+            assertThat(mailer("localhost", server.getLocalPort()).send(to("clara@teste.local")))
                     .isEqualTo(expected);
         }
     }
 
     @Test
     void anInvalidAddressIsNotTriedAgain() {
-        assertThat(channel("localhost", 1).send("clara@@teste", MESSAGE)).isEqualTo(AttemptResult.ADDRESS_REJECTED);
+        assertThat(mailer("localhost", 1).send(to("clara@@teste"))).isEqualTo(MailResult.ADDRESS_REJECTED);
     }
 
     @Test
     void withoutAServerNothingIsSent() {
-        EmailChannel channel = channel("", 1);
-        assertThat(channel.isConfigured()).isFalse();
-        assertThat(channel.send("clara@teste.local", MESSAGE)).isEqualTo(AttemptResult.UNAVAILABLE);
+        SmtpMailer mailer = mailer("", 1);
+        assertThat(mailer.isConfigured()).isFalse();
+        assertThat(mailer.send(to("clara@teste.local"))).isEqualTo(MailResult.UNAVAILABLE);
     }
 
-    private static EmailChannel channel(String host, int port) {
+    private static SmtpMailer mailer(String host, int port) {
         JavaMailSenderImpl sender = new JavaMailSenderImpl();
         sender.setHost(host);
         sender.setPort(port);
-        MailProperties mail = new MailProperties();
-        mail.setHost(host);
-        return new EmailChannel(sender, mail, new NotificationProperties("avisos@teste.local"));
+        MailProperties properties = new MailProperties();
+        properties.setHost(host);
+        return new SmtpMailer(sender, properties, new MailSettings("avisos@teste.local"));
+    }
+
+    private static Mail to(String address) {
+        return new Mail(UUID.randomUUID(), "Centro", address, "Horário marcado", "Seu horário foi marcado.");
     }
 
     private static Void refuseRecipient(ServerSocket server, int code) throws IOException {

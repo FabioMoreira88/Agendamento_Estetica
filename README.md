@@ -22,7 +22,7 @@ Requer Docker.
 2. Execute `docker compose --profile app up --build`.
 3. Abra http://localhost:8000 e entre com esse administrador.
 
-Para enviar os avisos por e-mail, preencha os campos `SMTP_` do `.env` e ligue o envio de cada unidade em Avisos, Configurar avisos.
+Para enviar os avisos por e-mail, preencha os campos `SMTP_` do `.env` e ligue o envio de cada unidade em Avisos, Configurar avisos. Os mesmos campos são necessários para o cliente criar conta e recuperar a senha, porque o código chega por e-mail. `APP_NAME` é o nome que assina esses e-mails.
 
 ## Desenvolver
 

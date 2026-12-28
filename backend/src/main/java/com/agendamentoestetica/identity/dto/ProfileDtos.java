@@ -42,4 +42,12 @@ public final class ProfileDtos {
             return "ChangePasswordRequest";
         }
     }
+
+    public record CloseAccountRequest(@NotBlank @Size(max = 128) String password) {
+
+        @Override
+        public String toString() {
+            return "CloseAccountRequest";
+        }
+    }
 }

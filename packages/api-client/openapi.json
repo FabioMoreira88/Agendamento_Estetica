@@ -3115,6 +3115,146 @@
         }
       }
     },
+    "/api/v1/me/consents" : {
+      "get" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Ver os termos atuais e o que o próprio cliente aceitou",
+        "operationId" : "listMyConsents",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OwnConsent"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Aceitar a versão atual de um termo",
+        "operationId" : "acceptTerm",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GrantConsentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/consents/{consentId}/revocation" : {
+      "post" : {
+        "tags" : [ "Área do cliente" ],
+        "summary" : "Retirar um consentimento próprio",
+        "operationId" : "revokeMyConsent",
+        "parameters" : [ {
+          "name" : "consentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/closure" : {
+      "post" : {
+        "tags" : [ "Meu perfil" ],
+        "summary" : "Excluir a própria conta de cliente",
+        "description" : "Não pode ser desfeito. Recusado enquanto houver horário marcado",
+        "operationId" : "closeAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CloseAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/expense-categories" : {
       "get" : {
         "tags" : [ "Contas a pagar" ],
@@ -4175,6 +4315,96 @@
         }
       }
     },
+    "/api/v1/client-accounts/{accountId}/rejections" : {
+      "post" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Registrar que a conta e o cadastro são de pessoas diferentes",
+        "operationId" : "rejectClientAccountMatch",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewClientAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-accounts/{accountId}/links" : {
+      "post" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Ligar uma conta do aplicativo a um cadastro que já existia",
+        "description" : "A pessoa passa a ver o histórico desse cadastro. Confira antes quem ela é",
+        "operationId" : "linkClientAccount",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewClientAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientAccountStatus"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cash-sessions" : {
       "get" : {
         "tags" : [ "Caixa" ],
@@ -4627,6 +4857,80 @@
         }
       }
     },
+    "/api/v1/auth/signup" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Pedir o código para criar uma conta de cliente",
+        "description" : "A resposta é a mesma quando o e-mail já tem conta. Quem lê o e-mail recebe a explicação",
+        "operationId" : "requestSignup",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestEmailCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/v1/auth/signup-confirmation" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Criar a conta de cliente com o código e entrar",
+        "operationId" : "confirmSignup",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmSignupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
     "/api/v1/auth/refresh" : {
       "post" : {
         "tags" : [ "Autenticação" ],
@@ -4676,6 +4980,73 @@
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/v1/auth/password-reset" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Pedir o código para recuperar a senha de um cliente",
+        "description" : "A resposta é a mesma quando o e-mail não tem conta",
+        "operationId" : "requestPasswordReset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestEmailCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/v1/auth/password-reset-confirmation" : {
+      "post" : {
+        "tags" : [ "Autenticação" ],
+        "summary" : "Definir outra senha com o código",
+        "operationId" : "confirmPasswordReset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmPasswordResetRequest"
               }
             }
           },
@@ -6925,6 +7296,44 @@
         }
       }
     },
+    "/api/v1/clients/{id}/account" : {
+      "get" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Ver se um cliente usa o aplicativo",
+        "operationId" : "getClientAccount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientAccountStatus"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clients/{clientId}/credit" : {
       "get" : {
         "tags" : [ "Sinal e crédito do cliente" ],
@@ -7025,6 +7434,39 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/PackageCoverage"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-accounts/matches" : {
+      "get" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Listar as contas do aplicativo parecidas com um cadastro que já existia",
+        "description" : "No máximo 100, das mais antigas para as mais novas",
+        "operationId" : "listClientAccountMatches",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ClientAccountMatch"
                   }
                 }
               }
@@ -7564,6 +8006,52 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-accounts/{accountId}/links/{clientId}" : {
+      "delete" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Desligar um cadastro de uma conta do aplicativo",
+        "operationId" : "unlinkClientAccount",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "clientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientAccountStatus"
+                }
+              }
+            }
           },
           "default" : {
             "description" : "Erro",
@@ -10505,6 +10993,55 @@
         },
         "required" : [ "attempts", "channel", "retryable", "status" ]
       },
+      "GrantConsentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "termId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Termo mostrado ao cliente"
+          }
+        },
+        "required" : [ "termId" ]
+      },
+      "Consent" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DATA_USE", "HEALTH_DATA", "IMAGE_USE", "MARKETING" ]
+          },
+          "termVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "grantedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "revokedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Ausente enquanto o consentimento vale"
+          }
+        },
+        "required" : [ "grantedAt", "id", "termVersion", "type" ]
+      },
+      "CloseAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "password" ]
+      },
       "CreateExpenseCategoryRequest" : {
         "type" : "object",
         "properties" : {
@@ -10902,6 +11439,11 @@
           "notes" : {
             "type" : "string"
           },
+          "deletionRequestedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando a pessoa excluiu a conta do aplicativo e pediu a exclusão dos dados"
+          },
           "active" : {
             "type" : "boolean"
           },
@@ -10919,44 +11461,6 @@
           }
         },
         "required" : [ "active", "createdAt", "id", "name", "updatedAt", "version" ]
-      },
-      "GrantConsentRequest" : {
-        "type" : "object",
-        "properties" : {
-          "termId" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Termo mostrado ao cliente"
-          }
-        },
-        "required" : [ "termId" ]
-      },
-      "Consent" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "type" : {
-            "type" : "string",
-            "enum" : [ "DATA_USE", "HEALTH_DATA", "IMAGE_USE", "MARKETING" ]
-          },
-          "termVersion" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "grantedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "revokedAt" : {
-            "type" : "string",
-            "format" : "date-time",
-            "description" : "Ausente enquanto o consentimento vale"
-          }
-        },
-        "required" : [ "grantedAt", "id", "termVersion", "type" ]
       },
       "PayOutCreditRequest" : {
         "type" : "object",
@@ -11330,6 +11834,59 @@
         },
         "required" : [ "expectedCredit", "reason", "version" ]
       },
+      "ReviewClientAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "clientId" ]
+      },
+      "ClientAccountRecord" : {
+        "type" : "object",
+        "description" : "Cadastro que a conta alcança",
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "main" : {
+            "type" : "boolean",
+            "description" : "Recebe os próximos agendamentos"
+          },
+          "removable" : {
+            "type" : "boolean",
+            "description" : "Se a equipe pode desligar da conta"
+          },
+          "linkedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "clientId", "clientName", "linkedAt", "main", "removable" ]
+      },
+      "ClientAccountStatus" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando o cliente não usa o aplicativo"
+          },
+          "records" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClientAccountRecord"
+            }
+          }
+        },
+        "required" : [ "records" ]
+      },
       "OpenCashRequest" : {
         "type" : "object",
         "properties" : {
@@ -11699,16 +12256,53 @@
         },
         "required" : [ "endsAt", "professionals", "startsAt" ]
       },
-      "RefreshRequest" : {
+      "RequestEmailCodeRequest" : {
         "type" : "object",
         "properties" : {
-          "refreshToken" : {
+          "email" : {
             "type" : "string",
-            "description" : "Só no aplicativo; a web usa o cookie",
-            "maxLength" : 200,
+            "format" : "email",
+            "maxLength" : 254,
             "minLength" : 0
           }
-        }
+        },
+        "required" : [ "email" ]
+      },
+      "ConfirmSignupRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "pattern" : "\\d{6}"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "\\+?[0-9 ()-]{8,20}"
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 10
+          },
+          "client" : {
+            "type" : "string",
+            "enum" : [ "WEB", "MOBILE" ]
+          }
+        },
+        "required" : [ "client", "code", "email", "name", "password", "phone" ]
       },
       "TokenResponse" : {
         "type" : "object",
@@ -11728,6 +12322,17 @@
         },
         "required" : [ "accessToken", "expiresIn" ]
       },
+      "RefreshRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "description" : "Só no aplicativo; a web usa o cookie",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
       "SetPasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -11744,6 +12349,27 @@
           }
         },
         "required" : [ "password", "token" ]
+      },
+      "ConfirmPasswordResetRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "pattern" : "\\d{6}"
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 10
+          }
+        },
+        "required" : [ "code", "email", "password" ]
       },
       "LoginRequest" : {
         "type" : "object",
@@ -12806,6 +13432,29 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "OwnConsent" : {
+        "type" : "object",
+        "description" : "Um termo atual e a resposta do próprio cliente",
+        "properties" : {
+          "term" : {
+            "$ref" : "#/components/schemas/ConsentTerm"
+          },
+          "consentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando o cliente não aceitou"
+          },
+          "grantedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "outdated" : {
+            "type" : "boolean",
+            "description" : "Se o aceite vale para uma versão anterior do texto"
+          }
+        },
+        "required" : [ "outdated", "term" ]
+      },
       "MonthIndicators" : {
         "type" : "object",
         "properties" : {
@@ -13441,6 +14090,31 @@
         },
         "required" : [ "expiresOn", "number", "packageBalance", "packageId", "packageName", "serviceId", "sessions", "used" ]
       },
+      "ClientAccountMatch" : {
+        "type" : "object",
+        "description" : "Uma conta do aplicativo e um cadastro que parece ser da mesma pessoa",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "account" : {
+            "$ref" : "#/components/schemas/ClientSummary",
+            "description" : "Cadastro criado com a conta"
+          },
+          "client" : {
+            "$ref" : "#/components/schemas/ClientSummary",
+            "description" : "Cadastro que já existia"
+          },
+          "sameEmail" : {
+            "type" : "boolean"
+          },
+          "samePhone" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "account", "accountId", "client", "sameEmail", "samePhone" ]
+      },
       "PageResponseCashSession" : {
         "type" : "object",
         "properties" : {
@@ -14016,7 +14690,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "INTERNAL_ERROR" ]
+            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "INVALID_CODE", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "EMAIL_UNAVAILABLE", "INTERNAL_ERROR" ]
           },
           "fields" : {
             "type" : "array",

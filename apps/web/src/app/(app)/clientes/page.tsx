@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { can } from "@/lib/access";
+import { AccountMatches } from "./account-matches";
 import { ClientDialog } from "./client-dialog";
 
 export default function ClientsPage() {
@@ -52,6 +53,7 @@ function Clients() {
           </Button>
         )}
       </PageHeader>
+      {can(profile, "client:manage") && <AccountMatches />}
       <div className="mb-4 flex flex-wrap gap-2">
         <Input
           type="search"

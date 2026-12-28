@@ -91,10 +91,11 @@ public class AccessTokens implements Converter<Jwt, AbstractAuthenticationToken>
                         .map(permission -> grant.unitId() == null
                                 ? permission
                                 : CurrentUser.unitAuthority(permission, grant.unitId())));
-        Stream<String> admin = grants.stream()
-                .filter(grant -> grant.role() == RoleCode.ADMIN)
-                .map(grant -> CurrentUser.ADMIN_AUTHORITY);
-        return Stream.concat(permissions, admin)
+        Stream<String> roles = grants.stream()
+                .map(AccessGrant::role)
+                .filter(role -> role == RoleCode.ADMIN || role == RoleCode.CLIENT)
+                .map(role -> role == RoleCode.ADMIN ? CurrentUser.ADMIN_AUTHORITY : CurrentUser.CLIENT_AUTHORITY);
+        return Stream.concat(permissions, roles)
                 .distinct()
                 .<GrantedAuthority>map(SimpleGrantedAuthority::new)
                 .toList();

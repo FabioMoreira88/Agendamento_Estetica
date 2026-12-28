@@ -75,11 +75,21 @@ public class PasswordService {
     @Transactional
     public void change(UUID userId, UUID sessionId, String currentPassword, String newPassword) {
         AppUser user = users.findById(userId).orElseThrow();
-        attempts.countPasswordChange(userId);
-        if (!encoder.matches(currentPassword, user.getPasswordHash())) {
+        requireCurrent(user, currentPassword);
+        replace(user, newPassword, sessionId);
+    }
+
+    /** Define outra senha para quem provou de outra forma que é o dono da conta. Encerra todas as sessões. */
+    @Transactional
+    public void reset(UUID userId, String newPassword) {
+        replace(users.findById(userId).orElseThrow(), newPassword, null);
+    }
+
+    public void requireCurrent(AppUser user, String password) {
+        attempts.countPasswordChange(user.getId());
+        if (!encoder.matches(password, user.getPasswordHash())) {
             throw new ApiException(ErrorCode.WRONG_PASSWORD, "A senha atual está incorreta.");
         }
-        replace(user, newPassword, sessionId);
     }
 
     private void replace(AppUser user, String newPassword, UUID keepSessionId) {

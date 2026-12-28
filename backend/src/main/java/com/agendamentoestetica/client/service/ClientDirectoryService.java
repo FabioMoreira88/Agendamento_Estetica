@@ -4,12 +4,16 @@ import com.agendamentoestetica.client.ClientDirectory;
 import com.agendamentoestetica.client.ClientSummary;
 import com.agendamentoestetica.client.dto.ClientDetails;
 import com.agendamentoestetica.client.entity.Client;
+import com.agendamentoestetica.client.entity.ClientAccount;
 import com.agendamentoestetica.client.enums.ConsentType;
+import com.agendamentoestetica.client.repository.ClientAccountRepository;
 import com.agendamentoestetica.client.repository.ClientConsentRepository;
 import com.agendamentoestetica.client.repository.ClientRepository;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +23,13 @@ public class ClientDirectoryService implements ClientDirectory {
 
     private final ClientRepository clients;
     private final ClientConsentRepository consents;
+    private final ClientAccountRepository accounts;
 
-    public ClientDirectoryService(ClientRepository clients, ClientConsentRepository consents) {
+    public ClientDirectoryService(
+            ClientRepository clients, ClientConsentRepository consents, ClientAccountRepository accounts) {
         this.clients = clients;
         this.consents = consents;
+        this.accounts = accounts;
     }
 
     @Override
@@ -30,6 +37,17 @@ public class ClientDirectoryService implements ClientDirectory {
         return clients.findAllById(ids).stream()
                 .map(ClientDirectoryService::toSummary)
                 .toList();
+    }
+
+    @Override
+    public Optional<AccountClients> findByAccount(UUID userId) {
+        List<ClientAccount> linked = accounts.findByUserIdOrderByLinkedAtAsc(userId);
+        return linked.stream()
+                .filter(ClientAccount::isMain)
+                .findFirst()
+                .map(main -> new AccountClients(
+                        main.getClientId(),
+                        linked.stream().map(ClientAccount::getClientId).collect(Collectors.toSet())));
     }
 
     @Override
