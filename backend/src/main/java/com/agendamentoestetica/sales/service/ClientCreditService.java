@@ -102,6 +102,7 @@ public class ClientCreditService {
         events.publishEvent(new MoneyMoved(
                 MoneyMoved.Cause.CREDIT_PAYOUT,
                 request.unitId(),
+                clientId,
                 payout.getId(),
                 clientId,
                 request.method(),

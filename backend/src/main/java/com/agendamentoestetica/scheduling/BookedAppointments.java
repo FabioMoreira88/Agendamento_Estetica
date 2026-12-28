@@ -14,6 +14,9 @@ public interface BookedAppointments {
     /** Impede que o agendamento mude de situação até o fim da transação atual. */
     Optional<BookedAppointment> findForChange(UUID id);
 
+    /** Atendimentos que ainda vão acontecer, com início depois de um instante e até outro. */
+    List<BookedAppointment> findUpcoming(UUID unitId, Instant after, Instant until);
+
     /**
      * @param serviceIds na ordem em que são feitos
      * @param open se o cliente ainda não chegou e o horário continua marcado

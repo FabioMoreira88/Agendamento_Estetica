@@ -64,4 +64,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID>,
             where a.unitId = :unitId and a.status in (PENDING, CONFIRMED) and i.endsAt > :from
               and (:wholeUnit = true or i.professionalId = :professionalId)""")
     List<BookedTime> findUpcoming(UUID unitId, boolean wholeUnit, UUID professionalId, Instant from);
+
+    @Query("""
+            select a from Appointment a
+            where a.unitId = :unitId and a.status in (PENDING, CONFIRMED)
+              and a.startsAt > :after and a.startsAt <= :until
+            order by a.startsAt, a.id""")
+    List<Appointment> findOpenStarting(UUID unitId, Instant after, Instant until);
 }

@@ -2,6 +2,7 @@ import {
   Boxes,
   ArrowLeftRight,
   Banknote,
+  Bell,
   Building2,
   CalendarDays,
   CalendarOff,
@@ -59,6 +60,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Anote quem quer ser chamado se abrir uma vaga",
     icon: Hourglass,
     permission: "appointment:manage",
+  },
+  {
+    href: "/avisos",
+    label: "Avisos",
+    description: "Veja o que foi avisado aos clientes e o que não saiu",
+    icon: Bell,
+    permission: "notification:read",
   },
   {
     href: "/contas",

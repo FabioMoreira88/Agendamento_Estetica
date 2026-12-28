@@ -4,6 +4,8 @@ import com.agendamentoestetica.scheduling.BookedAppointments;
 import com.agendamentoestetica.scheduling.entity.Appointment;
 import com.agendamentoestetica.scheduling.entity.AppointmentItem;
 import com.agendamentoestetica.scheduling.repository.AppointmentRepository;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,14 @@ public class BookedAppointmentsService implements BookedAppointments {
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<BookedAppointment> findForChange(UUID id) {
         return appointments.findForChange(id).map(BookedAppointmentsService::toBooked);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BookedAppointment> findUpcoming(UUID unitId, Instant after, Instant until) {
+        return appointments.findOpenStarting(unitId, after, until).stream()
+                .map(BookedAppointmentsService::toBooked)
+                .toList();
     }
 
     private static BookedAppointment toBooked(Appointment appointment) {

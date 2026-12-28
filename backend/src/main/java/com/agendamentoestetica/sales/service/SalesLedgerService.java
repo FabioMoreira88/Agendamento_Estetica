@@ -6,6 +6,7 @@ import com.agendamentoestetica.sales.repository.SaleRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,13 @@ public class SalesLedgerService implements SalesLedger {
     public Totals sum(Collection<UUID> unitIds, Instant from, Instant until) {
         SaleRepository.PriceTotal total = sales.sumPrices(unitIds, from, until);
         return new Totals(total.prices(), total.discounts(), deposits.sumKept(unitIds, from, until));
+    }
+
+    @Override
+    public List<UnpaidSale> findUnpaid(UUID unitId, Instant from, Instant until) {
+        return sales.findUnpaid(unitId, from, until).stream()
+                .map(sale -> new UnpaidSale(sale.getId(), sale.getClientId(), sale.getBalance(), sale.getCreatedAt()))
+                .toList();
     }
 
     @Override

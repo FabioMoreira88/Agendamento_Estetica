@@ -142,6 +142,7 @@ public class SaleService {
             events.publishEvent(new MoneyMoved(
                     MoneyMoved.Cause.SALE_PAYMENT,
                     sale.getUnitId(),
+                    sale.getClientId(),
                     payment.getId(),
                     sale.getId(),
                     request.method(),
@@ -180,6 +181,7 @@ public class SaleService {
             events.publishEvent(new MoneyMoved(
                     MoneyMoved.Cause.SALE_REFUND,
                     sale.getUnitId(),
+                    sale.getClientId(),
                     refund.getId(),
                     sale.getId(),
                     payment.getMethod(),

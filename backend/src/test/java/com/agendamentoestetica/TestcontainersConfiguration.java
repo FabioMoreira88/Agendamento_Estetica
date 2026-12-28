@@ -1,14 +1,33 @@
 package com.agendamentoestetica;
 
+import com.icegreen.greenmail.util.GreenMail;
+import com.icegreen.greenmail.util.ServerSetup;
+import java.io.IOException;
+import java.net.ServerSocket;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
+
+    /** Servidor de e-mail em memória. A porta é escolhida antes, para continuar a mesma se um teste o reiniciar. */
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    GreenMail mailServer() throws IOException {
+        try (ServerSocket free = new ServerSocket(0)) {
+            return new GreenMail(
+                    new ServerSetup(free.getLocalPort(), "localhost", ServerSetup.PROTOCOL_SMTP));
+        }
+    }
+
+    @Bean
+    DynamicPropertyRegistrar mailPort(GreenMail mailServer) {
+        return registry -> registry.add("SMTP_PORT", () -> mailServer.getSmtp().getPort());
+    }
 
     @Bean
     @ServiceConnection

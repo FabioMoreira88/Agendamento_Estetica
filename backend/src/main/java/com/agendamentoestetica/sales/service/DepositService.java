@@ -130,6 +130,7 @@ public class DepositService {
         events.publishEvent(new MoneyMoved(
                 MoneyMoved.Cause.DEPOSIT,
                 deposit.getUnitId(),
+                deposit.getClientId(),
                 deposit.getId(),
                 appointment.id(),
                 deposit.getMethod(),

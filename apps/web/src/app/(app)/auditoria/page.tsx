@@ -20,6 +20,7 @@ const ENTITY_TYPES = {
   sale: "Contas e pagamentos",
   cash_session: "Caixa",
   client: "Clientes",
+  notification: "Avisos",
   consent_term: "Termos de consentimento",
   professional: "Profissionais",
   service: "Serviços",

@@ -17,6 +17,7 @@ import java.util.UUID;
 public record MoneyMoved(
         Cause cause,
         UUID unitId,
+        UUID clientId,
         UUID sourceId,
         UUID subjectId,
         PaymentMethod method,

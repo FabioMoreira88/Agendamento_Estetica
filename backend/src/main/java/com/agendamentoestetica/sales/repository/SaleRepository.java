@@ -42,4 +42,10 @@ public interface SaleRepository extends JpaRepository<Sale, UUID>, JpaSpecificat
 
     @Query("select coalesce(sum(s.total - s.paid), 0) from Sale s where s.unitId in :unitIds")
     BigDecimal sumUnpaid(Collection<UUID> unitIds);
+
+    @Query("""
+            select s from Sale s
+            where s.unitId = :unitId and s.total > s.paid and s.createdAt >= :from and s.createdAt < :until
+            order by s.createdAt, s.id""")
+    List<Sale> findUnpaid(UUID unitId, Instant from, Instant until);
 }

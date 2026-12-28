@@ -9,7 +9,8 @@ import java.util.UUID;
  *
  * @param startsAt quando o atendimento começaria
  */
-public record AppointmentReleased(UUID appointmentId, Instant startsAt, Cause cause) {
+public record AppointmentReleased(
+        UUID appointmentId, UUID unitId, UUID clientId, Instant startsAt, Cause cause) {
 
     public enum Cause {
         CLIENT_CANCELLED,
