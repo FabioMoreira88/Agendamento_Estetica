@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
-/** Um serviço da conta, com o nome e o preço do momento da chegada. */
+/** Um serviço da conta, com o nome e o preço de quando ela foi aberta. */
 @Entity
 public class SaleItem {
 
@@ -22,7 +22,7 @@ public class SaleItem {
     @Column(nullable = false)
     private UUID serviceId;
 
-    @Column(nullable = false)
+    /** Nulo na conta de um pacote, em que cada sessão pode ter um profissional. */
     private UUID professionalId;
 
     @Column(nullable = false)

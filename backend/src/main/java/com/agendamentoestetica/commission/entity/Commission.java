@@ -4,6 +4,7 @@ import com.agendamentoestetica.catalog.enums.CommissionType;
 import com.agendamentoestetica.commission.dto.AppliedRule;
 import com.agendamentoestetica.commission.enums.CommissionSource;
 import com.agendamentoestetica.commission.enums.CommissionStatus;
+import com.agendamentoestetica.packages.ChargedSession;
 import com.agendamentoestetica.professional.enums.ProfessionalBond;
 import com.agendamentoestetica.sales.ChargedSale;
 import jakarta.persistence.Column;
@@ -21,8 +22,8 @@ import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
 /**
- * Comissão de um serviço concluído. A do empregado é devida inteira na conclusão. A do parceiro é devida na proporção do
- * que o cliente pagou da conta.
+ * Comissão de um serviço concluído. A do empregado é devida inteira na conclusão. A do parceiro é devida na proporção
+ * do que o cliente pagou da conta, que pode ser a do atendimento ou a do pacote.
  */
 @Entity
 public class Commission {
@@ -41,8 +42,12 @@ public class Commission {
     @Column(nullable = false, updatable = false)
     private UUID appointmentId;
 
-    @Column(nullable = false, updatable = false)
+    /** Nulo quando o serviço foi uma sessão de pacote. */
+    @Column(updatable = false)
     private UUID saleItemId;
+
+    @Column(updatable = false)
+    private UUID packageSessionId;
 
     @Column(nullable = false, updatable = false)
     private UUID serviceId;
@@ -110,6 +115,24 @@ public class Commission {
         base = service.price();
         saleTotal = sale.total();
         salePaid = sale.paid();
+        createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        copy(rule);
+        calculate();
+    }
+
+    /** @param rule nula quando nenhuma se aplica */
+    public Commission(ChargedSession session, LocalDate performedOn, ProfessionalBond bond, AppliedRule rule) {
+        unitId = session.unitId();
+        appointmentId = session.appointmentId();
+        professionalId = session.professionalId();
+        packageSessionId = session.id();
+        serviceId = session.serviceId();
+        description = session.description();
+        this.performedOn = performedOn;
+        this.bond = bond;
+        base = session.value();
+        saleTotal = session.packageTotal();
+        salePaid = session.packagePaid();
         createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         copy(rule);
         calculate();
@@ -207,6 +230,10 @@ public class Commission {
 
     public UUID getSaleItemId() {
         return saleItemId;
+    }
+
+    public UUID getPackageSessionId() {
+        return packageSessionId;
     }
 
     public UUID getServiceId() {

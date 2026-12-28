@@ -49,7 +49,12 @@ function Receipt({ details: { sale, items, payments } }: { details: SaleDetails 
         </p>
         <Rows
           title="Serviços"
-          rows={items.map((item) => ({ key: item.id, label: item.description, value: item.total }))}
+          rows={[
+            ...items.map((item) => ({ key: item.id, label: item.description, value: item.total })),
+            ...(sale.cancelled > 0
+              ? [{ key: "cancelled", label: "Sessões não usadas, canceladas", value: -sale.cancelled }]
+              : []),
+          ]}
           total={{ label: "Total", value: sale.total }}
         />
         <Rows
@@ -62,7 +67,7 @@ function Receipt({ details: { sale, items, payments } }: { details: SaleDetails 
             },
             ...payment.refunds.map((refund) => ({
               key: refund.id,
-              label: `Estorno, ${formatInstant(refund.refundedAt, timeZone)}`,
+              label: `${refund.credited ? "Crédito do cliente" : "Estorno"}, ${formatInstant(refund.refundedAt, timeZone)}`,
               value: -refund.amount,
             })),
           ])}
@@ -70,7 +75,7 @@ function Receipt({ details: { sale, items, payments } }: { details: SaleDetails 
         />
         {sale.balance > 0 && <p className="font-medium">Falta pagar {formatMoney(sale.balance)}.</p>}
         <p className="text-sm text-muted-foreground">
-          Atendimento de {formatInstant(sale.openedAt, timeZone)}. Este recibo não substitui a nota fiscal.
+          {sale.packageId ? "Pacote vendido em" : "Atendimento de"} {formatInstant(sale.openedAt, timeZone)}. Este recibo não substitui a nota fiscal.
         </p>
       </article>
     </>

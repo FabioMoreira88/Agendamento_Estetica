@@ -18,6 +18,7 @@ export function SaleList({ sales, showClient = true, showUnit }: { sales: Sale[]
               <span className="min-w-40 grow basis-0">
                 <span className="block font-medium">{showClient ? sale.client.name : when}</span>
                 {showClient && <span className="block text-sm text-muted-foreground tabular-nums">{when}</span>}
+                {sale.packageId && <span className="block text-sm text-muted-foreground">Pacote</span>}
                 {showUnit && <span className="block text-sm text-muted-foreground">{sale.unit.name}</span>}
               </span>
               <span className="text-right tabular-nums">

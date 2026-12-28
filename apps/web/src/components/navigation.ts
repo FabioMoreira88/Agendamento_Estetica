@@ -15,6 +15,7 @@ import {
   Hourglass,
   House,
   KeyRound,
+  Layers,
   ReceiptText,
   Sparkles,
   UserRound,
@@ -52,9 +53,16 @@ export const NAVIGATION: NavigationItem[] = [
   {
     href: "/contas",
     label: "Contas e pagamentos",
-    description: "Receba pelos atendimentos e veja quem ainda deve",
+    description: "Receba pelos atendimentos e pacotes e veja quem ainda deve",
     icon: ReceiptText,
     permission: "sale:read",
+  },
+  {
+    href: "/pacotes",
+    label: "Pacotes",
+    description: "Venda pacotes de sessões e veja quantas cada cliente ainda tem",
+    icon: Layers,
+    permission: "package:sell",
   },
   {
     href: "/caixa",

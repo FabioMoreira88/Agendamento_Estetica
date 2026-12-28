@@ -335,6 +335,55 @@
         }
       }
     },
+    "/api/v1/package-templates/{id}" : {
+      "put" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Editar ou desativar um pacote",
+        "description" : "Os pacotes já vendidos não mudam",
+        "operationId" : "updatePackageTemplate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePackageTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PackageTemplate"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/password" : {
       "put" : {
         "tags" : [ "Meu perfil" ],
@@ -2273,6 +2322,75 @@
         }
       }
     },
+    "/api/v1/package-templates" : {
+      "get" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Listar os pacotes oferecidos, por nome",
+        "operationId" : "listPackageTemplates",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PackageTemplate"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Cadastrar um pacote",
+        "operationId" : "createPackageTemplate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePackageTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PackageTemplate"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/expense-categories" : {
       "get" : {
         "tags" : [ "Contas a pagar" ],
@@ -3105,6 +3223,217 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ClientCredit"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-packages" : {
+      "get" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Listar os pacotes vendidos",
+        "description" : "Os ativos começam pelo que vence antes. Com um cliente, inclui os vendidos em outras unidades",
+        "operationId" : "listClientPackages",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "clientId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "FINISHED", "EXPIRED", "CANCELLED" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseClientPackage"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Vender um pacote",
+        "description" : "Abre uma conta, em que os pagamentos são registrados",
+        "operationId" : "sellPackage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SellPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientPackageDetails"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-packages/{id}/extension" : {
+      "post" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Prorrogar a validade de um pacote",
+        "operationId" : "extendPackage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExtendPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientPackageDetails"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-packages/{id}/cancellation" : {
+      "post" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Cancelar um pacote",
+        "description" : "O cliente paga só as sessões usadas, e o que passou disso vira crédito",
+        "operationId" : "cancelPackage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientPackageDetails"
                 }
               }
             }
@@ -5151,6 +5480,86 @@
         }
       }
     },
+    "/api/v1/client-packages/{id}" : {
+      "get" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Ver um pacote vendido e as sessões usadas",
+        "operationId" : "getClientPackage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClientPackageDetails"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-packages/coverage" : {
+      "get" : {
+        "tags" : [ "Pacotes" ],
+        "summary" : "Ver as sessões de pacote que cobrem um agendamento",
+        "description" : "Antes da chegada do cliente é uma previsão. Depois, o que foi usado",
+        "operationId" : "getPackageCoverage",
+        "parameters" : [ {
+          "name" : "appointmentId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PackageCoverage"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cash-sessions/{id}" : {
       "get" : {
         "tags" : [ "Caixa" ],
@@ -5959,6 +6368,10 @@
           "reason" : {
             "type" : "string"
           },
+          "credited" : {
+            "type" : "boolean",
+            "description" : "Se virou crédito do cliente"
+          },
           "refundedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -5967,7 +6380,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "id", "reason", "refundedAt", "refundedBy" ]
+        "required" : [ "amount", "credited", "id", "reason", "refundedAt", "refundedBy" ]
       },
       "Sale" : {
         "type" : "object",
@@ -5984,7 +6397,13 @@
           },
           "appointmentId" : {
             "type" : "string",
-            "format" : "uuid"
+            "format" : "uuid",
+            "description" : "Ausente na conta de um pacote"
+          },
+          "packageId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente na conta de um atendimento"
           },
           "openedAt" : {
             "type" : "string",
@@ -6000,6 +6419,10 @@
           },
           "discount" : {
             "type" : "number"
+          },
+          "cancelled" : {
+            "type" : "number",
+            "description" : "Valor das sessões não usadas de um pacote cancelado"
           },
           "total" : {
             "type" : "number"
@@ -6017,7 +6440,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "appointmentId", "balance", "client", "discount", "id", "openedAt", "paid", "status", "subtotal", "total", "unit", "version" ]
+        "required" : [ "balance", "cancelled", "client", "discount", "id", "openedAt", "paid", "status", "subtotal", "total", "unit", "version" ]
       },
       "SaleClient" : {
         "type" : "object",
@@ -6067,7 +6490,8 @@
             "type" : "string"
           },
           "professionalName" : {
-            "type" : "string"
+            "type" : "string",
+            "description" : "Ausente na conta de um pacote"
           },
           "price" : {
             "type" : "number"
@@ -6079,7 +6503,7 @@
             "type" : "number"
           }
         },
-        "required" : [ "description", "discount", "id", "price", "professionalName", "total" ]
+        "required" : [ "description", "discount", "id", "price", "total" ]
       },
       "UnitSummary" : {
         "type" : "object",
@@ -6496,6 +6920,120 @@
           }
         },
         "required" : [ "id", "name" ]
+      },
+      "PackageTemplateItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          },
+          "price" : {
+            "type" : "number",
+            "description" : "De todas as sessões do serviço, e não de uma",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "price", "serviceId", "sessions" ]
+      },
+      "UpdatePackageTemplateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da mudança"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "validityDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Contados a partir da venda",
+            "maximum" : 1825,
+            "minimum" : 1
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageTemplateItemRequest"
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Um modelo desativado não pode ser vendido"
+          }
+        },
+        "required" : [ "active", "items", "name", "validityDays", "version" ]
+      },
+      "PackageTemplate" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "validityDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageTemplateItem"
+            }
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "regularPrice" : {
+            "type" : "number",
+            "description" : "As mesmas sessões, pelo preço avulso de hoje"
+          },
+          "sellable" : {
+            "type" : "boolean",
+            "description" : "Falso se o modelo ou um dos serviços foi desativado"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "id", "items", "name", "price", "regularPrice", "sellable", "validityDays", "version" ]
+      },
+      "PackageTemplateItem" : {
+        "type" : "object",
+        "properties" : {
+          "service" : {
+            "$ref" : "#/components/schemas/ServiceSummary"
+          },
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "price" : {
+            "type" : "number",
+            "description" : "De todas as sessões do serviço"
+          }
+        },
+        "required" : [ "price", "service", "sessions" ]
       },
       "ChangePasswordRequest" : {
         "type" : "object",
@@ -7753,6 +8291,32 @@
         },
         "required" : [ "includeFollowing", "reason" ]
       },
+      "CreatePackageTemplateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "validityDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Contados a partir da venda",
+            "maximum" : 1825,
+            "minimum" : 1
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageTemplateItemRequest"
+            },
+            "maxItems" : 10,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items", "name", "validityDays" ]
+      },
       "CreateExpenseCategoryRequest" : {
         "type" : "object",
         "properties" : {
@@ -8286,6 +8850,297 @@
           }
         },
         "required" : [ "actorName", "amount", "id", "occurredAt", "type", "unit" ]
+      },
+      "SellPackageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Gerado por quem envia. Repetir o mesmo pedido não vende em dobro"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "templateId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "clientId", "requestId", "templateId", "unitId" ]
+      },
+      "ClientPackage" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary",
+            "description" : "Unidade que vendeu. O pacote vale em todas"
+          },
+          "client" : {
+            "$ref" : "#/components/schemas/PackageClient"
+          },
+          "templateId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "FINISHED", "EXPIRED", "CANCELLED" ]
+          },
+          "soldOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClientPackageItem"
+            }
+          },
+          "remaining" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "saleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "paid" : {
+            "type" : "number"
+          },
+          "balance" : {
+            "type" : "number",
+            "description" : "O que falta pagar"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "balance", "client", "expiresOn", "id", "items", "name", "paid", "remaining", "saleId", "soldOn", "status", "templateId", "total", "unit", "version" ]
+      },
+      "ClientPackageDetails" : {
+        "type" : "object",
+        "properties" : {
+          "clientPackage" : {
+            "$ref" : "#/components/schemas/ClientPackage"
+          },
+          "soldBy" : {
+            "type" : "string"
+          },
+          "sessions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageSession"
+            }
+          },
+          "extensions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageExtension"
+            }
+          },
+          "cancellationPreview" : {
+            "$ref" : "#/components/schemas/PackageCancellationPreview",
+            "description" : "Ausente se o pacote não pode ser cancelado"
+          },
+          "cancellation" : {
+            "$ref" : "#/components/schemas/PackageCancellation"
+          }
+        },
+        "required" : [ "clientPackage", "extensions", "sessions", "soldBy" ]
+      },
+      "ClientPackageItem" : {
+        "type" : "object",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "used" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "remaining" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "description", "remaining", "serviceId", "sessions", "used" ]
+      },
+      "PackageCancellation" : {
+        "type" : "object",
+        "properties" : {
+          "cancelledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "cancelledBy" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "cancelledAt", "cancelledBy", "reason" ]
+      },
+      "PackageCancellationPreview" : {
+        "type" : "object",
+        "description" : "O que acontece com o dinheiro se o pacote for cancelado",
+        "properties" : {
+          "used" : {
+            "type" : "number",
+            "description" : "Valor das sessões já usadas"
+          },
+          "credit" : {
+            "type" : "number",
+            "description" : "Pago a mais, que vira crédito do cliente"
+          },
+          "owed" : {
+            "type" : "number",
+            "description" : "O que o cliente ainda deve pelas sessões usadas"
+          }
+        },
+        "required" : [ "credit", "owed", "used" ]
+      },
+      "PackageClient" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "PackageExtension" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "extendedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "extendedBy" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "extendedAt", "extendedBy", "from", "reason", "to" ]
+      },
+      "PackageSession" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "professionalName" : {
+            "type" : "string"
+          },
+          "unitName" : {
+            "type" : "string"
+          },
+          "usedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "value" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "appointmentId", "description", "id", "number", "professionalName", "unitName", "usedOn", "value" ]
+      },
+      "ExtendPackageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da mudança"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Último dia em que uma sessão pode ser usada"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "expiresOn", "reason", "version" ]
+      },
+      "CancelPackageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da mudança"
+          },
+          "expectedCredit" : {
+            "type" : "number",
+            "description" : "Crédito mostrado na tela. O cancelamento é recusado se ele tiver mudado",
+            "minimum" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "expectedCredit", "reason", "version" ]
       },
       "OpenCashRequest" : {
         "type" : "object",
@@ -9551,7 +10406,11 @@
           },
           "grossRevenue" : {
             "type" : "number",
-            "description" : "Serviços pelo preço cheio, mais os sinais retidos"
+            "description" : "Serviços pelo preço cheio, sessões de pacote e sinais retidos"
+          },
+          "packageSessions" : {
+            "type" : "number",
+            "description" : "Sessões de pacote usadas no mês, pelo valor pago por elas. Já dentro do bruto"
           },
           "keptDeposits" : {
             "type" : "number",
@@ -9592,7 +10451,7 @@
             "description" : "Parte da receita líquida. Ausente em um mês sem receita"
           }
         },
-        "required" : [ "cardFees", "commissions", "contributionMargin", "discounts", "fixedExpenses", "grossRevenue", "keptDeposits", "month", "netRevenue", "operatingProfit", "variableExpenses" ]
+        "required" : [ "cardFees", "commissions", "contributionMargin", "discounts", "fixedExpenses", "grossRevenue", "keptDeposits", "month", "netRevenue", "operatingProfit", "packageSessions", "variableExpenses" ]
       },
       "Commission" : {
         "type" : "object",
@@ -9858,6 +10717,73 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseClientPackage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClientPackage"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PackageCoverage" : {
+        "type" : "object",
+        "description" : "Sessão de pacote que cobre um serviço do atendimento",
+        "properties" : {
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "packageId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "packageName" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Número da sessão, a partir de 1"
+          },
+          "sessions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "used" : {
+            "type" : "boolean",
+            "description" : "Falso enquanto o cliente não chega"
+          },
+          "packageBalance" : {
+            "type" : "number",
+            "description" : "O que falta pagar do pacote"
+          }
+        },
+        "required" : [ "expiresOn", "number", "packageBalance", "packageId", "packageName", "serviceId", "sessions", "used" ]
       },
       "PageResponseCashSession" : {
         "type" : "object",

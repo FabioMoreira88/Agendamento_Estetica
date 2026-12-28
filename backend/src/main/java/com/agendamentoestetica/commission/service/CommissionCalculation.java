@@ -9,6 +9,7 @@ import com.agendamentoestetica.commission.repository.CommissionRepository;
 import com.agendamentoestetica.commission.repository.CommissionRuleRepository;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.packages.ChargedSession;
 import com.agendamentoestetica.professional.ProfessionalDirectory;
 import com.agendamentoestetica.professional.enums.ProfessionalBond;
 import com.agendamentoestetica.sales.ChargedSale;
@@ -73,10 +74,39 @@ public class CommissionCalculation {
                 .toList());
     }
 
+    /** @param startsAt quando o atendimento estava marcado, que define o dia da regra */
+    public void generate(List<ChargedSession> sessions, Instant startsAt) {
+        if (sessions.isEmpty()) {
+            return;
+        }
+        UUID unitId = sessions.getFirst().unitId();
+        LocalDate day = LocalDate.ofInstant(startsAt, zoneOf(unitId));
+        Map<UUID, ProfessionalBond> bonds = professionals.findBonds(
+                sessions.stream().map(ChargedSession::professionalId).collect(Collectors.toSet()));
+        RulesOfTheDay choice = rulesOf(
+                unitId, day, sessions.stream().map(ChargedSession::serviceId).collect(Collectors.toSet()));
+        commissions.saveAll(sessions.stream()
+                .map(session -> new Commission(
+                        session,
+                        day,
+                        bonds.get(session.professionalId()),
+                        choice.choose(session.professionalId(), session.serviceId()).orElse(null)))
+                .toList());
+    }
+
+    public void update(List<ChargedSession> sessions) {
+        Map<UUID, ChargedSession> byId =
+                sessions.stream().collect(Collectors.toMap(ChargedSession::id, Function.identity()));
+        for (Commission commission : commissions.findBySessionsForChange(byId.keySet())) {
+            ChargedSession session = byId.get(commission.getPackageSessionId());
+            commission.updateSale(session.value(), session.packageTotal(), session.packagePaid());
+        }
+    }
+
     public void update(ChargedSale sale) {
         Map<UUID, ChargedSale.ChargedService> services = sale.services().stream()
                 .collect(Collectors.toMap(ChargedSale.ChargedService::itemId, Function.identity()));
-        for (Commission commission : commissions.findByAppointmentForChange(sale.appointmentId())) {
+        for (Commission commission : commissions.findBySaleItemsForChange(services.keySet())) {
             commission.updateSale(services.get(commission.getSaleItemId()).price(), sale.total(), sale.paid());
         }
     }

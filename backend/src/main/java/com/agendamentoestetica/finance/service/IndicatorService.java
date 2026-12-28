@@ -8,6 +8,7 @@ import com.agendamentoestetica.finance.repository.CardSettlementRepository;
 import com.agendamentoestetica.finance.repository.PayableRepository;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.packages.PackageLedger;
 import com.agendamentoestetica.sales.SalesLedger;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -35,6 +36,7 @@ public class IndicatorService {
     private final PayableRepository payables;
     private final CommissionLedger commissions;
     private final SalesLedger sales;
+    private final PackageLedger packages;
     private final UnitDirectory units;
 
     public IndicatorService(
@@ -43,12 +45,14 @@ public class IndicatorService {
             PayableRepository payables,
             CommissionLedger commissions,
             SalesLedger sales,
+            PackageLedger packages,
             UnitDirectory units) {
         this.receivables = receivables;
         this.settlements = settlements;
         this.payables = payables;
         this.commissions = commissions;
         this.sales = sales;
+        this.packages = packages;
         this.units = units;
     }
 
@@ -80,13 +84,15 @@ public class IndicatorService {
         BigDecimal variable = expenses.getOrDefault(ExpenseKind.VARIABLE, BigDecimal.ZERO);
         BigDecimal fixed = expenses.getOrDefault(ExpenseKind.FIXED, BigDecimal.ZERO);
 
-        BigDecimal gross = prices.add(keptDeposits);
+        BigDecimal packageSessions = packages.sumUsed(unitIds, firstDay, lastDay);
+        BigDecimal gross = prices.add(packageSessions).add(keptDeposits);
         BigDecimal net = gross.subtract(discounts);
         BigDecimal margin = net.subtract(cardFees).subtract(earned).subtract(variable);
         BigDecimal profit = margin.subtract(fixed);
         return new IndicatorDtos.Response(
                 month.toString(),
                 gross,
+                packageSessions,
                 keptDeposits,
                 discounts,
                 net,

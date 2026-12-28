@@ -2,6 +2,7 @@ package com.agendamentoestetica.scheduling;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,7 +14,16 @@ public interface BookedAppointments {
     /** Impede que o agendamento mude de situação até o fim da transação atual. */
     Optional<BookedAppointment> findForChange(UUID id);
 
-    /** @param open se o cliente ainda não chegou e o horário continua marcado */
+    /**
+     * @param serviceIds na ordem em que são feitos
+     * @param open se o cliente ainda não chegou e o horário continua marcado
+     */
     record BookedAppointment(
-            UUID id, UUID unitId, UUID clientId, Instant startsAt, BigDecimal totalPrice, boolean open) {}
+            UUID id,
+            UUID unitId,
+            UUID clientId,
+            Instant startsAt,
+            BigDecimal totalPrice,
+            List<UUID> serviceIds,
+            boolean open) {}
 }

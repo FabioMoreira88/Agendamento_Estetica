@@ -36,13 +36,18 @@ public class Refund {
     @Column(nullable = false)
     private UUID refundedBy;
 
+    /** Se virou crédito do cliente, em vez de voltar pela forma do pagamento. */
+    @Column(nullable = false)
+    private boolean credited;
+
     protected Refund() {}
 
-    public Refund(UUID requestId, BigDecimal amount, String reason, UUID refundedBy) {
+    public Refund(UUID requestId, BigDecimal amount, String reason, UUID refundedBy, boolean credited) {
         this.requestId = requestId;
         this.amount = amount;
         this.reason = reason;
         this.refundedBy = refundedBy;
+        this.credited = credited;
         refundedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
@@ -56,6 +61,10 @@ public class Refund {
 
     public BigDecimal getAmount() {
         return amount;
+    }
+
+    public boolean isCredited() {
+        return credited;
     }
 
     public String getReason() {

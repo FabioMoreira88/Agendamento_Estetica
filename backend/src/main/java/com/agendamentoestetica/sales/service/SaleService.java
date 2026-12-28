@@ -172,10 +172,11 @@ public class SaleService {
                 request.requestId(),
                 amount,
                 request.reason().strip(),
-                CurrentUser.id().orElseThrow());
+                CurrentUser.id().orElseThrow(),
+                !payment.getMethod().movesMoney());
         sale.refund(payment, refund);
         flushNewRequest();
-        if (payment.getMethod().movesMoney()) {
+        if (!refund.isCredited()) {
             events.publishEvent(new MoneyMoved(
                     MoneyMoved.Cause.SALE_REFUND,
                     sale.getUnitId(),

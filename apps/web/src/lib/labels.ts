@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentEvent, CashFlowTotal, CashMovement, ClientCreditEntry, Commission, ConsentTerm, Deposit, ExpenseCategory, HealthRecordVersion, Payable, PayablePayment, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, AppointmentEvent, CashFlowTotal, CashMovement, ClientCreditEntry, ClientPackage, Commission, ConsentTerm, Deposit, ExpenseCategory, HealthRecordVersion, Payable, PayablePayment, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -185,6 +185,15 @@ export const CREDIT_ENTRY_LABELS: Record<ClientCreditEntry["type"], string> = {
 
 export type SaleStatus = Sale["status"];
 
+export type PackageStatus = ClientPackage["status"];
+
+export const PACKAGE_STATUS_LABELS: Record<PackageStatus, string> = {
+  ACTIVE: "Ativo",
+  EXPIRED: "Vencido",
+  FINISHED: "Concluído",
+  CANCELLED: "Cancelado",
+};
+
 export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
   DUE: "A receber",
   PARTIAL: "Paga em parte",
@@ -229,6 +238,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "sale.discounted": "Mudou o desconto da conta de",
   "sale.payment_registered": "Registrou um pagamento de",
   "sale.payment_refunded": "Estornou um pagamento de",
+  "package_template.created": "Cadastrou o pacote",
+  "package_template.updated": "Editou o pacote",
+  "client_package.sold": "Vendeu um pacote para",
+  "client_package.extended": "Prorrogou um pacote de",
+  "client_package.cancelled": "Cancelou um pacote de",
   "appointment.deposit_registered": "Recebeu o sinal de",
   "appointment.deposit_credited": "Transformou em crédito o sinal de",
   "appointment.deposit_kept": "Reteve o sinal de",
@@ -340,4 +354,9 @@ export const FIELD_LABELS: Record<string, string> = {
   asOf: "Dia",
   referenceMonth: "Mês da despesa",
   months: "Meses",
+  package: "Pacote",
+  sessions: "Sessões",
+  validityDays: "Validade em dias",
+  expiresOn: "Validade",
+  credit: "Crédito",
 };

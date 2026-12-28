@@ -61,12 +61,17 @@ public final class SaleDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UnitSummary unit,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ClientResponse client,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID appointmentId,
+            @Schema(description = "Ausente na conta de um pacote") UUID appointmentId,
+            @Schema(description = "Ausente na conta de um atendimento") UUID packageId,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant openedAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) SaleStatus status,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Soma dos preços, sem os descontos")
                     BigDecimal subtotal,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal discount,
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Valor das sessões não usadas de um pacote cancelado")
+                    BigDecimal cancelled,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal total,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Já sem o que foi estornado")
                     BigDecimal paid,
@@ -78,7 +83,7 @@ public final class SaleDtos {
     public record ItemResponse(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String description,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String professionalName,
+            @Schema(description = "Ausente na conta de um pacote") String professionalName,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal price,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal discount,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal total) {}
@@ -88,6 +93,8 @@ public final class SaleDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal amount,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String reason,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Se virou crédito do cliente")
+                    boolean credited,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant refundedAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String refundedBy) {}
 
