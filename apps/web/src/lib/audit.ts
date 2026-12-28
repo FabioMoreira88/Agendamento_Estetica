@@ -26,7 +26,7 @@ import {
 } from "@/lib/labels";
 
 const EMPTY = "vazio";
-const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount", "openingAmount", "countedAmount", "expectedAmount", "difference", "credit", "cost"]);
+const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount", "openingAmount", "countedAmount", "expectedAmount", "difference", "credit", "cost", "goalRevenue"]);
 
 type Names = { units: Map<string, string>; permissions: Map<string, string> };
 
@@ -61,7 +61,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (field === "commissionSource") return COMMISSION_SOURCE_LABELS[value as CommissionSource] ?? String(value);
   if (field === "bond") return BOND_LABELS[value as Bond] ?? String(value);
   if (["startsOn", "endsOn", "dueOn", "asOf", "expiresOn"].includes(field)) return formatPlainDate(String(value));
-  if (field === "referenceMonth") return formatMonth(`${String(value)}-01`);
+  if (field === "referenceMonth" || field === "goalMonth") return formatMonth(`${String(value)}-01`);
   if (field === "measure") return MEASURE_LABELS[value as MeasureUnit] ?? String(value);
   if (field === "expenseKind") return EXPENSE_KIND_LABELS[value as ExpenseKind] ?? String(value);
   if (field === "paymentMethod") return PAYMENT_METHOD_LABELS[value as PaymentMethod] ?? String(value);

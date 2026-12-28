@@ -1,4 +1,4 @@
-SELECT origin, client, unit, sold_on, due_on, total, received, total - received
+SELECT origin, client, unit, sold_on, due_on, total, received, total - received AS missing
 FROM (
     SELECT CASE WHEN s.package_id IS NULL THEN 'Atendimento' ELSE 'Pacote' END AS origin, c.name AS client,
         u.name AS unit, CAST(s.created_at AT TIME ZONE u.time_zone AS date) AS sold_on, CAST(NULL AS date) AS due_on,

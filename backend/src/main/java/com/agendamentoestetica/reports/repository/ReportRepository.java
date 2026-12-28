@@ -1,9 +1,7 @@
 package com.agendamentoestetica.reports.repository;
 
 import com.agendamentoestetica.reports.enums.ReportType;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -13,7 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -36,14 +33,17 @@ public class ReportRepository {
                 .list();
     }
 
+    /** Soma sem limite de linhas. */
+    public BigDecimal sumReceivables(Map<String, ?> parameters) {
+        return jdbc.sql("SELECT coalesce(sum(missing), 0) FROM (" + load(ReportType.RECEIVABLES) + ") receivables")
+                .params(parameters)
+                .query(BigDecimal.class)
+                .single();
+    }
+
     /** Cada consulta fica em um arquivo com o nome do relatório. */
     private static String load(ReportType type) {
-        try {
-            return new ClassPathResource("reports/" + type.name().toLowerCase(Locale.ROOT) + ".sql")
-                    .getContentAsString(StandardCharsets.UTF_8);
-        } catch (IOException ex) {
-            throw new UncheckedIOException(ex);
-        }
+        return SqlFiles.read("reports/" + type.name().toLowerCase(Locale.ROOT) + ".sql");
     }
 
     private static List<Object> read(ResultSet row, List<ReportQuery.Column> columns) throws SQLException {

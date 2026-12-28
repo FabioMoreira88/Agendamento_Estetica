@@ -24,9 +24,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReportService {
 
-    private static final int MAX_DAYS = 366;
     private static final int MAX_ROWS = 20_000;
     private static final int MAX_PDF_ROWS = 3_000;
     private static final String CLIENT_LINE = "Cliente: ";
@@ -145,7 +142,7 @@ public class ReportService {
         }
         List<List<Object>> rows = query.type() == ReportType.CASH_FLOW
                 ? cashFlowRows(parameters)
-                : reports.find(query, toMap(parameters, visible), MAX_ROWS + 1);
+                : reports.find(query, parameters.toMap(visible), MAX_ROWS + 1);
         if (rows.size() > MAX_ROWS) {
             throw ApiException.invalid("São linhas demais para um relatório só. Reduza o período ou use mais filtros.");
         }
@@ -156,13 +153,7 @@ public class ReportService {
     private static void requireFilters(ReportQuery query, ReportParameters parameters) {
         Set<ReportFilterKind> accepted = query.filters();
         if (accepted.contains(ReportFilterKind.PERIOD)) {
-            if (parameters.from() == null || parameters.to() == null) {
-                throw ApiException.invalid("Escolha o período.");
-            }
-            if (parameters.to().isBefore(parameters.from())
-                    || ChronoUnit.DAYS.between(parameters.from(), parameters.to()) >= MAX_DAYS) {
-                throw ApiException.invalid("Escolha um período de até um ano, com o fim depois do início.");
-            }
+            parameters.requirePeriod();
         }
         // Ignorar o filtro mostraria mais do que a pessoa pensa que está vendo.
         if (!accepted.contains(ReportFilterKind.CLIENT) && parameters.clientId() != null
@@ -180,17 +171,6 @@ public class ReportService {
     private static boolean canRead(ReportQuery query, UnitSummary unit) {
         return permissions(query)
                 .allMatch(permission -> CurrentUser.scopeOf(permission).includes(unit.id()));
-    }
-
-    private static Map<String, Object> toMap(ReportParameters parameters, List<UnitSummary> visible) {
-        Map<String, Object> values = new HashMap<>();
-        values.put("units", visible.stream().map(UnitSummary::id).toList());
-        values.put("from", parameters.from());
-        values.put("to", parameters.to());
-        values.put("client", parameters.clientId());
-        values.put("professional", parameters.professionalId());
-        values.put("service", parameters.serviceId());
-        return values;
     }
 
     private List<List<Object>> cashFlowRows(ReportParameters parameters) {

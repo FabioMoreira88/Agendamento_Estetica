@@ -12,6 +12,7 @@ import {
   FileCheck,
   FileSpreadsheet,
   FileText,
+  Gauge,
   History,
   HandCoins,
   Hourglass,
@@ -38,6 +39,13 @@ export type NavigationItem = {
 /** Só módulos que já funcionam entram aqui. */
 export const NAVIGATION: NavigationItem[] = [
   { href: "/", label: "Início", description: "", icon: House },
+  {
+    href: "/painel",
+    label: "Painel",
+    description: "Acompanhe faturamento, agenda, contas e metas em um lugar só",
+    icon: Gauge,
+    permission: "report:read",
+  },
   {
     href: "/agenda",
     label: "Agenda",
