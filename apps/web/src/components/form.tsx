@@ -4,6 +4,7 @@ import { useId } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { fieldError, toProblem } from "@/lib/problem";
 
@@ -28,6 +29,43 @@ export function TextAreaField({
 }: FieldProps & React.ComponentProps<"textarea">) {
   return (
     <Field {...{ label, name, hint, error, className }}>{(control) => <Textarea {...control} {...props} />}</Field>
+  );
+}
+
+/** O valor escolhido vai no FormData com o nome do campo. */
+export function SelectField({
+  label,
+  name,
+  hint,
+  error,
+  className,
+  options,
+  placeholder,
+  ...props
+}: FieldProps & {
+  options: { value: string; label: string }[];
+  placeholder?: string;
+  defaultValue?: string;
+  required?: boolean;
+  onValueChange?: (value: string) => void;
+}) {
+  return (
+    <Field {...{ label, name, hint, error, className }}>
+      {({ name: field, ...control }) => (
+        <Select name={field} {...props}>
+          <SelectTrigger {...control} className="w-full">
+            <SelectValue placeholder={placeholder} />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </Field>
   );
 }
 

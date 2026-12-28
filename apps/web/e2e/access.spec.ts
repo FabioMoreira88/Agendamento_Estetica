@@ -60,7 +60,12 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await signIn(guest, person.email, person.password);
   await expect(guest.getByRole("heading", { name: "Olá, Rita" })).toBeVisible();
   await expect(guest.getByText(`Recepcionista em ${unit}`)).toBeVisible();
-  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText(["Início", "Clientes"]);
+  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText([
+    "Início",
+    "Clientes",
+    "Serviços",
+    "Salas e equipamentos",
+  ]);
   await guest.goto("/auditoria");
   await expect(guest.getByRole("heading", { name: "Sem acesso" })).toBeVisible();
   await context.close();

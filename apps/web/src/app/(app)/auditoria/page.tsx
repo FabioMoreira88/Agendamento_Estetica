@@ -18,6 +18,10 @@ const ANY = "tudo";
 const ENTITY_TYPES = {
   client: "Clientes",
   consent_term: "Termos de consentimento",
+  service: "Serviços",
+  service_category: "Categorias de serviços",
+  resource: "Salas e equipamentos",
+  resource_type: "Tipos de sala e equipamento",
   user: "Usuários e acessos",
   role: "Perfis e permissões",
   unit: "Unidades",
