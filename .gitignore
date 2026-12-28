@@ -8,6 +8,9 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 coverage/
+.expo/
+dist/
+dist-web/
 test-results/
 playwright-report/
 .gradle/

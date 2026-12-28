@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal, crédito do cliente, caixa, recebimentos do cartão, comissões, contas a pagar, fluxo de caixa, indicadores, pacotes de sessões, estoque, relatórios em Excel e PDF, painel gerencial, metas dos profissionais, avisos aos clientes por e-mail e WhatsApp e, na API, a conta do cliente e o agendamento feito por ele.
+O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal, crédito do cliente, caixa, recebimentos do cartão, comissões, contas a pagar, fluxo de caixa, indicadores, pacotes de sessões, estoque, relatórios em Excel e PDF, painel gerencial, metas dos profissionais, avisos aos clientes por e-mail e WhatsApp e o agendamento feito pelo próprio cliente. O aplicativo de celular já tem a área do cliente.
 
 ## Estrutura
 
@@ -10,6 +10,7 @@ O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm 
 | --- | --- |
 | `backend/` | API em Java 21 e Spring Boot, com as migrations do Flyway |
 | `apps/web/` | Sistema web em Next.js |
+| `apps/mobile/` | Aplicativo de celular em Expo e React Native |
 | `packages/api-client/` | Contrato OpenAPI e cliente TypeScript gerado dele |
 | `infra/` | Configuração do Nginx |
 | `docs/adr/` | Decisões de arquitetura |
@@ -25,6 +26,10 @@ Requer Docker.
 Para enviar os avisos por e-mail, preencha os campos `SMTP_` do `.env` e ligue o envio de cada unidade em Avisos, Configurar avisos. Os mesmos campos são necessários para o cliente criar conta e recuperar a senha, porque o código chega por e-mail. `APP_NAME` é o nome que assina esses e-mails.
 
 Para enviar também pelo WhatsApp, siga [docs/whatsapp.md](docs/whatsapp.md).
+
+## Abrir o aplicativo no celular
+
+Com o sistema no ar, execute `pnpm install` e `pnpm dev:mobile` e leia o QR code com o celular. A preparação está em [docs/aplicativo.md](docs/aplicativo.md).
 
 ## Desenvolver
 
@@ -60,6 +65,7 @@ Os testes no navegador usam o sistema completo já no ar, com as permissões pad
 pnpm --filter web exec playwright install chromium
 set -a; . ./.env; set +a
 pnpm --filter web e2e
+pnpm --filter mobile e2e             # precisa da caixa de e-mail de teste, com --profile mail
 ```
 
 O GitHub Actions executa as mesmas verificações em cada pull request e também sobe o sistema completo no Docker.

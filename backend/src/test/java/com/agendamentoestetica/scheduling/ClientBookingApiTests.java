@@ -305,6 +305,20 @@ class ClientBookingApiTests {
         own(get(ME + "/sales")).andExpect(jsonPath("$.totalItems").value(0));
     }
 
+    @Test
+    void theClientChoosesTheWhatsappNotices() throws Exception {
+        String path = ME + "/notice-setting";
+        String linked = createClient("Clara antiga");
+        link(linked, account, false);
+        own(get(path)).andExpect(jsonPath("$.whatsapp").value(false)).andExpect(jsonPath("$.number").exists());
+        own(put(path), "{'whatsapp': true}").andExpect(jsonPath("$.whatsapp").value(true));
+        for (String id : List.of(client, linked)) {
+            staff(get("/api/v1/clients/" + id)).andExpect(jsonPath("$.whatsappNotices").value(true));
+        }
+        own(put(path), "{'whatsapp': false}").andExpect(jsonPath("$.whatsapp").value(false));
+        staff(get(path)).andExpect(status().isForbidden());
+    }
+
     private String request(LocalDate day, String time, String service) throws Exception {
         return JsonPath.read(
                 body(own(post(MINE), booking(day, time, service)).andExpect(status().isCreated())), "$.id");
