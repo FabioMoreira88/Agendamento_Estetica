@@ -1,5 +1,6 @@
 package com.agendamentoestetica.sales;
 
+import com.agendamentoestetica.sales.enums.PaymentMethod;
 import java.math.BigDecimal;
 import java.util.UUID;
 
