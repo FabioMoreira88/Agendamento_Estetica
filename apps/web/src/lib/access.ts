@@ -1,6 +1,6 @@
 import type { Profile } from "@agendamento-estetica/api-client";
 
-export type PermissionCode = "user:read" | "user:manage" | "role:manage" | "unit:manage" | "audit:read";
+export type PermissionCode = "user:read" | "user:manage" | "role:manage" | "unit:manage" | "audit:read" | "client:read" | "client:manage" | "consent-term:manage";
 
 /** Só decide o que mostrar. Quem protege os dados é a API, que confere cada chamada. */
 export function can(profile: Profile, permission: PermissionCode): boolean {

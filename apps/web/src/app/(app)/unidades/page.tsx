@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatAddress } from "@/lib/format";
 import { TIME_ZONES } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
 import { UnitDialog } from "./unit-dialog";
@@ -78,7 +79,7 @@ function Units() {
                   <TableRow key={unit.id}>
                     <TableCell className="pl-4 whitespace-normal">
                       <span className="block font-medium">{unit.name}</span>
-                      <span className="block text-muted-foreground">{formatAddress(unit)}</span>
+                      <span className="block text-muted-foreground">{formatAddress(unit.address)}</span>
                     </TableCell>
                     <TableCell>{unit.phone}</TableCell>
                     <TableCell className="whitespace-normal">{TIME_ZONES[unit.timeZone] ?? unit.timeZone}</TableCell>
@@ -117,11 +118,4 @@ function Units() {
       {dialog && <UnitDialog unit={dialog.unit} onClose={() => setDialog(undefined)} />}
     </>
   );
-}
-
-function formatAddress({ address }: Unit): string {
-  if (!address) return "";
-  const street = [address.street, address.number, address.complement].filter(Boolean).join(", ");
-  const city = [address.city, address.state].filter(Boolean).join("/");
-  return [street, address.district, city].filter(Boolean).join(" · ");
 }

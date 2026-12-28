@@ -1,4 +1,4 @@
-import type { RoleInUnit } from "@agendamento-estetica/api-client";
+import type { ConsentTerm, RoleInUnit } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -11,6 +11,16 @@ export const ROLE_LABELS: Record<RoleCode, string> = {
 };
 
 export const ROLE_CODES = Object.keys(ROLE_LABELS) as RoleCode[];
+
+export type ConsentType = ConsentTerm["type"];
+
+export const CONSENT_LABELS: Record<ConsentType, string> = {
+  DATA_USE: "Uso de dados pessoais",
+  IMAGE_USE: "Uso de imagem",
+  MARKETING: "Mensagens de divulgação",
+};
+
+export const CONSENT_TYPES = Object.keys(CONSENT_LABELS) as ConsentType[];
 
 export const TIME_ZONES: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (Sul, Sudeste, DF, GO)",
@@ -44,6 +54,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "user.access_link_issued": "Gerou um link de acesso para",
   "unit.created": "Criou a unidade",
   "unit.updated": "Editou a unidade",
+  "client.created": "Cadastrou o cliente",
+  "client.updated": "Editou o cliente",
+  "client.consent_granted": "Registrou o consentimento de",
+  "client.consent_revoked": "Registrou a retirada do consentimento de",
+  "consent_term.published": "Publicou um termo de consentimento",
   "role.permissions_changed": "Alterou as permissões do perfil",
 };
 
@@ -55,4 +70,11 @@ export const FIELD_LABELS: Record<string, string> = {
   roles: "Perfis",
   timeZone: "Fuso horário",
   address: "Endereço",
+  cpf: "CPF",
+  whatsapp: "WhatsApp",
+  birthDate: "Data de nascimento",
+  preferences: "Preferências",
+  notes: "Observações",
+  consentType: "Termo",
+  termVersion: "Versão",
 };

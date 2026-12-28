@@ -76,7 +76,7 @@ function MainMenu({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Principal">
       <ul className="flex flex-col gap-1">
         {NAVIGATION.filter((item) => !item.permission || can(profile, item.permission)).map((item) => {
-          const current = pathname === item.href;
+          const current = pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
           return (
             <li key={item.href}>
               <Link

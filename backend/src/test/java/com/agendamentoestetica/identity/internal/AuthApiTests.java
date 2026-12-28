@@ -76,12 +76,13 @@ class AuthApiTests {
     @Test
     void firstAdminCanLogInAndHasEveryPermission() throws Exception {
         String token = accessToken(login(IntegrationTest.ADMIN_EMAIL, IntegrationTest.ADMIN_PASSWORD, "WEB"));
+        Integer everyPermission = jdbc.queryForObject("SELECT count(*) FROM permission", Integer.class);
         call(get("/api/v1/me"), token)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.access.length()").value(1))
                 .andExpect(jsonPath("$.access[0].role").value("ADMIN"))
                 .andExpect(jsonPath("$.access[0].unitId").doesNotHaveJsonPath())
-                .andExpect(jsonPath("$.access[0].permissions.length()").value(5));
+                .andExpect(jsonPath("$.access[0].permissions.length()").value(everyPermission));
         call(get("/api/v1/units"), token).andExpect(status().isOk());
     }
 

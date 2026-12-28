@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 1 (fundação). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades e auditoria.
+O projeto está na Fase 2 (operação). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes e consentimentos.
 
 ## Estrutura
 
@@ -50,7 +50,7 @@ cd backend && ./gradlew build        # compila e testa; usa contêineres de test
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-Os testes no navegador usam o sistema completo já no ar, com as permissões padrão dos perfis, e criam uma unidade e um usuário a cada execução. Rode em um banco de teste:
+Os testes no navegador usam o sistema completo já no ar, com as permissões padrão dos perfis, e criam registros a cada execução. Rode em um banco de teste:
 
 ```sh
 pnpm --filter web exec playwright install chromium

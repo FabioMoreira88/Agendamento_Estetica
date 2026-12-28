@@ -15,7 +15,13 @@ import { dayBoundary, describeChanges } from "@/lib/audit";
 import { ACTION_LABELS, ROLE_LABELS, type RoleCode } from "@/lib/labels";
 
 const ANY = "tudo";
-const ENTITY_TYPES = { user: "Usuários e acessos", role: "Perfis e permissões", unit: "Unidades" };
+const ENTITY_TYPES = {
+  client: "Clientes",
+  consent_term: "Termos de consentimento",
+  user: "Usuários e acessos",
+  role: "Perfis e permissões",
+  unit: "Unidades",
+};
 const WHEN = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
 export default function AuditPage() {

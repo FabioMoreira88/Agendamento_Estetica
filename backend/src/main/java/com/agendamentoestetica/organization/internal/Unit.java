@@ -1,5 +1,6 @@
 package com.agendamentoestetica.organization.internal;
 
+import com.agendamentoestetica.shared.Address;
 import com.agendamentoestetica.shared.BaseEntity;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;

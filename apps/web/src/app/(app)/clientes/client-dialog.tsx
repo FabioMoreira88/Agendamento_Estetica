@@ -1,0 +1,175 @@
+"use client";
+
+import { createClient, updateClient, type Client } from "@agendamento-estetica/api-client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { AddressFields, readAddress } from "@/components/address-fields";
+import { FormError, text, TextAreaField, TextField } from "@/components/form";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toProblem } from "@/lib/problem";
+
+export function ClientDialog({
+  client,
+  onClose,
+  onSaved,
+}: {
+  client?: Client;
+  onClose: () => void;
+  onSaved: (client: Client) => void;
+}) {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: async ({ form, allowDuplicatePhone }: { form: FormData; allowDuplicatePhone: boolean }) => {
+      const body = {
+        name: text(form, "name"),
+        cpf: text(form, "cpf"),
+        phone: text(form, "phone"),
+        whatsapp: text(form, "whatsapp"),
+        email: text(form, "email"),
+        birthDate: text(form, "birthDate"),
+        preferences: text(form, "preferences"),
+        notes: text(form, "notes"),
+        address: readAddress(form),
+        allowDuplicatePhone,
+      };
+      if (client) {
+        const { data } = await updateClient({
+          path: { id: client.id },
+          body: { ...body, version: client.version },
+          throwOnError: true,
+        });
+        return data;
+      }
+      const { data } = await createClient({
+        body: {
+          ...body,
+          phone: body.phone || undefined,
+          whatsapp: body.whatsapp || undefined,
+          birthDate: body.birthDate || undefined,
+        },
+        throwOnError: true,
+      });
+      return data;
+    },
+    onSuccess: (saved) => {
+      toast.success(client ? "Cliente salvo" : "Cliente cadastrado");
+      onSaved(saved);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["clients"] }),
+  });
+  const duplicatePhone = mutation.isError && toProblem(mutation.error).code === "DUPLICATE_PHONE";
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{client ? `Editar ${client.name}` : "Novo cliente"}</DialogTitle>
+        </DialogHeader>
+        <form
+          method="post"
+          autoComplete="off"
+          className="grid gap-4 sm:grid-cols-6"
+          // Mudar o telefone depois do aviso pede uma nova conferência.
+          onChange={() => duplicatePhone && mutation.reset()}
+          onSubmit={(event) => {
+            event.preventDefault();
+            mutation.mutate({ form: new FormData(event.currentTarget), allowDuplicatePhone: duplicatePhone });
+          }}
+        >
+          <TextField
+            className="sm:col-span-4"
+            label="Nome"
+            name="name"
+            defaultValue={client?.name}
+            maxLength={120}
+            required
+            error={mutation.error}
+          />
+          <TextField
+            className="sm:col-span-2"
+            label="Data de nascimento"
+            name="birthDate"
+            type="date"
+            defaultValue={client?.birthDate}
+            error={mutation.error}
+          />
+          <TextField
+            className="sm:col-span-2"
+            label="Telefone"
+            name="phone"
+            type="tel"
+            defaultValue={client?.phone}
+            maxLength={20}
+            error={mutation.error}
+          />
+          <TextField
+            className="sm:col-span-2"
+            label="WhatsApp"
+            name="whatsapp"
+            type="tel"
+            hint="Se for diferente do telefone"
+            defaultValue={client?.whatsapp}
+            maxLength={20}
+            error={mutation.error}
+          />
+          <TextField
+            className="sm:col-span-2"
+            label="CPF"
+            name="cpf"
+            inputMode="numeric"
+            hint="Só se for necessário"
+            defaultValue={client?.cpf}
+            maxLength={14}
+            error={mutation.error}
+          />
+          <TextField
+            className="sm:col-span-6"
+            label="E-mail"
+            name="email"
+            type="email"
+            defaultValue={client?.email}
+            maxLength={254}
+            error={mutation.error}
+          />
+          <AddressFields address={client?.address} error={mutation.error} />
+          <TextAreaField
+            className="sm:col-span-3"
+            label="Preferências"
+            name="preferences"
+            defaultValue={client?.preferences}
+            maxLength={2000}
+            error={mutation.error}
+          />
+          <TextAreaField
+            className="sm:col-span-3"
+            label="Observações"
+            name="notes"
+            hint="Não registre dados de saúde aqui."
+            defaultValue={client?.notes}
+            maxLength={2000}
+            error={mutation.error}
+          />
+          {mutation.isError && (
+            <div className="sm:col-span-6">
+              <FormError error={mutation.error} />
+              {duplicatePhone && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Se for outra pessoa que usa o mesmo número, salve mesmo assim.
+                </p>
+              )}
+            </div>
+          )}
+          <DialogFooter className="sm:col-span-6">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={mutation.isPending}>
+              {duplicatePhone ? "Salvar mesmo assim" : client ? "Salvar alterações" : "Cadastrar cliente"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

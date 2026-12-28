@@ -16,6 +16,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(ErrorCode.NOT_FOUND, message);
     }
 
+    public static ApiException invalid(String message) {
+        return new ApiException(ErrorCode.INVALID_REQUEST, message);
+    }
+
     public static ApiException conflict(String message) {
         return new ApiException(ErrorCode.CONFLICT, message);
     }

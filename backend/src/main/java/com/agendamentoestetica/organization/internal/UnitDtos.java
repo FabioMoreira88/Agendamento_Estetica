@@ -1,5 +1,6 @@
 package com.agendamentoestetica.organization.internal;
 
+import com.agendamentoestetica.shared.Address;
 import com.agendamentoestetica.shared.PhoneFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

@@ -1,4 +1,4 @@
-import { Building2, History, House, KeyRound, Users, type LucideIcon } from "lucide-react";
+import { Building2, ContactRound, FileCheck, History, House, KeyRound, Users, type LucideIcon } from "lucide-react";
 import type { PermissionCode } from "@/lib/access";
 
 export type NavigationItem = {
@@ -12,6 +12,13 @@ export type NavigationItem = {
 /** Só módulos que já funcionam entram aqui. */
 export const NAVIGATION: NavigationItem[] = [
   { href: "/", label: "Início", description: "", icon: House },
+  {
+    href: "/clientes",
+    label: "Clientes",
+    description: "Cadastre clientes e registre consentimentos",
+    icon: ContactRound,
+    permission: "client:read",
+  },
   {
     href: "/usuarios",
     label: "Usuários",
@@ -32,6 +39,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Cadastre os endereços do estabelecimento",
     icon: Building2,
     permission: "unit:manage",
+  },
+  {
+    href: "/termos",
+    label: "Termos de consentimento",
+    description: "Publique os textos que os clientes aceitam",
+    icon: FileCheck,
+    permission: "consent-term:manage",
   },
   {
     href: "/auditoria",

@@ -4,17 +4,41 @@ import { useId } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { fieldError, toProblem } from "@/lib/problem";
 
+type FieldProps = { label: string; name: string; hint?: string; error?: unknown; className?: string };
+
+type ControlProps = Pick<React.ComponentProps<"input">, "id" | "name" | "aria-invalid" | "aria-describedby">;
+
 /** Campo com rótulo, dica e o erro que a API devolveu para ele. */
-export function TextField({
+export function TextField({ label, name, hint, error, className, ...props }: FieldProps & React.ComponentProps<"input">) {
+  return (
+    <Field {...{ label, name, hint, error, className }}>{(control) => <Input {...control} {...props} />}</Field>
+  );
+}
+
+export function TextAreaField({
   label,
+  name,
   hint,
   error,
-  name,
   className,
   ...props
-}: { label: string; name: string; hint?: string; error?: unknown } & React.ComponentProps<typeof Input>) {
+}: FieldProps & React.ComponentProps<"textarea">) {
+  return (
+    <Field {...{ label, name, hint, error, className }}>{(control) => <Textarea {...control} {...props} />}</Field>
+  );
+}
+
+function Field({
+  label,
+  name,
+  hint,
+  error,
+  className,
+  children,
+}: FieldProps & { children: (control: ControlProps) => React.ReactNode }) {
   const id = useId();
   const message = fieldError(error, name);
   const describedBy = [hint && `${id}-hint`, message && `${id}-error`].filter(Boolean).join(" ") || undefined;
@@ -23,7 +47,7 @@ export function TextField({
       <Label htmlFor={id} className="mb-1.5">
         {label}
       </Label>
-      <Input id={id} name={name} aria-invalid={message ? true : undefined} aria-describedby={describedBy} {...props} />
+      {children({ id, name, "aria-invalid": message ? true : undefined, "aria-describedby": describedBy })}
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-xs text-muted-foreground">
           {hint}

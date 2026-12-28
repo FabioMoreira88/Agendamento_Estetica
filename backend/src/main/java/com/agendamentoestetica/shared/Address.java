@@ -1,4 +1,4 @@
-package com.agendamentoestetica.organization.internal;
+package com.agendamentoestetica.shared;
 
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.Pattern;
@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 /** Endereço brasileiro. Serve à API e ao banco porque é só um valor, sem identidade. */
 @Embeddable
-record Address(
+public record Address(
         @Pattern(regexp = "\\d{5}-?\\d{3}", message = "deve ser um CEP com 8 dígitos") String postalCode,
         @Size(max = 200) String street,
         @Size(max = 20) String number,
