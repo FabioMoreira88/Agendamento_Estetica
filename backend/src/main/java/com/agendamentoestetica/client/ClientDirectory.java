@@ -1,6 +1,7 @@
 package com.agendamentoestetica.client;
 
 import com.agendamentoestetica.shared.CurrentUser;
+import com.agendamentoestetica.shared.dto.PageResponse;
 import com.agendamentoestetica.shared.exception.ApiException;
 import java.util.Collection;
 import java.util.List;
@@ -13,6 +14,9 @@ public interface ClientDirectory {
 
     /** Os clientes encontrados. Ids desconhecidos são ignorados. */
     List<ClientSummary> findByIds(Collection<UUID> ids);
+
+    /** Procura entre estes clientes só pelo nome, em ordem de nome. */
+    PageResponse<ClientSummary> searchByName(Collection<UUID> ids, String name, int page, int size);
 
     /** Os cadastros que uma conta do aplicativo alcança. Vazio quando a pessoa não é cliente. */
     Optional<AccountClients> findByAccount(UUID userId);

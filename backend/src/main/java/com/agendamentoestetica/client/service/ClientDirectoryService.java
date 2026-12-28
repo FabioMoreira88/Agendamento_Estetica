@@ -10,11 +10,15 @@ import com.agendamentoestetica.client.repository.ClientAccountRepository;
 import com.agendamentoestetica.client.repository.ClientConsentRepository;
 import com.agendamentoestetica.client.repository.ClientRepository;
 import com.agendamentoestetica.client.validation.Digits;
+import com.agendamentoestetica.shared.TextSearch;
+import com.agendamentoestetica.shared.dto.PageResponse;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +42,17 @@ public class ClientDirectoryService implements ClientDirectory {
         return clients.findAllById(ids).stream()
                 .map(ClientDirectoryService::toSummary)
                 .toList();
+    }
+
+    @Override
+    public PageResponse<ClientSummary> searchByName(Collection<UUID> ids, String name, int page, int size) {
+        return PageResponse.of(
+                clients.findAll(
+                        (client, query, cb) -> cb.and(
+                                client.get("id").in(ids),
+                                name == null ? cb.conjunction() : TextSearch.contains(cb, client.get("name"), name)),
+                        PageRequest.of(page, size, Sort.by("name", "id"))),
+                ClientDirectoryService::toSummary);
     }
 
     @Override

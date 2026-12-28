@@ -7493,6 +7493,36 @@
         }
       }
     },
+    "/api/v1/me/professional" : {
+      "get" : {
+        "tags" : [ "Área do profissional" ],
+        "summary" : "Consultar o próprio cadastro de profissional",
+        "description" : "Responde 404 quando o usuário não está ligado a um profissional ativo",
+        "operationId" : "getMyProfessional",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnProfessional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/packages" : {
       "get" : {
         "tags" : [ "Área do cliente" ],
@@ -7508,6 +7538,64 @@
                   "items" : {
                     "$ref" : "#/components/schemas/ClientPackage"
                   }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/clients" : {
+      "get" : {
+        "tags" : [ "Área do profissional" ],
+        "summary" : "Listar os clientes que você atende, por nome",
+        "operationId" : "listMyClients",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOwnClient"
                 }
               }
             }
@@ -14556,6 +14644,26 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "OwnProfessional" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "units" : {
+            "type" : "array",
+            "description" : "Unidades ativas em que atende",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitSummary"
+            }
+          }
+        },
+        "required" : [ "id", "name", "units" ]
+      },
       "OwnConsent" : {
         "type" : "object",
         "description" : "Um termo atual e a resposta do próprio cliente",
@@ -14578,6 +14686,47 @@
           }
         },
         "required" : [ "outdated", "term" ]
+      },
+      "OwnClient" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "PageResponseOwnClient" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnClient"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "OwnBalance" : {
         "type" : "object",

@@ -280,6 +280,38 @@ class ProfessionalApiTests {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void professionalBlocksOnlyTheirOwnSchedule() throws Exception {
+        String userId = createStaffUser(unitA);
+        String mine = create(
+                PROFESSIONALS,
+                "{'name': 'Gabi', 'bond': 'EMPLOYEE', 'userId': '%s', 'unitIds': ['%s']}".formatted(userId, unitA));
+        String colleague = createProfessional(unitA);
+        String theirs = create(BLOCKS, block(unitA, colleague, "2027-03-01T09:00", "2027-03-01T10:00"));
+        String holiday = create(BLOCKS, block(unitA, null, "2027-04-21T00:00", "2027-04-22T00:00"));
+        String[] own = {"appointment:own@" + unitA, "schedule-block:own@" + unitA};
+
+        actorId = userId;
+        String created = create(BLOCKS, block(unitA, mine, "2027-03-02T09:00", "2027-03-02T10:00"), own);
+        send(get(BLOCKS).param("professionalId", mine), own)
+                .andExpect(jsonPath("$.totalItems").value(2))
+                .andExpect(jsonPath("$.items[0].id").value(created))
+                .andExpect(jsonPath("$.items[1].id").value(holiday));
+        send(get(BLOCKS).param("professionalId", colleague), own).andExpect(status().isForbidden());
+        send(get(BLOCKS), own).andExpect(status().isForbidden());
+        for (String target : new String[] {colleague, null}) {
+            sendJson(post(BLOCKS), block(unitA, target, "2027-03-02T09:00", "2027-03-02T10:00"), own)
+                    .andExpect(status().isForbidden());
+        }
+        sendJson(post(BLOCKS), block(unitA, mine, "2027-03-03T09:00", "2027-03-03T10:00"), "appointment:own@" + unitA)
+                .andExpect(status().isForbidden());
+        for (String id : new String[] {theirs, holiday}) {
+            send(delete(BLOCKS + "/" + id), own).andExpect(status().isNotFound());
+        }
+        send(delete(BLOCKS + "/" + created), "schedule-block:own@" + unitB).andExpect(status().isNotFound());
+        send(delete(BLOCKS + "/" + created), own).andExpect(status().isNoContent());
+    }
+
     private static String[] managerOf(String unitId) {
         return new String[] {
             "professional:read@" + unitId,

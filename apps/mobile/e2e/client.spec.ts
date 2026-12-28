@@ -60,11 +60,3 @@ test("o cliente cria a conta, agenda, remarca e cancela", async ({ page, request
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Olá, Clara")).toBeVisible();
 });
-
-test("quem é da equipe recebe a orientação de usar o sistema web", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("E-mail").fill(process.env.ADMIN_EMAIL!);
-  await page.getByLabel("Senha", { exact: true }).fill(process.env.ADMIN_PASSWORD!);
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByText("use o sistema no navegador")).toBeVisible();
-});

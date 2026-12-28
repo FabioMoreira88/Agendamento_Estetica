@@ -47,7 +47,7 @@ export default function RootLayout() {
 }
 
 function Routes({ ready }: { ready: boolean }) {
-  const { status, isClient, retry: tryAgain } = useSession();
+  const { status, isClient, professional, retry: tryAgain } = useSession();
   const waiting = !ready || status === "loading";
 
   useEffect(() => {
@@ -68,7 +68,10 @@ function Routes({ ready }: { ready: boolean }) {
       <Stack.Protected guard={status === "in" && isClient}>
         <Stack.Screen name="(cliente)" />
       </Stack.Protected>
-      <Stack.Protected guard={status === "in" && !isClient}>
+      <Stack.Protected guard={status === "in" && !!professional}>
+        <Stack.Screen name="profissional" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === "in" && !isClient && !professional}>
         <Stack.Screen name="equipe" />
       </Stack.Protected>
       <Stack.Protected guard={status === "out"}>

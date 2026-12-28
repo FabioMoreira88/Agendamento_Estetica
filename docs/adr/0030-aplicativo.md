@@ -4,7 +4,7 @@ Data: 2026-12-28. Situação: aceita. Complementa os ADRs 27 e 29.
 
 ## Decisão
 
-- **Um aplicativo só:** Expo e React Native, com as telas escolhidas pelo perfil de quem entrou. O cliente é o primeiro. Quem é só da equipe recebe a orientação de usar o sistema web até a área do profissional chegar.
+- **Um aplicativo só:** Expo e React Native, com as telas escolhidas pelo perfil de quem entrou. Quem é da equipe e não atende clientes recebe a orientação de usar o sistema web.
 - **Mesma API e mesmos tipos:** as chamadas vêm de `packages/api-client`, como na web. Valores, prazos e permissões são calculados no servidor. O aplicativo só mostra.
 - **Sessão:** o token de renovação fica no chaveiro do iOS ou no Keystore do Android, e o de acesso só na memória. Uma queda de internet não desconecta a pessoa. Sair apaga o que estava na memória, porque outra pessoa pode usar o mesmo aparelho.
 - **Nada guardado para uso sem internet:** horários e valores mudam, e dados pessoais não ficam gravados no aparelho.

@@ -6,6 +6,7 @@ import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.UnitScope;
 import com.agendamentoestetica.shared.exception.ApiException;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -30,6 +31,11 @@ public class ProfessionalAccess {
                 .findById(id)
                 .filter(found -> reaches(scope, found.getDetails().unitIds()))
                 .orElseThrow(() -> ApiException.notFound("Profissional não encontrado."));
+    }
+
+    /** O cadastro de quem chama, quando a pessoa é um profissional ativo. */
+    public Optional<Professional> findOwn() {
+        return CurrentUser.id().flatMap(professionals::findByUserId).filter(Professional::isActive);
     }
 
     public boolean canSeeContact(Set<UUID> unitIds) {

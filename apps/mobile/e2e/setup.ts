@@ -43,8 +43,14 @@ export async function signInAsAdmin(request: APIRequestContext) {
   return (method: string, url: string, data?: object) => call(method, url, data, accessToken);
 }
 
-/** Uma unidade com um serviço e uma profissional que atende todos os dias. */
-export async function createUnit(admin: Awaited<ReturnType<typeof signInAsAdmin>>) {
+export type Admin = Awaited<ReturnType<typeof signInAsAdmin>>;
+
+/**
+ * Uma unidade com um serviço e uma profissional que atende todos os dias.
+ *
+ * @param createUser cria o usuário da profissional nesta unidade, quando ela vai entrar no aplicativo
+ */
+export async function createUnit(admin: Admin, createUser?: (unitId: string) => Promise<string>) {
   const suffix = randomUUID().slice(0, 8);
   const names = { unit: `Unidade ${suffix}`, service: `Limpeza ${suffix}`, professional: `Ana ${suffix}` };
   const unit = await admin("POST", "/units", { name: names.unit, timeZone: "America/Sao_Paulo", phone: "1130001000" });
@@ -60,14 +66,30 @@ export async function createUnit(admin: Awaited<ReturnType<typeof signInAsAdmin>
     name: names.professional,
     unitIds: [unit.id],
     serviceIds: [service.id],
+    userId: await createUser?.(unit.id),
   });
   const days = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
   await admin("PUT", `/professionals/${professional.id}/schedule`, {
     version: 0,
     unitId: unit.id,
-    periods: days.map((day) => ({ day, startsAt: "09:00", endsAt: "18:00" })),
+    // Desde a meia-noite, para o teste poder atender hoje em qualquer hora em que rodar.
+    periods: days.map((day) => ({ day, startsAt: "00:00", endsAt: "18:00" })),
   });
-  return names;
+  return { ...names, unitId: unit.id, serviceId: service.id, professionalId: professional.id };
+}
+
+/** Uma pessoa da equipe com a senha já definida. Responde o id dela. */
+export async function createStaff(
+  admin: Admin,
+  request: APIRequestContext,
+  person: { name: string; email: string; password: string },
+  role: { role: string; unitId: string },
+): Promise<string> {
+  const user = await admin("POST", "/users", { name: person.name, email: person.email, roles: [role] });
+  const { token } = await admin("POST", `/users/${user.id}/access-link`);
+  const response = await request.post("/api/v1/auth/password", { data: { token, password: person.password } });
+  expect(response.ok()).toBe(true);
+  return user.id;
 }
 
 /** O código da mensagem mais recente que chegou para o endereço. */
