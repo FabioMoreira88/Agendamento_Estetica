@@ -1,5 +1,15 @@
 import type { AuditLogResponse } from "@agendamento-estetica/api-client";
-import { CONSENT_LABELS, FIELD_LABELS, ROLE_LABELS, TIME_ZONES, type ConsentType, type RoleCode } from "@/lib/labels";
+import { formatDuration, formatMoney } from "@/lib/format";
+import {
+  COMMISSION_LABELS,
+  CONSENT_LABELS,
+  FIELD_LABELS,
+  ROLE_LABELS,
+  TIME_ZONES,
+  type CommissionType,
+  type ConsentType,
+  type RoleCode,
+} from "@/lib/labels";
 
 const EMPTY = "vazio";
 
@@ -28,6 +38,10 @@ function formatValue(field: string, value: unknown, names: Names): string {
     return Object.values(value).filter(Boolean).join(", ") || EMPTY;
   }
   if (field === "consentType") return CONSENT_LABELS[value as ConsentType] ?? String(value);
+  if (field === "commissionType") return COMMISSION_LABELS[value as CommissionType] ?? String(value);
+  if (field === "price" || field === "estimatedCost") return formatMoney(Number(value));
+  if (field === "durationMinutes" || field === "bufferMinutes") return formatDuration(Number(value));
+  if (typeof value === "number") return value.toLocaleString("pt-BR");
   if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);
   return String(value);
 }

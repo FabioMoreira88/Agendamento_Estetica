@@ -1,4 +1,4 @@
-import { Building2, ContactRound, FileCheck, History, House, KeyRound, Users, type LucideIcon } from "lucide-react";
+import { Building2, ContactRound, DoorOpen, FileCheck, History, House, KeyRound, Sparkles, Users, type LucideIcon } from "lucide-react";
 import type { PermissionCode } from "@/lib/access";
 
 export type NavigationItem = {
@@ -18,6 +18,20 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Cadastre clientes e registre consentimentos",
     icon: ContactRound,
     permission: "client:read",
+  },
+  {
+    href: "/servicos",
+    label: "Serviços",
+    description: "Consulte durações, preços e o que cada serviço exige",
+    icon: Sparkles,
+    permission: "catalog:read",
+  },
+  {
+    href: "/salas",
+    label: "Salas e equipamentos",
+    description: "Veja o que cada unidade tem para os atendimentos",
+    icon: DoorOpen,
+    permission: "catalog:read",
   },
   {
     href: "/usuarios",

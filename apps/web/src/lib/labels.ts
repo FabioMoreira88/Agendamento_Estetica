@@ -1,4 +1,4 @@
-import type { ConsentTerm, RoleInUnit } from "@agendamento-estetica/api-client";
+import type { ConsentTerm, RoleInUnit, ServiceCosts } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -21,6 +21,13 @@ export const CONSENT_LABELS: Record<ConsentType, string> = {
 };
 
 export const CONSENT_TYPES = Object.keys(CONSENT_LABELS) as ConsentType[];
+
+export type CommissionType = NonNullable<ServiceCosts["commissionType"]>;
+
+export const COMMISSION_LABELS: Record<CommissionType, string> = {
+  PERCENT: "Porcentagem do preço",
+  FIXED: "Valor por atendimento",
+};
 
 export const TIME_ZONES: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (Sul, Sudeste, DF, GO)",
@@ -59,6 +66,14 @@ export const ACTION_LABELS: Record<string, string> = {
   "client.consent_granted": "Registrou o consentimento de",
   "client.consent_revoked": "Registrou a retirada do consentimento de",
   "consent_term.published": "Publicou um termo de consentimento",
+  "service.created": "Criou o serviço",
+  "service.updated": "Editou o serviço",
+  "service_category.created": "Criou a categoria",
+  "service_category.updated": "Editou a categoria",
+  "resource.created": "Criou a sala ou o equipamento",
+  "resource.updated": "Editou a sala ou o equipamento",
+  "resource_type.created": "Criou o tipo de sala ou equipamento",
+  "resource_type.updated": "Editou o tipo de sala ou equipamento",
   "role.permissions_changed": "Alterou as permissões do perfil",
 };
 
@@ -77,4 +92,14 @@ export const FIELD_LABELS: Record<string, string> = {
   notes: "Observações",
   consentType: "Termo",
   termVersion: "Versão",
+  category: "Categoria",
+  description: "Descrição",
+  durationMinutes: "Duração",
+  bufferMinutes: "Intervalo depois",
+  price: "Preço",
+  estimatedCost: "Custo estimado",
+  commissionType: "Tipo de comissão",
+  commissionValue: "Valor da comissão",
+  resourceTypes: "Salas e equipamentos exigidos",
+  resourceType: "Tipo",
 };

@@ -1,10 +1,32 @@
 import type { Profile } from "@agendamento-estetica/api-client";
 
-export type PermissionCode = "user:read" | "user:manage" | "role:manage" | "unit:manage" | "audit:read" | "client:read" | "client:manage" | "consent-term:manage";
+export type PermissionCode =
+  | "user:read"
+  | "user:manage"
+  | "role:manage"
+  | "unit:manage"
+  | "audit:read"
+  | "client:read"
+  | "client:manage"
+  | "consent-term:manage"
+  | "catalog:read"
+  | "catalog:manage"
+  | "resource:manage";
 
 /** Só decide o que mostrar. Quem protege os dados é a API, que confere cada chamada. */
 export function can(profile: Profile, permission: PermissionCode): boolean {
   return profile.access.some((grant) => grant.permissions.includes(permission));
+}
+
+export function canInUnit(profile: Profile, permission: PermissionCode, unitId: string): boolean {
+  return profile.access.some(
+    (grant) => grant.permissions.includes(permission) && (!grant.unitId || grant.unitId === unitId),
+  );
+}
+
+/** Para o que é da empresa inteira, como os preços: ter a permissão em uma unidade só não basta. */
+export function canEverywhere(profile: Profile, permission: PermissionCode): boolean {
+  return profile.access.some((grant) => grant.permissions.includes(permission) && !grant.unitId);
 }
 
 export function hasEveryUnit(profile: Profile): boolean {
