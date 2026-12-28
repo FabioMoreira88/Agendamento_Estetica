@@ -168,7 +168,7 @@ class SaleApiTests {
         send(get(SALES + "/" + sale), ADMIN)
                 .andExpect(jsonPath("$.payments", hasSize(1)))
                 .andExpect(jsonPath("$.sale.paid").value(50.0));
-        send(payments(), json.replace("50", "60"), ADMIN).andExpect(status().isConflict());
+        send(payments(), json.replace("'amount': 50", "'amount': 60"), ADMIN).andExpect(status().isConflict());
     }
 
     @Test

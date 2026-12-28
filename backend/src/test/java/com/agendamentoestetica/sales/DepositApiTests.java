@@ -173,7 +173,7 @@ class DepositApiTests {
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.balance").value(10.0));
         }
-        send(post(path), valid.replace("50", "5"), ADMIN).andExpect(status().isConflict());
+        send(post(path), valid.replace("'amount': 50", "'amount': 5"), ADMIN).andExpect(status().isConflict());
     }
 
     @Test
