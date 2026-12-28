@@ -390,6 +390,48 @@
         }
       }
     },
+    "/api/v1/professionals/{id}/goal" : {
+      "put" : {
+        "tags" : [ "Profissionais" ],
+        "summary" : "Definir a meta mensal em uma unidade",
+        "description" : "Vale do mês escolhido em diante, até a próxima mudança",
+        "operationId" : "changeProfessionalGoal",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/products/{id}" : {
       "put" : {
         "tags" : [ "Estoque" ],
@@ -6358,6 +6400,134 @@
         }
       }
     },
+    "/api/v1/dashboard" : {
+      "get" : {
+        "tags" : [ "Painel gerencial" ],
+        "summary" : "Resumo de um período de até um ano",
+        "operationId" : "getDashboard",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "serviceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "interval",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "DAY",
+            "enum" : [ "DAY", "WEEK", "MONTH" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/goals" : {
+      "get" : {
+        "tags" : [ "Painel gerencial" ],
+        "summary" : "Metas de um mês e quanto cada profissional cumpriu",
+        "operationId" : "listGoals",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "month",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "20\\d{2}-(0[1-9]|1[0-2])"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/GoalProgress"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/commissions" : {
       "get" : {
         "tags" : [ "Comissões" ],
@@ -8000,6 +8170,35 @@
           }
         },
         "required" : [ "day", "endsAt", "startsAt", "unitId" ]
+      },
+      "ChangeGoalRequest" : {
+        "type" : "object",
+        "description" : "Sem nenhum dos dois valores, encerra a meta",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "month" : {
+            "type" : "string",
+            "description" : "Primeiro mês em que ela vale. Não pode ter passado",
+            "example" : "2027-01",
+            "pattern" : "20\\d{2}-(0[1-9]|1[0-2])"
+          },
+          "revenue" : {
+            "type" : "number",
+            "description" : "Faturamento por mês",
+            "exclusiveMinimum" : 0
+          },
+          "appointments" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Atendimentos por mês",
+            "exclusiveMinimum" : 0,
+            "maximum" : 10000
+          }
+        },
+        "required" : [ "month", "unitId" ]
       },
       "UpdateProductRequest" : {
         "type" : "object",
@@ -12262,6 +12461,253 @@
           }
         },
         "required" : [ "cardFees", "commissions", "contributionMargin", "discounts", "fixedExpenses", "grossRevenue", "keptDeposits", "month", "netRevenue", "operatingProfit", "packageSessions", "variableExpenses" ]
+      },
+      "Dashboard" : {
+        "type" : "object",
+        "properties" : {
+          "revenue" : {
+            "$ref" : "#/components/schemas/DashboardRevenue"
+          },
+          "appointments" : {
+            "$ref" : "#/components/schemas/DashboardAppointments"
+          },
+          "services" : {
+            "type" : "array",
+            "description" : "Os cinco mais realizados",
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardService"
+            }
+          },
+          "professionals" : {
+            "type" : "array",
+            "description" : "Os cinco com maior faturamento",
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardProfessional"
+            }
+          },
+          "finances" : {
+            "$ref" : "#/components/schemas/DashboardFinances",
+            "description" : "Ausente com filtro de profissional ou serviço, porque é da unidade inteira"
+          }
+        },
+        "required" : [ "appointments", "professionals", "revenue", "services" ]
+      },
+      "DashboardAppointments" : {
+        "type" : "object",
+        "description" : "Pela data marcada",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pending" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "confirmed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inProgress" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "completed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cancelled" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "noShow" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "cancelled", "completed", "confirmed", "inProgress", "noShow", "pending", "total" ]
+      },
+      "DashboardComparison" : {
+        "type" : "object",
+        "description" : "Os dias logo antes do período, na mesma quantidade dos que já passaram dele",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "changePercent" : {
+            "type" : "number",
+            "description" : "Variação em relação a ele. Ausente se ele foi zero"
+          }
+        },
+        "required" : [ "from", "to", "total" ]
+      },
+      "DashboardFinances" : {
+        "type" : "object",
+        "properties" : {
+          "received" : {
+            "type" : "number",
+            "description" : "Dinheiro que entrou no período"
+          },
+          "paid" : {
+            "type" : "number",
+            "description" : "Dinheiro que saiu no período"
+          },
+          "expenses" : {
+            "type" : "number",
+            "description" : "Contas que vencem no período"
+          },
+          "payable" : {
+            "type" : "number",
+            "description" : "Parte das despesas ainda não paga"
+          },
+          "overdue" : {
+            "type" : "number",
+            "description" : "Venceu até ontem sem pagamento"
+          },
+          "receivable" : {
+            "type" : "number",
+            "description" : "O que falta receber hoje, sem período"
+          }
+        },
+        "required" : [ "expenses", "overdue", "paid", "payable", "receivable", "received" ]
+      },
+      "DashboardPoint" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "revenue" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "from", "revenue", "to" ]
+      },
+      "DashboardProfessional" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "appointments" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "revenue" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "appointments", "id", "name", "revenue" ]
+      },
+      "DashboardRevenue" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "number",
+            "description" : "O mesmo do relatório de faturamento"
+          },
+          "averageTicket" : {
+            "type" : "number",
+            "description" : "Faturamento por atendimento, sem sinais retidos. Ausente sem atendimentos"
+          },
+          "previous" : {
+            "$ref" : "#/components/schemas/DashboardComparison",
+            "description" : "Ausente se o período ainda não começou"
+          },
+          "interval" : {
+            "type" : "string",
+            "enum" : [ "DAY", "WEEK", "MONTH" ]
+          },
+          "points" : {
+            "type" : "array",
+            "description" : "Um por intervalo, com zero nos vazios",
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardPoint"
+            }
+          }
+        },
+        "required" : [ "interval", "points", "total" ]
+      },
+      "DashboardService" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "revenue" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "id", "name", "quantity", "revenue" ]
+      },
+      "GoalMeasure" : {
+        "type" : "object",
+        "properties" : {
+          "achieved" : {
+            "type" : "number"
+          },
+          "goal" : {
+            "type" : "number",
+            "description" : "Ausente se não há meta"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quanto da meta foi cumprido, sem arredondar para cima"
+          }
+        },
+        "required" : [ "achieved" ]
+      },
+      "GoalProgress" : {
+        "type" : "object",
+        "properties" : {
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professional" : {
+            "type" : "string"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "revenue" : {
+            "$ref" : "#/components/schemas/GoalMeasure"
+          },
+          "appointments" : {
+            "$ref" : "#/components/schemas/GoalMeasure"
+          }
+        },
+        "required" : [ "appointments", "professional", "professionalId", "revenue", "unit", "unitId" ]
       },
       "Commission" : {
         "type" : "object",

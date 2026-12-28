@@ -12,16 +12,14 @@ import {
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { BackLink } from "@/components/back-link";
 import { ClientPicker } from "@/components/client-picker";
+import { OptionFilter, PeriodFields } from "@/components/filters";
 import { LoadError, PageHeader, Pagination, RequirePermission } from "@/components/page";
 import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { can } from "@/lib/access";
@@ -32,8 +30,6 @@ import { toProblem } from "@/lib/problem";
 import { fileName, formatCell, isNumeric, REPORT_PATHS } from "@/lib/reports";
 import { usePage } from "@/lib/use-page";
 import { cn } from "@/lib/utils";
-
-const ANY = "ANY";
 
 export default function ReportPage() {
   return (
@@ -63,7 +59,6 @@ function FindReport() {
 
 function ReportView({ report: { type, title, description, filters } }: { report: ReportDescription }) {
   const { profile, unit } = useSession();
-  const id = useId();
   const [page, setPage] = usePage(unit?.id);
   const [period, setPeriod] = useState(() =>
     monthPeriod(todayIn((unit ?? profile.units[0])?.timeZone ?? "America/Sao_Paulo")),
@@ -133,23 +128,9 @@ function ReportView({ report: { type, title, description, filters } }: { report:
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        {filters.includes("PERIOD") &&
-          (["from", "to"] as const).map((side) => (
-            <div key={side}>
-              <Label htmlFor={`${id}-${side}`} className="mb-1.5">
-                {side === "from" ? "De" : "Até"}
-              </Label>
-              <Input
-                id={`${id}-${side}`}
-                type="date"
-                className="bg-background"
-                value={period[side]}
-                onChange={({ target }) =>
-                  target.value && change(() => setPeriod({ ...period, [side]: target.value }))
-                }
-              />
-            </div>
-          ))}
+        {filters.includes("PERIOD") && (
+          <PeriodFields period={period} onChange={(next) => change(() => setPeriod(next))} />
+        )}
         {picksProfessional && (
           <OptionFilter
             label="Profissional"
@@ -189,40 +170,6 @@ function ReportView({ report: { type, title, description, filters } }: { report:
         </>
       )}
     </>
-  );
-}
-
-function OptionFilter({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { id: string; name: string }[];
-  value: string | undefined;
-  onChange: (id: string | undefined) => void;
-}) {
-  const id = useId();
-  return (
-    <div className="max-w-full">
-      <Label htmlFor={id} className="mb-1.5">
-        {label}
-      </Label>
-      <Select value={value ?? ANY} onValueChange={(next) => onChange(next === ANY ? undefined : next)}>
-        <SelectTrigger id={id} className="max-w-full bg-background">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ANY}>Todos</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option.id} value={option.id}>
-              {option.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }
 

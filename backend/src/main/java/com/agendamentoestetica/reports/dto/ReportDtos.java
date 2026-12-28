@@ -22,8 +22,9 @@ public final class ReportDtos {
                     List<ReportFilterKind> filters) {}
 
     @Schema(name = "ReportColumn")
-    public record ColumnResponse(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String label,
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ReportColumnKind kind) {}
+    public record ColumnResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String label,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ReportColumnKind kind) {}
 
     @Schema(name = "Report")
     public record Response(
