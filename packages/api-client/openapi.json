@@ -107,6 +107,145 @@
         }
       }
     },
+    "/api/v1/stock/{productId}/minimum" : {
+      "put" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Definir o estoque mínimo de um produto em uma unidade",
+        "operationId" : "setStockMinimum",
+        "parameters" : [ {
+          "name" : "productId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetStockMinimumRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockItem"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/services/{id}/products" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Listar os produtos que um serviço consome",
+        "operationId" : "listServiceProducts",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceProduct"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Definir os produtos que um serviço consome",
+        "description" : "Vale para os próximos atendimentos concluídos",
+        "operationId" : "replaceServiceProducts",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ServiceProductsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ServiceProduct"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sales/{id}/discounts" : {
       "put" : {
         "tags" : [ "Contas e pagamentos" ],
@@ -234,6 +373,102 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Professional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{id}" : {
+      "put" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Editar ou desativar um produto",
+        "operationId" : "updateProduct",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProductRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/product-categories/{id}" : {
+      "put" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Editar ou desativar uma categoria de produto",
+        "operationId" : "updateProductCategory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProductCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductCategory"
                 }
               }
             }
@@ -1340,6 +1575,185 @@
         }
       }
     },
+    "/api/v1/stock-exits" : {
+      "post" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Registrar uso interno, perda ou devolução",
+        "operationId" : "registerStockExit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockExitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockMovement"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock-entries" : {
+      "post" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Registrar a entrada de um ou mais produtos",
+        "operationId" : "registerStockEntry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockMovement"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock-entries/{operationId}/reversal" : {
+      "post" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Desfazer uma entrada",
+        "description" : "Só enquanto os produtos dela não tiverem outra movimentação",
+        "operationId" : "reverseStockEntry",
+        "parameters" : [ {
+          "name" : "operationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReverseStockEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockMovement"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock-counts" : {
+      "post" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Registrar um inventário",
+        "description" : "O saldo passa a ser o que foi contado, e a diferença fica no histórico",
+        "operationId" : "registerStockCount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockCountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockMovement"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/services" : {
       "get" : {
         "tags" : [ "Serviços" ],
@@ -2023,6 +2437,187 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Professional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Listar os produtos, por nome",
+        "operationId" : "listProducts",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "categoryId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseProduct"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Cadastrar um produto",
+        "operationId" : "createProduct",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateProductRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/product-categories" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Listar as categorias de produto, por nome",
+        "operationId" : "listProductCategories",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProductCategory"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Cadastrar uma categoria de produto",
+        "operationId" : "createProductCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateProductCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductCategory"
                 }
               }
             }
@@ -4946,6 +5541,265 @@
         }
       }
     },
+    "/api/v1/stock" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Listar o saldo dos produtos ativos em uma unidade, por nome",
+        "operationId" : "listStock",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "categoryId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "alert",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NEGATIVE", "BELOW_MINIMUM", "EXPIRING" ]
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseStockItem"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock/{productId}" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Ver o saldo e os lotes de um produto em uma unidade",
+        "operationId" : "getStockItem",
+        "parameters" : [ {
+          "name" : "productId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockItem"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock/summary" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Ver o valor do estoque e quantos produtos têm avisos",
+        "operationId" : "getStockSummary",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockSummary"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock-movements" : {
+      "get" : {
+        "tags" : [ "Estoque" ],
+        "summary" : "Listar as movimentações, das mais novas às mais antigas",
+        "operationId" : "listStockMovements",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "productId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "kind",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ENTRY", "CONSUMPTION", "INTERNAL_USE", "LOSS", "RETURN", "COUNT", "REVERSAL" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseStockMovement"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sales" : {
       "get" : {
         "tags" : [ "Contas e pagamentos" ],
@@ -6273,6 +7127,171 @@
         },
         "required" : [ "active", "id", "name", "version" ]
       },
+      "SetStockMinimumRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "minimum" : {
+            "type" : "number",
+            "description" : "Abaixo dele aparece um aviso. Zero desliga o aviso",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "minimum", "unitId" ]
+      },
+      "Product" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/ProductCategorySummary"
+          },
+          "measure" : {
+            "type" : "string",
+            "enum" : [ "UNIT", "MILLILITER", "GRAM" ]
+          },
+          "tracksLots" : {
+            "type" : "boolean"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "category", "id", "measure", "name", "tracksLots", "version" ]
+      },
+      "ProductCategorySummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "StockItem" : {
+        "type" : "object",
+        "description" : "Um produto em uma unidade",
+        "properties" : {
+          "product" : {
+            "$ref" : "#/components/schemas/Product"
+          },
+          "quantity" : {
+            "type" : "number",
+            "description" : "Fica negativo quando um atendimento usa mais do que havia registrado"
+          },
+          "minimum" : {
+            "type" : "number"
+          },
+          "averageCost" : {
+            "type" : "number"
+          },
+          "value" : {
+            "type" : "number",
+            "description" : "Quantidade pelo custo médio"
+          },
+          "lots" : {
+            "type" : "array",
+            "description" : "Do que vence antes para o que vence depois",
+            "items" : {
+              "$ref" : "#/components/schemas/StockLot"
+            }
+          },
+          "withoutLot" : {
+            "type" : "number",
+            "description" : "Parte do saldo sem validade informada"
+          },
+          "alerts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NEGATIVE", "BELOW_MINIMUM", "EXPIRING" ]
+            }
+          }
+        },
+        "required" : [ "alerts", "averageCost", "lots", "minimum", "product", "quantity", "value", "withoutLot" ]
+      },
+      "StockLot" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "Ausente se não foi informado"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "expired" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "expired", "expiresOn", "id", "quantity" ]
+      },
+      "ServiceProductRequest" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "productId", "quantity" ]
+      },
+      "ServiceProductsRequest" : {
+        "type" : "object",
+        "description" : "Substitui a lista inteira",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceProductRequest"
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "ServiceProduct" : {
+        "type" : "object",
+        "properties" : {
+          "product" : {
+            "$ref" : "#/components/schemas/Product"
+          },
+          "quantity" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "product", "quantity" ]
+      },
       "ChangeDiscountsRequest" : {
         "type" : "object",
         "description" : "Substitui todos os descontos da conta",
@@ -6740,6 +7759,79 @@
           }
         },
         "required" : [ "day", "endsAt", "startsAt", "unitId" ]
+      },
+      "UpdateProductRequest" : {
+        "type" : "object",
+        "description" : "Substitui todos os campos",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "measure" : {
+            "type" : "string",
+            "description" : "Não muda depois da primeira movimentação",
+            "enum" : [ "UNIT", "MILLILITER", "GRAM" ]
+          },
+          "tracksLots" : {
+            "type" : "boolean",
+            "description" : "Se cada entrada precisa informar a validade"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "categoryId", "measure", "name", "tracksLots", "version" ]
+      },
+      "UpdateProductCategoryRequest" : {
+        "type" : "object",
+        "description" : "Substitui todos os campos",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "name", "version" ]
+      },
+      "ProductCategory" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "id", "name", "version" ]
       },
       "UpdatePayableRequest" : {
         "type" : "object",
@@ -7803,6 +8895,256 @@
         },
         "required" : [ "name" ]
       },
+      "StockExitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Gerado por quem envia. Repetir o mesmo pedido não registra em dobro"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "INTERNAL_USE, LOSS ou RETURN",
+            "enum" : [ "ENTRY", "CONSUMPTION", "INTERNAL_USE", "LOSS", "RETURN", "COUNT", "REVERSAL" ]
+          },
+          "productId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente para tirar do saldo sem validade informada"
+          },
+          "quantity" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "kind", "productId", "quantity", "reason", "requestId", "unitId" ]
+      },
+      "StockMovement" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "operationId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "O mesmo em tudo o que foi registrado junto"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "ENTRY", "CONSUMPTION", "INTERNAL_USE", "LOSS", "RETURN", "COUNT", "REVERSAL" ]
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "product" : {
+            "$ref" : "#/components/schemas/StockMovementProduct"
+          },
+          "quantity" : {
+            "type" : "number",
+            "description" : "Positiva quando entra e negativa quando sai"
+          },
+          "cost" : {
+            "type" : "number",
+            "description" : "Valor da quantidade, sem sinal"
+          },
+          "balanceAfter" : {
+            "type" : "number"
+          },
+          "lotCode" : {
+            "type" : "string"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "supplierName" : {
+            "type" : "string"
+          },
+          "document" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Atendimento que usou o produto"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "reversible" : {
+            "type" : "boolean",
+            "description" : "Se é uma entrada que ainda pode ser desfeita"
+          }
+        },
+        "required" : [ "balanceAfter", "cost", "createdAt", "createdBy", "id", "kind", "operationId", "product", "quantity", "reversible", "unit" ]
+      },
+      "StockMovementProduct" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "measure" : {
+            "type" : "string",
+            "enum" : [ "UNIT", "MILLILITER", "GRAM" ]
+          }
+        },
+        "required" : [ "id", "measure", "name" ]
+      },
+      "StockEntryItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "cost" : {
+            "type" : "number",
+            "description" : "Valor pago por toda a quantidade",
+            "minimum" : 0
+          },
+          "lotCode" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Obrigatória nos produtos com controle de validade"
+          }
+        },
+        "required" : [ "cost", "productId", "quantity" ]
+      },
+      "StockEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Gerado por quem envia. Repetir o mesmo pedido não registra em dobro"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "document" : {
+            "type" : "string",
+            "description" : "Número da nota ou do pedido",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StockEntryItemRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "items", "requestId", "unitId" ]
+      },
+      "ReverseStockEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "StockCountItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "productId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente para contar o que não tem validade informada"
+          },
+          "expected" : {
+            "type" : "number",
+            "description" : "Quantidade mostrada na tela. A contagem é recusada se ela tiver mudado"
+          },
+          "counted" : {
+            "type" : "number",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "counted", "expected", "productId" ]
+      },
+      "StockCountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Gerado por quem envia. Repetir o mesmo pedido não registra em dobro"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StockCountItemRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "items", "reason", "requestId", "unitId" ]
+      },
       "CreateServiceRequest" : {
         "type" : "object",
         "properties" : {
@@ -8195,6 +9537,40 @@
           }
         },
         "required" : [ "bond", "name", "unitIds" ]
+      },
+      "CreateProductRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "measure" : {
+            "type" : "string",
+            "enum" : [ "UNIT", "MILLILITER", "GRAM" ]
+          },
+          "tracksLots" : {
+            "type" : "boolean",
+            "description" : "Se cada entrada precisa informar a validade"
+          }
+        },
+        "required" : [ "categoryId", "measure", "name", "tracksLots" ]
+      },
+      "CreateProductCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
       },
       "CreatePayableRequest" : {
         "type" : "object",
@@ -10196,6 +11572,84 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseStockItem" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StockItem"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "StockSummary" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "number",
+            "description" : "Saldo pelo custo médio"
+          },
+          "negative" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "belowMinimum" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "expiring" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "belowMinimum", "expiring", "negative", "value" ]
+      },
+      "PageResponseStockMovement" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StockMovement"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseService" : {
         "type" : "object",
         "properties" : {
@@ -10315,6 +11769,34 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/Professional"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseProduct" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Product"
             }
           },
           "page" : {

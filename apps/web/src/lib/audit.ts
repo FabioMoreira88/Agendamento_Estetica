@@ -8,6 +8,7 @@ import {
   DAY_LABELS,
   EXPENSE_KIND_LABELS,
   FIELD_LABELS,
+  MEASURE_LABELS,
   PAYMENT_METHOD_LABELS,
   ROLE_LABELS,
   STATUS_LABELS,
@@ -19,12 +20,13 @@ import {
   type ConsentType,
   type Day,
   type ExpenseKind,
+  type MeasureUnit,
   type PaymentMethod,
   type RoleCode,
 } from "@/lib/labels";
 
 const EMPTY = "vazio";
-const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount", "openingAmount", "countedAmount", "expectedAmount", "difference", "credit"]);
+const MONEY_FIELDS = new Set(["price", "estimatedCost", "discount", "total", "amount", "openingAmount", "countedAmount", "expectedAmount", "difference", "credit", "cost"]);
 
 type Names = { units: Map<string, string>; permissions: Map<string, string> };
 
@@ -60,6 +62,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (field === "bond") return BOND_LABELS[value as Bond] ?? String(value);
   if (["startsOn", "endsOn", "dueOn", "asOf", "expiresOn"].includes(field)) return formatPlainDate(String(value));
   if (field === "referenceMonth") return formatMonth(`${String(value)}-01`);
+  if (field === "measure") return MEASURE_LABELS[value as MeasureUnit] ?? String(value);
   if (field === "expenseKind") return EXPENSE_KIND_LABELS[value as ExpenseKind] ?? String(value);
   if (field === "paymentMethod") return PAYMENT_METHOD_LABELS[value as PaymentMethod] ?? String(value);
   if (MONEY_FIELDS.has(field)) return formatMoney(Number(value));
