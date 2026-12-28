@@ -43,6 +43,12 @@ export function formatCommission({ commissionType, commissionValue }: ServiceCos
   return commissionType === "PERCENT" ? `${commissionValue.toLocaleString("pt-BR")}%` : formatMoney(commissionValue);
 }
 
+/** Data e hora já no fuso da unidade, como 2027-01-04T09:00. Também não passa por Date. */
+export function formatLocalDateTime(local: string): string {
+  const [date = "", time = ""] = local.split("T");
+  return `${formatPlainDate(date)}, ${time.slice(0, 5)}`;
+}
+
 export function formatCpf(digits: string): string {
   return digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
 }

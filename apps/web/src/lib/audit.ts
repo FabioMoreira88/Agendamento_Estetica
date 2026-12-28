@@ -1,13 +1,15 @@
 import type { AuditLogResponse } from "@agendamento-estetica/api-client";
-import { formatDuration, formatMoney } from "@/lib/format";
+import { formatDuration, formatLocalDateTime, formatMoney } from "@/lib/format";
 import {
   COMMISSION_LABELS,
   CONSENT_LABELS,
+  DAY_LABELS,
   FIELD_LABELS,
   ROLE_LABELS,
   TIME_ZONES,
   type CommissionType,
   type ConsentType,
+  type Day,
   type RoleCode,
 } from "@/lib/labels";
 
@@ -31,6 +33,8 @@ export function describeChanges(log: AuditLogResponse, names: Names): string[] {
 function formatValue(field: string, value: unknown, names: Names): string {
   if (value === undefined || value === null) return EMPTY;
   if (typeof value === "boolean") return value ? "sim" : "não";
+  if (field === "schedule" && Array.isArray(value)) return value.map(formatPeriod).join(", ") || EMPTY;
+  if (field === "startsAt" || field === "endsAt") return formatLocalDateTime(String(value));
   if (Array.isArray(value)) {
     return value.map((item) => formatItem(item, names)).join(", ") || EMPTY;
   }
@@ -44,6 +48,12 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (typeof value === "number") return value.toLocaleString("pt-BR");
   if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);
   return String(value);
+}
+
+/** Chega como "MONDAY 09:00-12:00". */
+function formatPeriod(period: string): string {
+  const [day = "", time = ""] = period.split(" ");
+  return `${DAY_LABELS[day as Day] ?? day} ${time.replace("-", " às ")}`;
 }
 
 function formatItem(item: unknown, names: Names): string {

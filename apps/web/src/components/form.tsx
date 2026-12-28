@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -66,6 +67,49 @@ export function SelectField({
         </Select>
       )}
     </Field>
+  );
+}
+
+/** As opções marcadas vão no FormData com o mesmo nome; leia com getAll. */
+export function CheckboxGroup({
+  label,
+  name,
+  options,
+  selected,
+  empty,
+  error,
+  className,
+}: Omit<FieldProps, "hint"> & {
+  options: { value: string; label: string }[];
+  selected: ReadonlySet<string>;
+  empty: string;
+}) {
+  const id = useId();
+  const message = fieldError(error, name);
+  return (
+    <fieldset className={className}>
+      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
+      {options.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <div className="flex max-h-48 flex-wrap gap-x-6 gap-y-2 overflow-y-auto p-0.5">
+          {options.map((option) => (
+            <div key={option.value} className="flex items-center gap-2">
+              <Checkbox
+                id={`${id}-${option.value}`}
+                name={name}
+                value={option.value}
+                defaultChecked={selected.has(option.value)}
+              />
+              <Label htmlFor={`${id}-${option.value}`} className="font-normal">
+                {option.label}
+              </Label>
+            </div>
+          ))}
+        </div>
+      )}
+      {message && <p className="mt-1 text-sm text-destructive">Escolha pelo menos uma opção.</p>}
+    </fieldset>
   );
 }
 

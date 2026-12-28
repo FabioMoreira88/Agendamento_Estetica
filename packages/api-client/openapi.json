@@ -107,6 +107,54 @@
         }
       }
     },
+    "/api/v1/professionals/{id}/schedule" : {
+      "put" : {
+        "tags" : [ "Profissionais" ],
+        "summary" : "Definir os horários de trabalho em uma unidade",
+        "operationId" : "updateSchedule",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Professional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/password" : {
       "put" : {
         "tags" : [ "Meu perfil" ],
@@ -574,6 +622,127 @@
         }
       }
     },
+    "/api/v1/schedule-blocks" : {
+      "get" : {
+        "tags" : [ "Folgas e bloqueios" ],
+        "summary" : "Listar bloqueios que tocam um período, pelo início",
+        "operationId" : "listScheduleBlocks",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "description" : "Inclui os fechamentos das unidades em que a pessoa atua",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseScheduleBlock"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Folgas e bloqueios" ],
+        "summary" : "Bloquear um período",
+        "operationId" : "createScheduleBlock",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateScheduleBlockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScheduleBlock"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/resources" : {
       "get" : {
         "tags" : [ "Salas e equipamentos" ],
@@ -729,6 +898,126 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CatalogLabel"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/professionals" : {
+      "get" : {
+        "tags" : [ "Profissionais" ],
+        "summary" : "Listar profissionais por nome",
+        "operationId" : "listProfessionals",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "serviceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseProfessional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Profissionais" ],
+        "summary" : "Cadastrar um profissional",
+        "operationId" : "createProfessional",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateProfessionalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Professional"
                 }
               }
             }
@@ -1594,6 +1883,90 @@
         }
       }
     },
+    "/api/v1/professionals/{id}" : {
+      "get" : {
+        "tags" : [ "Profissionais" ],
+        "summary" : "Ver um profissional",
+        "operationId" : "getProfessional",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Professional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Profissionais" ],
+        "summary" : "Editar, desativar ou reativar um profissional",
+        "operationId" : "updateProfessional",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfessionalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Professional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "tags" : [ "Meu perfil" ],
@@ -1906,6 +2279,37 @@
           }
         }
       }
+    },
+    "/api/v1/schedule-blocks/{id}" : {
+      "delete" : {
+        "tags" : [ "Folgas e bloqueios" ],
+        "summary" : "Liberar um período bloqueado",
+        "operationId" : "deleteScheduleBlock",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -2063,6 +2467,178 @@
           }
         },
         "required" : [ "assignable", "code", "companyWide", "editable", "name", "permissions", "version" ]
+      },
+      "UpdateScheduleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão do profissional lida antes da edição"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periods" : {
+            "type" : "array",
+            "description" : "Substitui todos os horários nesta unidade",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkPeriodRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "periods", "unitId", "version" ]
+      },
+      "WorkPeriodRequest" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "time",
+            "example" : "09:00"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "time",
+            "example" : "18:00"
+          }
+        },
+        "required" : [ "day", "endsAt", "startsAt" ]
+      },
+      "Professional" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Só para quem edita profissionais"
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Só para quem edita profissionais"
+          },
+          "specialties" : {
+            "type" : "string"
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/UserSummary",
+            "description" : "Só para quem edita profissionais"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UnitSummary"
+            }
+          },
+          "services" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ServiceSummary"
+            }
+          },
+          "schedule" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WorkPeriod"
+            }
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "editable" : {
+            "type" : "boolean",
+            "description" : "Se você pode editar o cadastro. Os horários dependem só da unidade"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "editable", "id", "name", "schedule", "services", "units", "version" ]
+      },
+      "ServiceSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "id", "name" ]
+      },
+      "UnitSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "id", "name", "timeZone" ]
+      },
+      "UserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "WorkPeriod" : {
+        "type" : "object",
+        "description" : "Horário local da unidade, repetido toda semana",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "day" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "example" : "09:00"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "example" : "18:00"
+          }
+        },
+        "required" : [ "day", "endsAt", "startsAt", "unitId" ]
       },
       "ChangePasswordRequest" : {
         "type" : "object",
@@ -2382,6 +2958,77 @@
         },
         "required" : [ "active", "id", "name", "version" ]
       },
+      "CreateScheduleBlockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando a unidade inteira fecha"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade, sem fuso",
+            "example" : "2027-01-04T09:00"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade, sem fuso",
+            "example" : "2027-01-04T12:00"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "endsAt", "startsAt", "unitId" ]
+      },
+      "BlockedProfessional" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "ScheduleBlock" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/BlockedProfessional",
+            "description" : "Ausente quando a unidade inteira fecha"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "description" : "Horário local da unidade"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "endsAt", "id", "startsAt", "unit" ]
+      },
       "CreateResourceRequest" : {
         "type" : "object",
         "properties" : {
@@ -2430,6 +3077,58 @@
           }
         },
         "required" : [ "active", "id", "name", "type", "unitId", "unitName", "version" ]
+      },
+      "CreateProfessionalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "\\+?[0-9 ()-]{8,20}"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "specialties" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Usuário com que a pessoa entra no sistema"
+          },
+          "unitIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "serviceIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "name", "unitIds" ]
       },
       "PublishTermRequest" : {
         "type" : "object",
@@ -2857,6 +3556,82 @@
         },
         "required" : [ "version" ]
       },
+      "AccountLink" : {
+        "type" : "object",
+        "description" : "Substitui o vínculo com o usuário. Sem userId, remove o vínculo",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "UpdateProfessionalRequest" : {
+        "type" : "object",
+        "description" : "Campos ausentes ficam como estão",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : ".*\\S.*"
+          },
+          "phone" : {
+            "type" : "string",
+            "description" : "Texto vazio remove o telefone",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "description" : "Texto vazio remove o e-mail",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "specialties" : {
+            "type" : "string",
+            "description" : "Texto vazio remove as especialidades",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "account" : {
+            "$ref" : "#/components/schemas/AccountLink"
+          },
+          "unitIds" : {
+            "type" : "array",
+            "description" : "Substitui a lista inteira. Sair de uma unidade apaga os horários nela",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 2147483647,
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "serviceIds" : {
+            "type" : "array",
+            "description" : "Substitui a lista inteira",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "version" ]
+      },
       "UpdateProfileRequest" : {
         "type" : "object",
         "description" : "Campos ausentes ficam como estão",
@@ -2938,25 +3713,6 @@
           }
         },
         "required" : [ "access", "email", "id", "name", "units", "version" ]
-      },
-      "UnitSummary" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "timeZone" : {
-            "type" : "string"
-          },
-          "active" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "active", "id", "name", "timeZone" ]
       },
       "UpdateClientRequest" : {
         "type" : "object",
@@ -3108,6 +3864,34 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseScheduleBlock" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScheduleBlock"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseResource" : {
         "type" : "object",
         "properties" : {
@@ -3115,6 +3899,34 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/Resource"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseProfessional" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Professional"
             }
           },
           "page" : {

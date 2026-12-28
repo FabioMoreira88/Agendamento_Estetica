@@ -1,4 +1,4 @@
-import type { ConsentTerm, RoleInUnit, ServiceCosts } from "@agendamento-estetica/api-client";
+import type { ConsentTerm, RoleInUnit, ServiceCosts, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -28,6 +28,20 @@ export const COMMISSION_LABELS: Record<CommissionType, string> = {
   PERCENT: "Porcentagem do preço",
   FIXED: "Valor por atendimento",
 };
+
+export type Day = WorkPeriod["day"];
+
+export const DAY_LABELS: Record<Day, string> = {
+  MONDAY: "Segunda",
+  TUESDAY: "Terça",
+  WEDNESDAY: "Quarta",
+  THURSDAY: "Quinta",
+  FRIDAY: "Sexta",
+  SATURDAY: "Sábado",
+  SUNDAY: "Domingo",
+};
+
+export const DAYS = Object.keys(DAY_LABELS) as Day[];
 
 export const TIME_ZONES: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (Sul, Sudeste, DF, GO)",
@@ -66,6 +80,13 @@ export const ACTION_LABELS: Record<string, string> = {
   "client.consent_granted": "Registrou o consentimento de",
   "client.consent_revoked": "Registrou a retirada do consentimento de",
   "consent_term.published": "Publicou um termo de consentimento",
+  "professional.created": "Cadastrou o profissional",
+  "professional.updated": "Editou o profissional",
+  "professional.schedule_changed": "Alterou os horários de trabalho de",
+  "professional.block_created": "Bloqueou a agenda de",
+  "professional.block_deleted": "Liberou um bloqueio da agenda de",
+  "unit.block_created": "Bloqueou a agenda da unidade",
+  "unit.block_deleted": "Liberou um bloqueio da agenda da unidade",
   "service.created": "Criou o serviço",
   "service.updated": "Editou o serviço",
   "service_category.created": "Criou a categoria",
@@ -102,4 +123,11 @@ export const FIELD_LABELS: Record<string, string> = {
   commissionValue: "Valor da comissão",
   resourceTypes: "Salas e equipamentos exigidos",
   resourceType: "Tipo",
+  specialties: "Especialidades",
+  account: "Usuário ligado",
+  units: "Unidades",
+  services: "Serviços",
+  schedule: "Horários",
+  startsAt: "Início",
+  endsAt: "Fim",
 };

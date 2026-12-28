@@ -11,7 +11,10 @@ export type PermissionCode =
   | "consent-term:manage"
   | "catalog:read"
   | "catalog:manage"
-  | "resource:manage";
+  | "resource:manage"
+  | "professional:read"
+  | "professional:manage"
+  | "schedule-block:manage";
 
 /** Só decide o que mostrar. Quem protege os dados é a API, que confere cada chamada. */
 export function can(profile: Profile, permission: PermissionCode): boolean {

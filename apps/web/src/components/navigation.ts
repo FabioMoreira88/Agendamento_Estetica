@@ -1,4 +1,17 @@
-import { Building2, ContactRound, DoorOpen, FileCheck, History, House, KeyRound, Sparkles, Users, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  CalendarOff,
+  ContactRound,
+  DoorOpen,
+  FileCheck,
+  History,
+  House,
+  KeyRound,
+  Sparkles,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { PermissionCode } from "@/lib/access";
 
 export type NavigationItem = {
@@ -18,6 +31,20 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Cadastre clientes e registre consentimentos",
     icon: ContactRound,
     permission: "client:read",
+  },
+  {
+    href: "/profissionais",
+    label: "Profissionais",
+    description: "Defina quem faz cada serviço e em quais horários",
+    icon: UserRound,
+    permission: "professional:read",
+  },
+  {
+    href: "/bloqueios",
+    label: "Folgas e bloqueios",
+    description: "Feche a agenda em folgas, férias e feriados",
+    icon: CalendarOff,
+    permission: "professional:read",
   },
   {
     href: "/servicos",

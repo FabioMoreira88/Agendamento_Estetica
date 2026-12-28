@@ -18,6 +18,7 @@ const ANY = "tudo";
 const ENTITY_TYPES = {
   client: "Clientes",
   consent_term: "Termos de consentimento",
+  professional: "Profissionais",
   service: "Serviços",
   service_category: "Categorias de serviços",
   resource: "Salas e equipamentos",
