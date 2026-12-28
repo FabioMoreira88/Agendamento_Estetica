@@ -8,7 +8,7 @@ A plataforma terá muitos módulos que compartilham transações (agenda, pagame
 
 ## Decisão
 
-Um único serviço Spring Boot, com um pacote por módulo abaixo de `com.agendamentoestetica`. O que está na raiz do pacote é a interface pública do módulo. O que está em `internal` só pode ser usado por ele.
+Um único serviço Spring Boot, com um pacote por módulo abaixo de `com.agendamentoestetica`. O que está na raiz do pacote é a interface pública do módulo. Os subpacotes só podem ser usados por ele e seguem as camadas descritas no [ADR 18](0018-pacotes-por-camada.md).
 
 O Spring Modulith verifica essa regra em `ModularityTests`, e o build falha quando ela é violada.
 

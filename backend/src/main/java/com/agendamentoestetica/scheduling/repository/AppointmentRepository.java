@@ -1,0 +1,67 @@
+package com.agendamentoestetica.scheduling.repository;
+
+import com.agendamentoestetica.professional.BookedTimes.BookedTime;
+import com.agendamentoestetica.scheduling.dto.BookedStart;
+import com.agendamentoestetica.scheduling.dto.BusyTime;
+import com.agendamentoestetica.scheduling.entity.Appointment;
+import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+
+public interface AppointmentRepository extends JpaRepository<Appointment, UUID>, JpaSpecificationExecutor<Appointment> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Appointment a where a.id = :id")
+    Optional<Appointment> findForChange(UUID id);
+
+    /** Conta os atendimentos em todas as unidades, porque a pessoa é uma só. */
+    @Query("""
+            select new com.agendamentoestetica.scheduling.dto.BusyTime(i.professionalId, i.startsAt, i.busyUntil)
+            from Appointment a join a.items i
+            where i.occupies and i.professionalId in :professionalIds
+              and i.startsAt < :to and i.busyUntil > :from and a.id <> :ignoredId""")
+    List<BusyTime> findBusyProfessionals(
+            Collection<UUID> professionalIds, Instant from, Instant to, UUID ignoredId);
+
+    @Query("""
+            select new com.agendamentoestetica.scheduling.dto.BusyTime(r.resourceId, r.startsAt, r.busyUntil)
+            from Appointment a join a.items i join i.resources r
+            where r.occupies and r.resourceId in :resourceIds
+              and r.startsAt < :to and r.busyUntil > :from and a.id <> :ignoredId""")
+    List<BusyTime> findBusyResources(Collection<UUID> resourceIds, Instant from, Instant to, UUID ignoredId);
+
+    @Query("""
+            select count(a) > 0 from Appointment a
+            where a.clientId = :clientId and a.status not in (CANCELLED, NO_SHOW)
+              and a.startsAt < :to and a.endsAt > :from and a.id <> :ignoredId""")
+    boolean isClientBusy(UUID clientId, Instant from, Instant to, UUID ignoredId);
+
+    @Query("""
+            select distinct a.unitId from Appointment a join a.items i
+            where a.clientId = :clientId and i.professionalId = :professionalId
+              and a.status not in (CANCELLED, NO_SHOW)""")
+    List<UUID> findUnitsWhereAttends(UUID clientId, UUID professionalId);
+
+    @Query("""
+            select new com.agendamentoestetica.scheduling.dto.BookedStart(a.startsAt, a.status)
+            from Appointment a
+            where a.unitId = :unitId and a.status not in (CANCELLED, NO_SHOW)
+              and a.startsAt >= :from and a.startsAt < :to
+              and (:everyone = true
+                or exists (select 1 from a.items i where i.professionalId = :professionalId))""")
+    List<BookedStart> findStarts(UUID unitId, boolean everyone, UUID professionalId, Instant from, Instant to);
+
+    @Query("""
+            select new com.agendamentoestetica.professional.BookedTimes$BookedTime(a.id, i.startsAt, i.endsAt)
+            from Appointment a join a.items i
+            where a.unitId = :unitId and a.status in (PENDING, CONFIRMED) and i.endsAt > :from
+              and (:wholeUnit = true or i.professionalId = :professionalId)""")
+    List<BookedTime> findUpcoming(UUID unitId, boolean wholeUnit, UUID professionalId, Instant from);
+}
