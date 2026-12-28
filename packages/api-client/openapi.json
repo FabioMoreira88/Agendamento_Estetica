@@ -7189,6 +7189,44 @@
         }
       }
     },
+    "/api/v1/postal-codes/{postalCode}" : {
+      "get" : {
+        "tags" : [ "CEP" ],
+        "summary" : "Ver o endereço de um CEP",
+        "description" : "Para quem cadastra clientes ou unidades. Aceita o CEP com ou sem hífen",
+        "operationId" : "findPostalCode",
+        "parameters" : [ {
+          "name" : "postalCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PostalCodeAddress"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions" : {
       "get" : {
         "tags" : [ "Perfis e permissões" ],
@@ -14459,6 +14497,27 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PostalCodeAddress" : {
+        "type" : "object",
+        "properties" : {
+          "street" : {
+            "type" : "string",
+            "description" : "Vazio quando o CEP vale para a cidade inteira"
+          },
+          "district" : {
+            "type" : "string",
+            "description" : "Vazio quando o CEP vale para a cidade inteira"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "A sigla, como SP"
+          }
+        },
+        "required" : [ "city", "state" ]
+      },
       "Permission" : {
         "type" : "object",
         "properties" : {
@@ -16103,7 +16162,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "INVALID_CODE", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "EMAIL_UNAVAILABLE", "INTERNAL_ERROR" ]
+            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "INVALID_CODE", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "SLOT_UNAVAILABLE", "CLIENT_BUSY", "TOO_MANY_ATTEMPTS", "EMAIL_UNAVAILABLE", "POSTAL_CODE_UNAVAILABLE", "INTERNAL_ERROR" ]
           },
           "fields" : {
             "type" : "array",

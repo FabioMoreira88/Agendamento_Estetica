@@ -36,3 +36,29 @@ test("cadastra um cliente, avisa sobre telefone repetido e registra um consentim
   await page.getByRole("searchbox").fill(`9${run}`);
   await expect(page.getByRole("row").filter({ hasText: run })).toHaveCount(2);
 });
+
+test("o CEP preenche o endereço, e quem cadastra ainda pode corrigir", async ({ page }) => {
+  // A consulta verdadeira depende de um serviço de fora, então aqui a resposta é combinada.
+  await page.route("**/api/v1/postal-codes/*", (route) =>
+    route.request().url().endsWith("/01001000")
+      ? route.fulfill({ json: { street: "Praça da Sé", district: "Sé", city: "São Paulo", state: "SP" } })
+      : route.fulfill({ status: 404, json: { code: "NOT_FOUND", detail: "CEP não encontrado." } }),
+  );
+  await page.goto("/entrar?voltar=/clientes");
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("button", { name: "Novo cliente" }).click();
+  await page.getByLabel("Nome", { exact: true }).fill(`Marta ${run}`);
+  await page.getByLabel("Número").fill("10");
+  await page.getByLabel("CEP").fill("99999-999");
+  await expect(page.getByLabel("CEP")).toHaveAccessibleDescription("CEP não encontrado.");
+  await page.getByLabel("CEP").fill("01001-000");
+  await expect(page.getByLabel("Rua")).toHaveValue("Praça da Sé");
+  await expect(page.getByLabel("Cidade")).toHaveValue("São Paulo");
+  await expect(page.getByLabel("Estado")).toHaveText("SP");
+  await expect(page.getByLabel("Número")).toHaveValue("10");
+  await expect(page.getByLabel("CEP")).toHaveAccessibleDescription("");
+  await page.getByLabel("Bairro").fill("Centro");
+  await page.getByRole("button", { name: "Cadastrar cliente" }).click();
+  await expect(page.getByRole("heading", { name: `Marta ${run}` })).toBeVisible();
+  await expect(page.getByText(/Praça da Sé.*10.*Centro.*São Paulo/)).toBeVisible();
+});
