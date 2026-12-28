@@ -59,6 +59,54 @@
         }
       }
     },
+    "/api/v1/suppliers/{id}" : {
+      "put" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Editar ou desativar um fornecedor",
+        "operationId" : "updateSupplier",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSupplierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Supplier"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sales/{id}/discounts" : {
       "put" : {
         "tags" : [ "Contas e pagamentos" ],
@@ -203,6 +251,90 @@
         }
       }
     },
+    "/api/v1/payables/{id}" : {
+      "get" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Ver uma conta a pagar",
+        "operationId" : "getPayable",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Payable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Editar uma conta em aberto",
+        "operationId" : "updatePayable",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePayableRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Payable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/password" : {
       "put" : {
         "tags" : [ "Meu perfil" ],
@@ -221,6 +353,54 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expense-categories/{id}" : {
+      "put" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Editar ou desativar uma categoria de despesa",
+        "operationId" : "updateExpenseCategory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateExpenseCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseCategory"
+                }
+              }
+            }
           },
           "default" : {
             "description" : "Erro",
@@ -959,6 +1139,110 @@
         }
       }
     },
+    "/api/v1/suppliers" : {
+      "get" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Listar fornecedores, por nome",
+        "operationId" : "listSuppliers",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSupplier"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Cadastrar um fornecedor",
+        "operationId" : "createSupplier",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSupplierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Supplier"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/services" : {
       "get" : {
         "tags" : [ "Serviços" ],
@@ -1642,6 +1926,357 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Professional"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payables" : {
+      "get" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Listar as contas a pagar",
+        "description" : "As em aberto começam pelo vencimento mais antigo. As demais, pelo mais novo",
+        "operationId" : "listPayables",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "PAID", "CANCELLED" ]
+          }
+        }, {
+          "name" : "categoryId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "supplierId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePayable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Registrar uma despesa",
+        "description" : "Com repetição, cria uma conta por mês e devolve a primeira",
+        "operationId" : "createPayable",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePayableRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Payable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payables/{id}/payment" : {
+      "post" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Registrar o pagamento de uma conta",
+        "operationId" : "payPayable",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayPayableRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Payable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payables/{id}/payment/reversal" : {
+      "post" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Desfazer o pagamento e reabrir a conta",
+        "operationId" : "reversePayablePayment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReversePayablePaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Payable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payables/{id}/cancellation" : {
+      "post" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Cancelar uma conta em aberto",
+        "operationId" : "cancelPayable",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelPayableRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Payable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expense-categories" : {
+      "get" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Listar as categorias de despesa, por nome",
+        "operationId" : "listExpenseCategories",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExpenseCategory"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Criar uma categoria de despesa",
+        "operationId" : "createExpenseCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateExpenseCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpenseCategory"
                 }
               }
             }
@@ -4135,6 +4770,44 @@
         }
       }
     },
+    "/api/v1/payables/summary" : {
+      "get" : {
+        "tags" : [ "Contas a pagar" ],
+        "summary" : "Somar o que está vencido e o que vence em breve",
+        "operationId" : "getPayablesSummary",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PayablesSummary"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/deposit-policies" : {
       "get" : {
         "tags" : [ "Sinal e crédito do cliente" ],
@@ -4935,6 +5608,81 @@
         },
         "required" : [ "role" ]
       },
+      "UpdateSupplierRequest" : {
+        "type" : "object",
+        "description" : "Substitui todos os campos",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "document" : {
+            "type" : "string",
+            "description" : "CNPJ ou CPF",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "name", "version" ]
+      },
+      "Supplier" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "document" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "id", "name", "version" ]
+      },
       "ChangeDiscountsRequest" : {
         "type" : "object",
         "description" : "Substitui todos os descontos da conta",
@@ -5388,6 +6136,186 @@
         },
         "required" : [ "day", "endsAt", "startsAt", "unitId" ]
       },
+      "UpdatePayableRequest" : {
+        "type" : "object",
+        "description" : "Substitui todos os campos de uma conta em aberto",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "amount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "referenceMonth" : {
+            "type" : "string",
+            "pattern" : "\\d{4}-(0[1-9]|1[0-2])"
+          }
+        },
+        "required" : [ "amount", "categoryId", "description", "dueOn", "referenceMonth", "version" ]
+      },
+      "ExpenseCategory" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FIXED", "VARIABLE" ]
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "active", "id", "kind", "name", "version" ]
+      },
+      "Payable" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/ExpenseCategory"
+          },
+          "supplier" : {
+            "$ref" : "#/components/schemas/PayableSupplier"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "referenceMonth" : {
+            "type" : "string",
+            "example" : "2027-01"
+          },
+          "position" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Posição entre as contas criadas juntas"
+          },
+          "months" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantas contas foram criadas juntas"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "PAID", "CANCELLED" ]
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "payments" : {
+            "type" : "array",
+            "description" : "Inclui os pagamentos desfeitos",
+            "items" : {
+              "$ref" : "#/components/schemas/PayablePayment"
+            }
+          },
+          "cancellationReason" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "amount", "category", "description", "dueOn", "id", "months", "overdue", "payments", "position", "referenceMonth", "status", "unit", "version" ]
+      },
+      "PayablePayment" : {
+        "type" : "object",
+        "properties" : {
+          "method" : {
+            "type" : "string",
+            "enum" : [ "PIX", "BANK_SLIP", "BANK_TRANSFER", "DIRECT_DEBIT", "CASH", "DEBIT_CARD", "CREDIT_CARD" ]
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "paidOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "reversedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reversedBy" : {
+            "type" : "string"
+          },
+          "reversalReason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "createdAt", "createdBy", "method", "paidOn" ]
+      },
+      "PayableSupplier" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -5403,6 +6331,30 @@
           }
         },
         "required" : [ "currentPassword", "newPassword" ]
+      },
+      "UpdateExpenseCategoryRequest" : {
+        "type" : "object",
+        "description" : "Substitui todos os campos",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FIXED", "VARIABLE" ]
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "kind", "name", "version" ]
       },
       "ChangeDepositPolicyRequest" : {
         "type" : "object",
@@ -6067,6 +7019,40 @@
         },
         "required" : [ "active", "createdAt", "id", "name", "timeZone", "updatedAt", "version" ]
       },
+      "CreateSupplierRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "document" : {
+            "type" : "string",
+            "description" : "CNPJ ou CPF",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
       "CreateServiceRequest" : {
         "type" : "object",
         "properties" : {
@@ -6459,6 +7445,116 @@
           }
         },
         "required" : [ "bond", "name", "unitIds" ]
+      },
+      "CreatePayableRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Valor de cada conta, quando ela se repete",
+            "minimum" : 0.01
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Primeiro vencimento"
+          },
+          "referenceMonth" : {
+            "type" : "string",
+            "description" : "Mês a que a despesa pertence. Sem ele, vale o do vencimento",
+            "pattern" : "\\d{4}-(0[1-9]|1[0-2])"
+          },
+          "months" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantas contas criar, uma por mês. Sem ele, uma só",
+            "maximum" : 60,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "amount", "categoryId", "description", "dueOn", "unitId" ]
+      },
+      "PayPayableRequest" : {
+        "type" : "object",
+        "properties" : {
+          "method" : {
+            "type" : "string",
+            "enum" : [ "PIX", "BANK_SLIP", "BANK_TRANSFER", "DIRECT_DEBIT", "CASH", "DEBIT_CARD", "CREDIT_CARD" ]
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "O que foi pago, já com juros ou desconto",
+            "minimum" : 0.01
+          },
+          "paidOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "amount", "method", "paidOn" ]
+      },
+      "ReversePayablePaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "CancelPayableRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "includeFollowing" : {
+            "type" : "boolean",
+            "description" : "Se cancela também as próximas, criadas junto com esta"
+          }
+        },
+        "required" : [ "includeFollowing", "reason" ]
+      },
+      "CreateExpenseCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FIXED", "VARIABLE" ]
+          }
+        },
+        "required" : [ "kind", "name" ]
       },
       "RegisterDepositRequest" : {
         "type" : "object",
@@ -8005,6 +9101,34 @@
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
+      "PageResponseSupplier" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Supplier"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "PageResponseService" : {
         "type" : "object",
         "properties" : {
@@ -8160,6 +9284,51 @@
           }
         },
         "required" : [ "adminOnly", "code", "description" ]
+      },
+      "PageResponsePayable" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Payable"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PayablesSummary" : {
+        "type" : "object",
+        "properties" : {
+          "overdue" : {
+            "type" : "number"
+          },
+          "nextSevenDays" : {
+            "type" : "number",
+            "description" : "De hoje até daqui a 7 dias"
+          },
+          "nextThirtyDays" : {
+            "type" : "number",
+            "description" : "De hoje até daqui a 30 dias"
+          }
+        },
+        "required" : [ "nextSevenDays", "nextThirtyDays", "overdue" ]
       },
       "Commission" : {
         "type" : "object",

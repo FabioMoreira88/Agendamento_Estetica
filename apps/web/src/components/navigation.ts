@@ -7,6 +7,7 @@ import {
   CreditCard,
   DoorOpen,
   FileCheck,
+  FileText,
   History,
   HandCoins,
   Hourglass,
@@ -73,6 +74,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Veja o que cada profissional tem a receber",
     icon: HandCoins,
     permission: COMMISSIONS,
+  },
+  {
+    href: "/despesas",
+    label: "Contas a pagar",
+    description: "Registre as despesas e veja o que vence primeiro",
+    icon: FileText,
+    permission: "payable:manage",
   },
   {
     href: "/clientes",
