@@ -295,6 +295,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "product.updated": "Editou o produto",
   "product.minimum_changed": "Mudou o estoque mínimo de",
   "service.products_changed": "Mudou os produtos usados em",
+  "report.exported": "Baixou o relatório",
   "stock.entered": "Registrou uma entrada no estoque de",
   "stock.withdrawn": "Registrou uma saída do estoque de",
   "stock.counted": "Fez um inventário em",
@@ -425,4 +426,7 @@ export const FIELD_LABELS: Record<string, string> = {
   minimum: "Estoque mínimo",
   products: "Produtos",
   cost: "Valor",
+  report: "Relatório",
+  format: "Arquivo",
+  filters: "Filtros",
 };

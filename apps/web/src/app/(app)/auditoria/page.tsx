@@ -26,6 +26,7 @@ const ENTITY_TYPES = {
   service_category: "Categorias de serviços",
   resource: "Salas e equipamentos",
   resource_type: "Tipos de sala e equipamento",
+  report: "Relatórios baixados",
   user: "Usuários e acessos",
   role: "Perfis e permissões",
   unit: "Unidades",

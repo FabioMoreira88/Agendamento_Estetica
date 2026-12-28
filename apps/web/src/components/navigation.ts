@@ -10,6 +10,7 @@ import {
   CreditCard,
   DoorOpen,
   FileCheck,
+  FileSpreadsheet,
   FileText,
   History,
   HandCoins,
@@ -106,6 +107,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Acompanhe faturamento, margem e lucro de cada mês",
     icon: ChartColumn,
     permission: "cash-flow:manage",
+  },
+  {
+    href: "/relatorios",
+    label: "Relatórios",
+    description: "Consulte o período que quiser e baixe em Excel ou PDF",
+    icon: FileSpreadsheet,
+    permission: "report:read",
   },
   {
     href: "/estoque",
