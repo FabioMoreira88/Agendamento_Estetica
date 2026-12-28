@@ -5969,6 +5969,247 @@
         }
       }
     },
+    "/api/v1/reports" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Listar os relatórios que a pessoa pode abrir",
+        "operationId" : "listReports",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportDescription"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{type}" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Ver um relatório",
+        "description" : "O período é obrigatório nos que o aceitam. Um filtro que o relatório não aceita é recusado",
+        "operationId" : "getReport",
+        "parameters" : [ {
+          "name" : "type",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REVENUE", "CASH_FLOW", "PAYABLES", "RECEIVABLES", "PAYMENTS", "SERVICES_PERFORMED", "SERVICE_PROFIT", "PROFESSIONALS", "COMMISSIONS", "CLIENTS", "APPOINTMENTS", "CANCELLATIONS", "NO_SHOWS", "PACKAGES", "STOCK" ]
+          }
+        }, {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "clientId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "serviceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{type}/file" : {
+      "get" : {
+        "tags" : [ "Relatórios" ],
+        "summary" : "Baixar um relatório inteiro em Excel ou PDF",
+        "operationId" : "exportReport",
+        "parameters" : [ {
+          "name" : "type",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REVENUE", "CASH_FLOW", "PAYABLES", "RECEIVABLES", "PAYMENTS", "SERVICES_PERFORMED", "SERVICE_PROFIT", "PROFESSIONALS", "COMMISSIONS", "CLIENTS", "APPOINTMENTS", "CANCELLATIONS", "NO_SHOWS", "PACKAGES", "STOCK" ]
+          }
+        }, {
+          "name" : "format",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "XLSX", "PDF" ]
+          }
+        }, {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "clientId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "serviceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions" : {
       "get" : {
         "tags" : [ "Perfis e permissões" ],
@@ -11761,6 +12002,93 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "ReportDescription" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "REVENUE", "CASH_FLOW", "PAYABLES", "RECEIVABLES", "PAYMENTS", "SERVICES_PERFORMED", "SERVICE_PROFIT", "PROFESSIONALS", "COMMISSIONS", "CLIENTS", "APPOINTMENTS", "CANCELLATIONS", "NO_SHOWS", "PACKAGES", "STOCK" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "filters" : {
+            "type" : "array",
+            "description" : "Os que ele aceita, além da unidade, que vale em todos",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "PERIOD", "CLIENT", "PROFESSIONAL", "SERVICE" ]
+            }
+          }
+        },
+        "required" : [ "description", "filters", "title", "type" ]
+      },
+      "Report" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "REVENUE", "CASH_FLOW", "PAYABLES", "RECEIVABLES", "PAYMENTS", "SERVICES_PERFORMED", "SERVICE_PROFIT", "PROFESSIONALS", "COMMISSIONS", "CLIENTS", "APPOINTMENTS", "CANCELLATIONS", "NO_SHOWS", "PACKAGES", "STOCK" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportColumn"
+            }
+          },
+          "rows" : {
+            "type" : "array",
+            "description" : "Um valor por coluna: texto, número, data, data e hora sem fuso ou nulo",
+            "items" : {
+              "type" : "array",
+              "items" : { }
+            }
+          },
+          "totals" : {
+            "type" : "array",
+            "description" : "Soma de todas as páginas, com nulo nas colunas sem soma. Ausente se não há somas",
+            "items" : {
+              "type" : "number"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "columns", "page", "rows", "size", "title", "totalItems", "totalPages", "type" ]
+      },
+      "ReportColumn" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "TEXT", "DATE", "DATE_TIME", "MONEY", "QUANTITY", "PERCENT" ]
+          }
+        },
+        "required" : [ "kind", "label" ]
       },
       "PageResponseProfessional" : {
         "type" : "object",

@@ -68,6 +68,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (MONEY_FIELDS.has(field)) return formatMoney(Number(value));
   if (field === "durationMinutes" || field === "bufferMinutes") return formatDuration(Number(value));
   if (typeof value === "number") return value.toLocaleString("pt-BR");
+  if (field === "format") return value === "XLSX" ? "Excel" : String(value);
   if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);
   return String(value);
 }

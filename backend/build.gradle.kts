@@ -30,6 +30,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
+    implementation("org.dhatim:fastexcel:0.20.4")
+    // A versão 4 exige Java 25.
+    implementation("com.github.librepdf:openpdf:3.0.8")
     // Exigido pelo Argon2PasswordEncoder.
     runtimeOnly("org.bouncycastle:bcprov-jdk18on:1.87")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
