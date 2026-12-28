@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { BackLink } from "@/components/back-link";
 import { LoadError, PageHeader, RequirePermission } from "@/components/page";
 import { useSession } from "@/components/session-provider";
 import { StatusBadge } from "@/components/status-badge";
@@ -34,7 +35,6 @@ import { bookingHref } from "@/lib/appointments";
 import { formatLocalDateTime, formatLongDate, formatMoney, formatTime } from "@/lib/format";
 import { STATUS_LABELS, type AppointmentStatus } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
-import { BackLink } from "../back-link";
 import { CancelDialog } from "./cancel-dialog";
 import { NotesDialog } from "./notes-dialog";
 
@@ -83,6 +83,7 @@ function Content({ details }: { details: Details }) {
   const [editingNotes, setEditingNotes] = useState(false);
   const manages = canInUnit(profile, "appointment:manage", appointment.unit.id);
   const freed = appointment.status === "CANCELLED" || appointment.status === "NO_SHOW";
+  const opensHealthRecord = can(profile, "health-record:manage") || (can(profile, "health-record:own") && !freed);
 
   return (
     <>
@@ -133,6 +134,11 @@ function Content({ details }: { details: Details }) {
             {manages && (
               <Button variant="outline" size="sm" onClick={() => setEditingNotes(true)}>
                 <Pencil /> Editar observações
+              </Button>
+            )}
+            {opensHealthRecord && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/clientes/${appointment.client.id}/saude?atendimento=${appointment.id}`}>Ficha de saúde</Link>
               </Button>
             )}
             {can(profile, "client:read") && (

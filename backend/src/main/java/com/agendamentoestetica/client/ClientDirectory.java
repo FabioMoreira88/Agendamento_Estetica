@@ -9,4 +9,7 @@ public interface ClientDirectory {
 
     /** Os clientes encontrados. Ids desconhecidos são ignorados. */
     List<ClientSummary> findByIds(Collection<UUID> ids);
+
+    /** Se vale hoje o consentimento do cliente para guardar dados de saúde. */
+    boolean allowsHealthData(UUID clientId);
 }

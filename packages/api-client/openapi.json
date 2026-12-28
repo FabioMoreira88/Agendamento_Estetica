@@ -187,6 +187,120 @@
         }
       }
     },
+    "/api/v1/clients/{clientId}/health-record" : {
+      "get" : {
+        "tags" : [ "Ficha de saúde" ],
+        "summary" : "Abrir a ficha de saúde",
+        "description" : "Cada abertura fica registrada na auditoria",
+        "operationId" : "openHealthRecord",
+        "parameters" : [ {
+          "name" : "clientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthRecord"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Ficha de saúde" ],
+        "summary" : "Salvar uma nova versão da ficha de saúde",
+        "operationId" : "saveHealthRecord",
+        "parameters" : [ {
+          "name" : "clientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveHealthRecordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthRecord"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Ficha de saúde" ],
+        "summary" : "Apagar todas as versões, a pedido do cliente",
+        "operationId" : "eraseHealthRecord",
+        "parameters" : [ {
+          "name" : "clientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{id}/status" : {
       "put" : {
         "tags" : [ "Agenda" ],
@@ -3275,6 +3389,125 @@
         },
         "required" : [ "currentPassword", "newPassword" ]
       },
+      "SaveHealthRecordRequest" : {
+        "type" : "object",
+        "description" : "Substitui a ficha inteira por uma nova versão",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Versão lida antes da edição, ou 0 na primeira ficha",
+            "minimum" : 0
+          },
+          "allergies" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "medications" : {
+            "type" : "string",
+            "description" : "Inclui ácidos e tratamentos de pele",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "conditions" : {
+            "type" : "string",
+            "description" : "Doenças e condições de saúde",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "procedures" : {
+            "type" : "string",
+            "description" : "Cirurgias e procedimentos estéticos recentes",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "pregnancy" : {
+            "type" : "string",
+            "enum" : [ "NO", "PREGNANT", "BREASTFEEDING" ]
+          },
+          "careNotes" : {
+            "type" : "string",
+            "description" : "Outros cuidados no atendimento",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "HealthRecord" : {
+        "type" : "object",
+        "properties" : {
+          "client" : {
+            "$ref" : "#/components/schemas/HealthRecordClient"
+          },
+          "consented" : {
+            "type" : "boolean",
+            "description" : "Se o consentimento do cliente vale hoje. Sem ele, as versões não são mostradas"
+          },
+          "versions" : {
+            "type" : "array",
+            "description" : "Da mais nova para a mais antiga",
+            "items" : {
+              "$ref" : "#/components/schemas/HealthRecordVersion"
+            }
+          },
+          "erasable" : {
+            "type" : "boolean",
+            "description" : "Se há ficha guardada que você pode apagar"
+          }
+        },
+        "required" : [ "client", "consented", "erasable", "versions" ]
+      },
+      "HealthRecordClient" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "HealthRecordVersion" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "allergies" : {
+            "type" : "string"
+          },
+          "medications" : {
+            "type" : "string"
+          },
+          "conditions" : {
+            "type" : "string"
+          },
+          "procedures" : {
+            "type" : "string"
+          },
+          "pregnancy" : {
+            "type" : "string",
+            "enum" : [ "NO", "PREGNANT", "BREASTFEEDING" ]
+          },
+          "careNotes" : {
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "recordedBy" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "recordedAt", "version" ]
+      },
       "ChangeAppointmentStatusRequest" : {
         "type" : "object",
         "properties" : {
@@ -3977,7 +4210,7 @@
         "properties" : {
           "type" : {
             "type" : "string",
-            "enum" : [ "DATA_USE", "IMAGE_USE", "MARKETING" ]
+            "enum" : [ "DATA_USE", "HEALTH_DATA", "IMAGE_USE", "MARKETING" ]
           },
           "body" : {
             "type" : "string",
@@ -3996,7 +4229,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "DATA_USE", "IMAGE_USE", "MARKETING" ]
+            "enum" : [ "DATA_USE", "HEALTH_DATA", "IMAGE_USE", "MARKETING" ]
           },
           "version" : {
             "type" : "integer",
@@ -4140,7 +4373,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "DATA_USE", "IMAGE_USE", "MARKETING" ]
+            "enum" : [ "DATA_USE", "HEALTH_DATA", "IMAGE_USE", "MARKETING" ]
           },
           "termVersion" : {
             "type" : "integer",
