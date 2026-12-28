@@ -16,15 +16,13 @@ import { LoadError, PageHeader, Pagination, RequirePermission } from "@/componen
 import { useSession } from "@/components/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { canEverywhere, canInUnit } from "@/lib/access";
 import { resourceTypesQuery } from "@/lib/catalog";
 import { toProblem } from "@/lib/problem";
+import { usePage } from "@/lib/use-page";
 import { ResourceDialog } from "./resource-dialog";
-
-const EVERY_UNIT = "todas";
 
 export default function ResourcesPage() {
   return (
@@ -35,22 +33,16 @@ export default function ResourcesPage() {
 }
 
 function Resources() {
-  const { profile } = useSession();
+  const { profile, unit } = useSession();
   const queryClient = useQueryClient();
-  const [unitId, setUnitId] = useState(EVERY_UNIT);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = usePage(unit?.id);
   const [dialog, setDialog] = useState<{ resource?: Resource } | "types">();
   const editableUnits = profile.units.filter((unit) => canInUnit(profile, "resource:manage", unit.id));
   const types = useQuery(resourceTypesQuery);
   const resources = useQuery({
-    queryKey: ["resources", unitId, page],
+    queryKey: ["resources", unit?.id, page],
     queryFn: async () =>
-      (
-        await listResources({
-          query: { unitId: unitId === EVERY_UNIT ? undefined : unitId, page, size: 20 },
-          throwOnError: true,
-        })
-      ).data,
+      (await listResources({ query: { unitId: unit?.id, page, size: 20 }, throwOnError: true })).data,
     placeholderData: keepPreviousData,
   });
   const setActive = useMutation({
@@ -85,28 +77,6 @@ function Resources() {
           )}
         </div>
       </PageHeader>
-      {profile.units.length > 1 && (
-        <Select
-          value={unitId}
-          onValueChange={(value) => {
-            setUnitId(value);
-            setPage(0);
-          }}
-        >
-          <SelectTrigger aria-label="Unidade" className="mb-4 bg-background">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={EVERY_UNIT}>Todas as unidades</SelectItem>
-            {profile.units.map((unit) => (
-              <SelectItem key={unit.id} value={unit.id}>
-                {unit.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-
       {failed ? (
         <LoadError error={failed.error} onRetry={() => failed.refetch()} />
       ) : !resources.data || !types.data ? (
@@ -191,6 +161,7 @@ function Resources() {
         <ResourceDialog
           resource={dialog.resource}
           units={editableUnits}
+          defaultUnitId={unit?.id}
           types={types.data.filter((type) => type.active)}
           onClose={() => setDialog(undefined)}
         />

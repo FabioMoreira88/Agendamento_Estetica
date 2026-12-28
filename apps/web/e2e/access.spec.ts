@@ -63,6 +63,8 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText([
     "Início",
     "Clientes",
+    "Profissionais",
+    "Folgas e bloqueios",
     "Serviços",
     "Salas e equipamentos",
   ]);

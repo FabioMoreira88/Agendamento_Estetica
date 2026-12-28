@@ -16,11 +16,13 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 export function ResourceDialog({
   resource,
   units,
+  defaultUnitId,
   types,
   onClose,
 }: {
   resource?: Resource;
   units: UnitSummary[];
+  defaultUnitId?: string;
   types: CatalogLabel[];
   onClose: () => void;
 }) {
@@ -82,7 +84,7 @@ export function ResourceDialog({
                 label="Unidade"
                 name="unitId"
                 placeholder="Escolha"
-                defaultValue={units.length === 1 ? units[0]?.id : undefined}
+                defaultValue={units.length === 1 ? units[0]?.id : defaultUnitId}
                 required
                 options={units.map(({ id, name }) => ({ value: id, label: name }))}
                 error={mutation.error}

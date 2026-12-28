@@ -33,6 +33,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { can } from "@/lib/access";
 import { ROLE_CODES, ROLE_LABELS, type RoleCode } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
+import { usePage } from "@/lib/use-page";
 import { AccessLinkDialog } from "./access-link-dialog";
 import { UserDialog } from "./user-dialog";
 
@@ -59,7 +60,7 @@ function Users() {
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<RoleCode | typeof ANY>(ANY);
   const [status, setStatus] = useState<Status>("ativos");
-  const [page, setPage] = useState(0);
+  const [page, setPage] = usePage(unit?.id);
   const [dialog, setDialog] = useState<OpenDialog>();
 
   const query = {
@@ -68,12 +69,6 @@ function Users() {
     active: status === ANY ? undefined : status === "ativos",
     unitId: unit?.id,
   };
-  // Trocar de unidade volta para a primeira página, que pode ser a única.
-  const [pageUnit, setPageUnit] = useState(unit?.id);
-  if (pageUnit !== unit?.id) {
-    setPageUnit(unit?.id);
-    setPage(0);
-  }
 
   const users = useQuery({
     queryKey: ["users", query, page],

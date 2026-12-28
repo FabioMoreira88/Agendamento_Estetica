@@ -2,11 +2,10 @@
 
 import { createService, updateService, type CatalogLabel, type Service } from "@agendamento-estetica/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { FormError, SelectField, text, TextAreaField, TextField } from "@/components/form";
+import { CheckboxGroup, FormError, SelectField, text, TextAreaField, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { MONEY_PATTERN, parseMoney, toMoneyInput } from "@/lib/format";
 import { COMMISSION_LABELS, type CommissionType } from "@/lib/labels";
 
@@ -36,7 +34,6 @@ export function ServiceDialog({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
-  const id = useId();
   const [commission, setCommission] = useState<string>(service?.costs?.commissionType ?? NO_COMMISSION);
   const required = new Set(service?.resourceTypes.map((type) => type.id));
   const categoryOptions = categories.filter(({ id, active }) => active || id === service?.category.id);
@@ -199,30 +196,14 @@ export function ServiceDialog({
             maxLength={2000}
             error={mutation.error}
           />
-          <fieldset className="sm:col-span-6">
-            <legend className="mb-1.5 text-sm font-medium">O que este serviço ocupa</legend>
-            {typeOptions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Se ele precisar de sala ou equipamento, cadastre antes os tipos em Salas e equipamentos.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                {typeOptions.map((type) => (
-                  <div key={type.id} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`${id}-${type.id}`}
-                      name="resourceTypeIds"
-                      value={type.id}
-                      defaultChecked={required.has(type.id)}
-                    />
-                    <Label htmlFor={`${id}-${type.id}`} className="font-normal">
-                      {type.name}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-            )}
-          </fieldset>
+          <CheckboxGroup
+            className="sm:col-span-6"
+            label="O que este serviço ocupa"
+            name="resourceTypeIds"
+            options={typeOptions.map(({ id, name }) => ({ value: id, label: name }))}
+            selected={required}
+            empty="Se ele precisar de sala ou equipamento, cadastre antes os tipos em Salas e equipamentos."
+          />
           {mutation.isError && (
             <div className="sm:col-span-6">
               <FormError error={mutation.error} />

@@ -1,0 +1,91 @@
+package com.agendamentoestetica.professional.internal;
+
+import com.agendamentoestetica.catalog.ServiceSummary;
+import com.agendamentoestetica.identity.UserSummary;
+import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.shared.PhoneFormat;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+final class ProfessionalDtos {
+
+    private ProfessionalDtos() {}
+
+    @Schema(name = "CreateProfessionalRequest")
+    record CreateRequest(
+            @NotBlank @Size(max = 120) String name,
+            @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
+            @Email @Size(max = 254) String email,
+            @Size(max = 300) String specialties,
+            @Schema(description = "Usuário com que a pessoa entra no sistema") UUID userId,
+            @NotEmpty Set<@NotNull UUID> unitIds,
+            @Size(max = 500) Set<@NotNull UUID> serviceIds) {}
+
+    @Schema(name = "UpdateProfessionalRequest", description = "Campos ausentes ficam como estão")
+    record UpdateRequest(
+            @NotNull @Schema(description = "Versão lida antes da edição") Long version,
+            @Size(min = 1, max = 120) @Pattern(regexp = ".*\\S.*", message = "não deve estar em branco") String name,
+            @Schema(description = "Texto vazio remove o telefone")
+                    @Pattern(regexp = PhoneFormat.REGEX_OR_EMPTY, message = PhoneFormat.MESSAGE)
+                    @Size(max = 20)
+                    String phone,
+            @Email @Size(max = 254) @Schema(description = "Texto vazio remove o e-mail") String email,
+            @Size(max = 300) @Schema(description = "Texto vazio remove as especialidades") String specialties,
+            AccountLink account,
+            @Size(min = 1) @Schema(description = "Substitui a lista inteira. Sair de uma unidade apaga os horários nela")
+                    Set<@NotNull UUID> unitIds,
+            @Size(max = 500) @Schema(description = "Substitui a lista inteira") Set<@NotNull UUID> serviceIds,
+            Boolean active) {}
+
+    @Schema(description = "Substitui o vínculo com o usuário. Sem userId, remove o vínculo")
+    record AccountLink(UUID userId) {}
+
+    @Schema(name = "UpdateScheduleRequest")
+    record ScheduleRequest(
+            @NotNull @Schema(description = "Versão do profissional lida antes da edição") Long version,
+            @NotNull UUID unitId,
+            @NotNull @Size(max = 50) @Schema(description = "Substitui todos os horários nesta unidade")
+                    List<@Valid @NotNull PeriodRequest> periods) {}
+
+    @Schema(name = "WorkPeriodRequest")
+    record PeriodRequest(
+            @NotNull DayOfWeek day,
+            @NotNull @Schema(type = "string", format = "time", example = "09:00") LocalTime startsAt,
+            @NotNull @Schema(type = "string", format = "time", example = "18:00") LocalTime endsAt) {}
+
+    @Schema(name = "WorkPeriod", description = "Horário local da unidade, repetido toda semana")
+    record PeriodResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID unitId,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) DayOfWeek day,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, type = "string", example = "09:00") String startsAt,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, type = "string", example = "18:00") String endsAt) {}
+
+    @Schema(name = "Professional")
+    record Response(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
+            @Schema(description = "Só para quem edita profissionais") String phone,
+            @Schema(description = "Só para quem edita profissionais") String email,
+            String specialties,
+            @Schema(description = "Só para quem edita profissionais") UserSummary user,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<UnitSummary> units,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ServiceSummary> services,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PeriodResponse> schedule,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean active,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "Se você pode editar o cadastro. Os horários dependem só da unidade")
+                    boolean editable,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {}
+}
