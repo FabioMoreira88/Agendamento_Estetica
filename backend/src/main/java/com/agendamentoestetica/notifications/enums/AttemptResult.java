@@ -6,7 +6,7 @@ public enum AttemptResult {
     ADDRESS_REJECTED,
     /** O serviço de envio recusou o usuário e a senha configurados. */
     NOT_AUTHENTICATED,
-    /** O serviço recusou a conta da empresa: acesso vencido, número não registrado ou problema no pagamento. */
+    /** O serviço recusou a conta da empresa: acesso vencido, cadastro incompleto ou problema no pagamento. */
     ACCOUNT_REFUSED,
     /** A Meta ainda não aprovou o texto, ou o pausou. */
     TEXT_NOT_APPROVED,

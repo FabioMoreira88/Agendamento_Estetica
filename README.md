@@ -2,7 +2,7 @@
 
 Plataforma de gestão para estabelecimentos de estética: agenda, clientes, profissionais, pagamentos, financeiro, comissões, pacotes, estoque e relatórios.
 
-O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal, crédito do cliente, caixa, recebimentos do cartão, comissões, contas a pagar, fluxo de caixa, indicadores, pacotes de sessões, estoque, relatórios em Excel e PDF, painel gerencial, metas dos profissionais, avisos aos clientes por e-mail e WhatsApp e o agendamento feito pelo próprio cliente. O aplicativo de celular tem a área do cliente e a do profissional.
+O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm login, usuários, perfis e permissões por unidade, unidades, auditoria, clientes, consentimentos, serviços, salas, equipamentos, profissionais, horários de trabalho, bloqueios, agendamentos, calendário, lista de espera, ficha de saúde, contas dos atendimentos, pagamentos, estornos, sinal, crédito do cliente, caixa, recebimentos do cartão, comissões, contas a pagar, fluxo de caixa, indicadores, pacotes de sessões, estoque, relatórios em Excel e PDF, painel gerencial, metas dos profissionais, avisos aos clientes pelo aplicativo, por WhatsApp e por e-mail e o agendamento feito pelo próprio cliente. O aplicativo de celular tem a área do cliente e a do profissional.
 
 ## Estrutura
 
@@ -25,7 +25,7 @@ Requer Docker.
 
 Para enviar os avisos por e-mail, preencha os campos `SMTP_` do `.env` e ligue o envio de cada unidade em Avisos, Configurar avisos. Os mesmos campos são necessários para o cliente criar conta e recuperar a senha, porque o código chega por e-mail. `APP_NAME` é o nome que assina esses e-mails.
 
-Para enviar também pelo WhatsApp, siga [docs/whatsapp.md](docs/whatsapp.md).
+Para enviar também pelo WhatsApp, siga [docs/whatsapp.md](docs/whatsapp.md). Para enviar pelo aplicativo, siga "Avisos no celular" em [docs/aplicativo.md](docs/aplicativo.md).
 
 ## Abrir o aplicativo no celular
 

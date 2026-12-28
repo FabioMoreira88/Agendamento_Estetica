@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { BookingDraftProvider } from "@/components/booking-draft";
+import { PushWatcher } from "@/components/push-watcher";
 import { headerOptions } from "@/components/header-options";
 
 export const unstable_settings = { initialRouteName: "(abas)" };
@@ -7,6 +8,7 @@ export const unstable_settings = { initialRouteName: "(abas)" };
 export default function ClientLayout() {
   return (
     <BookingDraftProvider>
+      <PushWatcher />
       <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(abas)" options={{ headerShown: false, title: "Início" }} />
         <Stack.Screen name="agendar/index" options={{ title: "Escolha os serviços" }} />

@@ -4,6 +4,7 @@ import { AppointmentCard } from "@/components/appointment-card";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Loaded } from "@/components/feedback";
+import { PushInvite } from "@/components/push-setting";
 import { Screen } from "@/components/screen";
 import { useSession } from "@/components/session-provider";
 import { Text } from "@/components/text";
@@ -34,6 +35,7 @@ export default function HomeScreen() {
           </Text>
         </Card>
       )}
+      <PushInvite />
       <Text variant="heading">Próximos horários</Text>
       <Loaded query={upcoming}>
         {(appointments) =>

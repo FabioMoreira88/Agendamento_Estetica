@@ -39,6 +39,16 @@ public class TestcontainersConfiguration {
         return registry -> registry.add("app.whatsapp.api-url", whatsApp::url);
     }
 
+    @Bean(destroyMethod = "stop")
+    ExpoStub expo() throws IOException {
+        return new ExpoStub();
+    }
+
+    @Bean
+    DynamicPropertyRegistrar expoUrl(ExpoStub expo) {
+        return registry -> registry.add("app.push.api-url", expo::url);
+    }
+
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {

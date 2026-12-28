@@ -52,3 +52,14 @@ it("não mostra o canal de reserva enquanto ele não é usado", () => {
   const email: NotificationDelivery = { ...delivery, attempts: [], status: "SKIPPED", skipReason: "OTHER_CHANNEL" };
   expect(visibleDeliveries([email, whatsapp])).toEqual([whatsapp]);
 });
+
+it("explica por que o aviso não foi pelo aplicativo", () => {
+  const app: NotificationDelivery = {
+    ...delivery,
+    channel: "APP",
+    attempts: [],
+    status: "SKIPPED",
+    skipReason: "NO_ADDRESS",
+  };
+  expect(describeDelivery(app, ZONE)).toBe("Por aplicativo: o cliente não ativou os avisos no celular");
+});

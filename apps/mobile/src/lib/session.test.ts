@@ -4,6 +4,7 @@ const API = "http://servidor/api/v1/me";
 const stored: { token: string | null } = { token: null };
 
 vi.mock("./server", () => ({ SERVER: "http://servidor" }));
+vi.mock("./push", () => ({ forgetDevice: () => undefined }));
 vi.mock("./token-storage", () => ({
   tokenStorage: {
     read: async () => stored.token,

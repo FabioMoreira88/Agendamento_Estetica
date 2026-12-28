@@ -55,6 +55,9 @@ public final class NotificationDtos {
     @Schema(name = "NotificationSetting")
     public record SettingResponse(
             @Schema(requiredMode = REQUIRED) UnitSummary unit,
+            @Schema(requiredMode = REQUIRED) boolean appEnabled,
+            @Schema(requiredMode = REQUIRED, description = "Se o servidor pode avisar pelo aplicativo")
+                    boolean appConfigured,
             @Schema(requiredMode = REQUIRED) boolean emailEnabled,
             @Schema(requiredMode = REQUIRED, description = "Se o servidor tem um serviço de e-mail configurado")
                     boolean emailConfigured,
@@ -68,6 +71,7 @@ public final class NotificationDtos {
 
     @Schema(name = "ChangeNotificationSettingRequest")
     public record SettingRequest(
+            @NotNull Boolean appEnabled,
             @NotNull Boolean emailEnabled,
             @NotNull Boolean whatsappEnabled,
             @NotNull @Min(1) @Max(168) Integer reminderHours,

@@ -25,6 +25,8 @@ public class NotificationSetting {
     @Id
     private UUID unitId;
 
+    private boolean appEnabled;
+
     private boolean emailEnabled;
 
     private boolean whatsappEnabled;
@@ -47,11 +49,13 @@ public class NotificationSetting {
     }
 
     public void update(
+            boolean appEnabled,
             boolean emailEnabled,
             boolean whatsappEnabled,
             int reminderHours,
             int packageDays,
             Set<NotificationType> disabledTypes) {
+        this.appEnabled = appEnabled;
         this.emailEnabled = emailEnabled;
         this.whatsappEnabled = whatsappEnabled;
         this.reminderHours = reminderHours;
@@ -70,6 +74,7 @@ public class NotificationSetting {
 
     public boolean isEnabled(Channel channel) {
         return switch (channel) {
+            case APP -> appEnabled;
             case EMAIL -> emailEnabled;
             case WHATSAPP -> whatsappEnabled;
         };

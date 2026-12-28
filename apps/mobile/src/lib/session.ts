@@ -1,4 +1,5 @@
 import { client, type TokenResponse } from "@agendamento-estetica/api-client";
+import { forgetDevice } from "./push";
 import { SERVER } from "./server";
 import { tokenStorage } from "./token-storage";
 
@@ -50,6 +51,7 @@ async function requestRefresh(): Promise<RefreshResult> {
 export async function endSession() {
   const refreshToken = await tokenStorage.read();
   await forget();
+  forgetDevice();
   if (refreshToken) await post("logout", { refreshToken }).catch(() => undefined);
 }
 
