@@ -8,18 +8,15 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Textos dos avisos. Nunca citam o serviço nem o nome do pacote: o aviso aparece na tela bloqueada, e o procedimento é
- * um dado sensível.
- */
-public final class NotificationTexts {
+/** Datas e valores como aparecem nos textos dos avisos. */
+public final class NotificationFormat {
 
     private static final Locale PT_BR = Locale.of("pt", "BR");
     private static final DateTimeFormatter MOMENT =
             DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM, 'às' HH:mm", PT_BR);
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d 'de' MMMM", PT_BR);
 
-    private NotificationTexts() {}
+    private NotificationFormat() {}
 
     public static String moment(Instant instant, ZoneId zone) {
         return MOMENT.format(instant.atZone(zone));

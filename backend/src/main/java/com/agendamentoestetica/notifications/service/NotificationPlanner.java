@@ -2,17 +2,18 @@ package com.agendamentoestetica.notifications.service;
 
 import com.agendamentoestetica.notifications.dto.NewNotification;
 import com.agendamentoestetica.notifications.entity.NotificationSetting;
+import com.agendamentoestetica.notifications.enums.NotificationText;
 import com.agendamentoestetica.notifications.enums.NotificationType;
 import com.agendamentoestetica.notifications.repository.NotificationRepository;
 import com.agendamentoestetica.notifications.repository.NotificationSettingRepository;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
-import com.agendamentoestetica.packages.PackageLedger;
 import com.agendamentoestetica.packages.PackageLedger.ExpiringPackage;
-import com.agendamentoestetica.sales.SalesLedger;
+import com.agendamentoestetica.packages.PackageLedger;
 import com.agendamentoestetica.sales.SalesLedger.UnpaidSale;
-import com.agendamentoestetica.scheduling.BookedAppointments;
+import com.agendamentoestetica.sales.SalesLedger;
 import com.agendamentoestetica.scheduling.BookedAppointments.BookedAppointment;
+import com.agendamentoestetica.scheduling.BookedAppointments;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -91,9 +92,8 @@ public class NotificationPlanner {
                     NotificationType.APPOINTMENT_REMINDER,
                     appointment.id(),
                     appointment.startsAt().toString(),
-                    "Lembrete do seu horário",
-                    "Seu horário na unidade %s é %s."
-                            .formatted(unit.name(), NotificationTexts.moment(appointment.startsAt(), zone)),
+                    NotificationText.REMINDER,
+                    List.of(unit.name(), NotificationFormat.moment(appointment.startsAt(), zone)),
                     appointment.startsAt()));
         }
     }
@@ -110,13 +110,11 @@ public class NotificationPlanner {
                     NotificationType.PAYMENT_PENDING,
                     sale.id(),
                     "",
-                    "Pagamento pendente",
-                    "Falta pagar %s da sua conta de %s na unidade %s."
-                            .formatted(
-                                    NotificationTexts.money(sale.balance()),
-                                    NotificationTexts.day(
-                                            sale.openedAt().atZone(zone).toLocalDate()),
-                                    unit.name()),
+                    NotificationText.PAYMENT_PENDING,
+                    List.of(
+                            NotificationFormat.money(sale.balance()),
+                            NotificationFormat.day(sale.openedAt().atZone(zone).toLocalDate()),
+                            unit.name()),
                     null));
         }
     }
@@ -130,12 +128,11 @@ public class NotificationPlanner {
                     NotificationType.PACKAGE_EXPIRING,
                     expiring.id(),
                     expiring.expiresOn().toString(),
-                    "Seu pacote está perto de vencer",
-                    "Seu pacote da unidade %s vale até %s e ainda tem %s."
-                            .formatted(
-                                    unit.name(),
-                                    NotificationTexts.day(expiring.expiresOn()),
-                                    expiring.remaining() == 1 ? "1 sessão" : expiring.remaining() + " sessões"),
+                    NotificationText.PACKAGE_EXPIRING,
+                    List.of(
+                            unit.name(),
+                            NotificationFormat.day(expiring.expiresOn()),
+                            expiring.remaining() == 1 ? "1 sessão" : expiring.remaining() + " sessões"),
                     expiring.expiresOn().plusDays(1).atStartOfDay(zone).toInstant()));
         }
     }

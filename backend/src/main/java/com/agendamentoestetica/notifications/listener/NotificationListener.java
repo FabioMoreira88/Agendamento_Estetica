@@ -1,8 +1,9 @@
 package com.agendamentoestetica.notifications.listener;
 
 import com.agendamentoestetica.notifications.dto.NewNotification;
+import com.agendamentoestetica.notifications.enums.NotificationText;
 import com.agendamentoestetica.notifications.enums.NotificationType;
-import com.agendamentoestetica.notifications.service.NotificationTexts;
+import com.agendamentoestetica.notifications.service.NotificationFormat;
 import com.agendamentoestetica.notifications.service.NotificationWriter;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
@@ -47,25 +48,17 @@ public class NotificationListener {
             return;
         }
         UnitSummary unit = unit(scheduled.unitId());
-        String place = "na unidade " + unit.name();
-        String when = NotificationTexts.moment(scheduled.startsAt(), ZoneId.of(unit.timeZone()));
         NotificationType type =
                 switch (scheduled.change()) {
                     case BOOKED -> NotificationType.APPOINTMENT_BOOKED;
                     case CONFIRMED -> NotificationType.APPOINTMENT_CONFIRMED;
                     case RESCHEDULED -> NotificationType.APPOINTMENT_RESCHEDULED;
                 };
-        String title =
+        NotificationText text =
                 switch (scheduled.change()) {
-                    case BOOKED -> "Horário marcado";
-                    case CONFIRMED -> "Horário confirmado";
-                    case RESCHEDULED -> "Horário alterado";
-                };
-        String body =
-                switch (scheduled.change()) {
-                    case BOOKED -> "Seu horário %s foi marcado para %s.".formatted(place, when);
-                    case CONFIRMED -> "Seu horário %s está confirmado para %s.".formatted(place, when);
-                    case RESCHEDULED -> "Seu horário %s mudou para %s.".formatted(place, when);
+                    case BOOKED -> NotificationText.BOOKED;
+                    case CONFIRMED -> NotificationText.CONFIRMED;
+                    case RESCHEDULED -> NotificationText.RESCHEDULED;
                 };
         writer.write(new NewNotification(
                 scheduled.unitId(),
@@ -73,8 +66,8 @@ public class NotificationListener {
                 type,
                 scheduled.appointmentId(),
                 Long.toString(scheduled.version()),
-                title,
-                body,
+                text,
+                List.of(unit.name(), NotificationFormat.moment(scheduled.startsAt(), ZoneId.of(unit.timeZone()))),
                 scheduled.startsAt()));
     }
 
@@ -92,11 +85,8 @@ public class NotificationListener {
                 NotificationType.APPOINTMENT_CANCELLED,
                 released.appointmentId(),
                 "",
-                "Horário cancelado",
-                "Seu horário de %s na unidade %s foi cancelado."
-                        .formatted(
-                                NotificationTexts.moment(released.startsAt(), ZoneId.of(unit.timeZone())),
-                                unit.name()),
+                NotificationText.CANCELLED,
+                List.of(NotificationFormat.moment(released.startsAt(), ZoneId.of(unit.timeZone())), unit.name()),
                 released.startsAt()));
     }
 
@@ -113,12 +103,8 @@ public class NotificationListener {
                 NotificationType.PAYMENT_RECEIVED,
                 moved.sourceId(),
                 "",
-                deposit ? "Sinal recebido" : "Pagamento recebido",
-                "A unidade %s recebeu %s de %s."
-                        .formatted(
-                                unit(moved.unitId()).name(),
-                                deposit ? "seu sinal" : "seu pagamento",
-                                NotificationTexts.money(moved.amount())),
+                deposit ? NotificationText.DEPOSIT_RECEIVED : NotificationText.PAYMENT_RECEIVED,
+                List.of(unit(moved.unitId()).name(), NotificationFormat.money(moved.amount())),
                 null));
     }
 

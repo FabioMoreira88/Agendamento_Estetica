@@ -33,6 +33,7 @@ public final class ClientDtos {
             @Valid Address address,
             @Size(max = 2000) String preferences,
             @Size(max = 2000) @Schema(description = "Não registre dados de saúde") String notes,
+            @Schema(description = "Se aceitou receber avisos pelo WhatsApp") boolean whatsappNotices,
             @Schema(description = DUPLICATE_PHONE_HELP) boolean allowDuplicatePhone) {}
 
     @Schema(
@@ -53,6 +54,7 @@ public final class ClientDtos {
             @Valid @Schema(description = "Substitui o endereço inteiro") Address address,
             @Size(max = 2000) String preferences,
             @Size(max = 2000) @Schema(description = "Não registre dados de saúde") String notes,
+            @Schema(description = "Se aceitou receber avisos pelo WhatsApp") Boolean whatsappNotices,
             Boolean active,
             @Schema(description = DUPLICATE_PHONE_HELP) boolean allowDuplicatePhone) {}
 
@@ -77,6 +79,10 @@ public final class ClientDtos {
             Address address,
             String preferences,
             String notes,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "Se aceitou receber avisos pelo WhatsApp")
+                    boolean whatsappNotices,
             @Schema(description = "Quando a pessoa excluiu a conta do aplicativo e pediu a exclusão dos dados")
                     Instant deletionRequestedAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean active,

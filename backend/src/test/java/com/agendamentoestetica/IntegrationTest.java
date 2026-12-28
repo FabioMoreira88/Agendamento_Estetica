@@ -21,6 +21,11 @@ import org.springframework.context.annotation.Import;
             "SMTP_FROM=avisos@teste.local",
             "SMTP_AUTH=false",
             "SMTP_STARTTLS=false",
+            "WHATSAPP_PHONE_NUMBER_ID=" + WhatsAppStub.PHONE_NUMBER_ID,
+            "WHATSAPP_ACCOUNT_ID=" + WhatsAppStub.ACCOUNT_ID,
+            "WHATSAPP_TOKEN=" + WhatsAppStub.TOKEN,
+            "WHATSAPP_APP_SECRET=" + WhatsAppStub.APP_SECRET,
+            "WHATSAPP_VERIFY_TOKEN=" + WhatsAppStub.VERIFY_TOKEN,
             // Cada teste cria e envia os avisos quando precisa.
             "app.notifications.scheduled=false",
             "ADMIN_EMAIL=" + IntegrationTest.ADMIN_EMAIL,

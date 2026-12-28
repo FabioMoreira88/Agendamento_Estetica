@@ -26,7 +26,7 @@ test("cadastra um cliente, avisa sobre telefone repetido e registra um consentim
   await page.getByRole("main").getByRole("link", { name: "Clientes" }).click();
   await page.getByRole("button", { name: "Novo cliente" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(`Filha ${run}`);
-  await page.getByLabel("WhatsApp").fill(`119${run}`);
+  await page.getByLabel("WhatsApp", { exact: true }).fill(`119${run}`);
   await page.getByRole("button", { name: "Cadastrar cliente" }).click();
   await expect(page.getByText(`Este telefone já é de Lívia ${run}.`)).toBeVisible();
   await page.getByRole("button", { name: "Salvar mesmo assim" }).click();

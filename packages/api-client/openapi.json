@@ -1212,6 +1212,38 @@
         }
       }
     },
+    "/api/v1/whatsapp-texts/submission" : {
+      "post" : {
+        "tags" : [ "Avisos" ],
+        "summary" : "Enviar para aprovação os textos que a Meta ainda não conhece",
+        "operationId" : "submitWhatsAppTexts",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WhatsAppText"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/waitlist" : {
       "get" : {
         "tags" : [ "Lista de espera" ],
@@ -6000,6 +6032,38 @@
         }
       }
     },
+    "/api/v1/whatsapp-texts" : {
+      "get" : {
+        "tags" : [ "Avisos" ],
+        "summary" : "Ver a aprovação dos textos dos avisos na Meta",
+        "operationId" : "listWhatsAppTexts",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WhatsAppText"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/waitlist/matches" : {
       "get" : {
         "tags" : [ "Lista de espera" ],
@@ -9279,6 +9343,9 @@
           "emailEnabled" : {
             "type" : "boolean"
           },
+          "whatsappEnabled" : {
+            "type" : "boolean"
+          },
           "reminderHours" : {
             "type" : "integer",
             "format" : "int32",
@@ -9300,7 +9367,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "disabledTypes", "emailEnabled", "packageDays", "reminderHours" ]
+        "required" : [ "disabledTypes", "emailEnabled", "packageDays", "reminderHours", "whatsappEnabled" ]
       },
       "NotificationSetting" : {
         "type" : "object",
@@ -9314,6 +9381,13 @@
           "emailConfigured" : {
             "type" : "boolean",
             "description" : "Se o servidor tem um serviço de e-mail configurado"
+          },
+          "whatsappEnabled" : {
+            "type" : "boolean"
+          },
+          "whatsappConfigured" : {
+            "type" : "boolean",
+            "description" : "Se o servidor tem o WhatsApp configurado"
           },
           "reminderHours" : {
             "type" : "integer",
@@ -9333,7 +9407,7 @@
             }
           }
         },
-        "required" : [ "disabledTypes", "emailConfigured", "emailEnabled", "packageDays", "reminderHours", "unit" ]
+        "required" : [ "disabledTypes", "emailConfigured", "emailEnabled", "packageDays", "reminderHours", "unit", "whatsappConfigured", "whatsappEnabled" ]
       },
       "ChangePasswordRequest" : {
         "type" : "object",
@@ -9843,6 +9917,28 @@
           }
         },
         "required" : [ "endsAt", "price", "professional", "resources", "service", "startsAt" ]
+      },
+      "WhatsAppText" : {
+        "type" : "object",
+        "description" : "Um texto dos avisos e a situação dele na Meta",
+        "properties" : {
+          "title" : {
+            "type" : "string"
+          },
+          "example" : {
+            "type" : "string",
+            "description" : "Com valores de exemplo"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NOT_SENT", "IN_REVIEW", "APPROVED", "REJECTED", "PAUSED" ]
+          },
+          "marketing" : {
+            "type" : "boolean",
+            "description" : "Se a Meta o tratou como divulgação, que custa mais"
+          }
+        },
+        "required" : [ "example", "marketing", "status", "title" ]
       },
       "CreateWaitlistEntryRequest" : {
         "type" : "object",
@@ -10950,7 +11046,7 @@
           },
           "result" : {
             "type" : "string",
-            "enum" : [ "SENT", "ADDRESS_REJECTED", "NOT_AUTHENTICATED", "UNAVAILABLE", "INTERRUPTED" ]
+            "enum" : [ "SENT", "ADDRESS_REJECTED", "NOT_AUTHENTICATED", "ACCOUNT_REFUSED", "TEXT_NOT_APPROVED", "UNAVAILABLE", "INTERRUPTED" ]
           }
         },
         "required" : [ "attemptedAt", "result" ]
@@ -10960,7 +11056,7 @@
         "properties" : {
           "channel" : {
             "type" : "string",
-            "enum" : [ "EMAIL" ]
+            "enum" : [ "WHATSAPP", "EMAIL" ]
           },
           "status" : {
             "type" : "string",
@@ -10969,7 +11065,7 @@
           "skipReason" : {
             "type" : "string",
             "description" : "Só quando o aviso não foi enviado",
-            "enum" : [ "CHANNEL_OFF", "NO_ADDRESS", "SUPERSEDED", "EXPIRED" ]
+            "enum" : [ "CHANNEL_OFF", "OTHER_CHANNEL", "NO_ADDRESS", "SUPERSEDED", "EXPIRED" ]
           },
           "nextTryAt" : {
             "type" : "string",
@@ -10979,6 +11075,11 @@
           "finishedAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "deliveredAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Quando chegou ao aparelho. Só o WhatsApp informa"
           },
           "retryable" : {
             "type" : "boolean",
@@ -11396,6 +11497,10 @@
             "maxLength" : 2000,
             "minLength" : 0
           },
+          "whatsappNotices" : {
+            "type" : "boolean",
+            "description" : "Se aceitou receber avisos pelo WhatsApp"
+          },
           "allowDuplicatePhone" : {
             "type" : "boolean",
             "description" : "Sem isto, um telefone que já é de outro cliente é recusado com DUPLICATE_PHONE"
@@ -11439,6 +11544,10 @@
           "notes" : {
             "type" : "string"
           },
+          "whatsappNotices" : {
+            "type" : "boolean",
+            "description" : "Se aceitou receber avisos pelo WhatsApp"
+          },
           "deletionRequestedAt" : {
             "type" : "string",
             "format" : "date-time",
@@ -11460,7 +11569,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "active", "createdAt", "id", "name", "updatedAt", "version" ]
+        "required" : [ "active", "createdAt", "id", "name", "updatedAt", "version", "whatsappNotices" ]
       },
       "PayOutCreditRequest" : {
         "type" : "object",
@@ -12839,6 +12948,10 @@
             "description" : "Não registre dados de saúde",
             "maxLength" : 2000,
             "minLength" : 0
+          },
+          "whatsappNotices" : {
+            "type" : "boolean",
+            "description" : "Se aceitou receber avisos pelo WhatsApp"
           },
           "active" : {
             "type" : "boolean"

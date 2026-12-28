@@ -8,6 +8,7 @@ import com.agendamentoestetica.notifications.enums.DeliveryStatus;
 import com.agendamentoestetica.notifications.enums.NotificationType;
 import com.agendamentoestetica.notifications.enums.SkipReason;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.whatsapp.enums.TemplateStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -41,6 +42,7 @@ public final class NotificationDtos {
             @Schema(description = "Só quando o aviso não foi enviado") SkipReason skipReason,
             @Schema(description = "Próxima tentativa") Instant nextTryAt,
             Instant finishedAt,
+            @Schema(description = "Quando chegou ao aparelho. Só o WhatsApp informa") Instant deliveredAt,
             @Schema(requiredMode = REQUIRED, description = "Se uma pessoa autorizada pode pedir o reenvio")
                     boolean retryable,
             @Schema(requiredMode = REQUIRED) List<AttemptResponse> attempts) {}
@@ -56,6 +58,9 @@ public final class NotificationDtos {
             @Schema(requiredMode = REQUIRED) boolean emailEnabled,
             @Schema(requiredMode = REQUIRED, description = "Se o servidor tem um serviço de e-mail configurado")
                     boolean emailConfigured,
+            @Schema(requiredMode = REQUIRED) boolean whatsappEnabled,
+            @Schema(requiredMode = REQUIRED, description = "Se o servidor tem o WhatsApp configurado")
+                    boolean whatsappConfigured,
             @Schema(requiredMode = REQUIRED, description = "Horas entre o lembrete e o atendimento") int reminderHours,
             @Schema(requiredMode = REQUIRED, description = "Dias entre o aviso e o vencimento do pacote")
                     int packageDays,
@@ -64,7 +69,18 @@ public final class NotificationDtos {
     @Schema(name = "ChangeNotificationSettingRequest")
     public record SettingRequest(
             @NotNull Boolean emailEnabled,
+            @NotNull Boolean whatsappEnabled,
             @NotNull @Min(1) @Max(168) Integer reminderHours,
             @NotNull @Min(1) @Max(90) Integer packageDays,
             @NotNull Set<@NotNull NotificationType> disabledTypes) {}
+
+    @Schema(name = "WhatsAppText", description = "Um texto dos avisos e a situação dele na Meta")
+    public record TextResponse(
+            @Schema(requiredMode = REQUIRED) String title,
+            @Schema(requiredMode = REQUIRED, description = "Com valores de exemplo") String example,
+            @Schema(requiredMode = REQUIRED) TemplateStatus status,
+            @Schema(
+                            requiredMode = REQUIRED,
+                            description = "Se a Meta o tratou como divulgação, que custa mais")
+                    boolean marketing) {}
 }

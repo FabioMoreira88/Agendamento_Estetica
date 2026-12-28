@@ -97,6 +97,7 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
         path: { unitId: setting.unit.id },
         body: {
           emailEnabled: form.has("emailEnabled"),
+          whatsappEnabled: form.has("whatsappEnabled"),
           reminderHours: Number(text(form, "reminderHours")),
           packageDays: Number(text(form, "packageDays")),
           disabledTypes: TYPES.filter((type) => !enabled.has(type)),
@@ -125,6 +126,23 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
       <div>
         <div className="flex items-center gap-2">
           <Checkbox
+            id={`${id}-whatsapp`}
+            name="whatsappEnabled"
+            defaultChecked={setting.whatsappEnabled}
+            disabled={!setting.whatsappConfigured && !setting.whatsappEnabled}
+            aria-describedby={`${id}-whatsapp-hint`}
+          />
+          <Label htmlFor={`${id}-whatsapp`}>Enviar os avisos pelo WhatsApp</Label>
+        </div>
+        <p id={`${id}-whatsapp-hint`} className="mt-1 text-sm text-muted-foreground">
+          {setting.whatsappConfigured
+            ? "Vai para os clientes que aceitaram receber. A Meta cobra por mensagem."
+            : "O servidor ainda não tem o WhatsApp configurado."}
+        </p>
+      </div>
+      <div>
+        <div className="flex items-center gap-2">
+          <Checkbox
             id={`${id}-email`}
             name="emailEnabled"
             defaultChecked={setting.emailEnabled}
@@ -135,7 +153,7 @@ function SettingForm({ setting, onClose }: { setting: NotificationSetting; onClo
         </div>
         <p id={`${id}-email-hint`} className="mt-1 text-sm text-muted-foreground">
           {setting.emailConfigured
-            ? "Vai para os clientes que têm e-mail no cadastro."
+            ? "Vai para os clientes que têm e-mail no cadastro. Com os dois ligados, só sai por e-mail o que não sair pelo WhatsApp."
             : "O servidor ainda não tem um serviço de e-mail. Até lá, os avisos ficam só neste histórico."}
         </p>
       </div>

@@ -39,6 +39,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/docs", "/api/docs/**", "/api/swagger-ui/**").permitAll()
                         .requestMatchers(HttpMethod.POST, AuthController.PATH + "/*").permitAll()
+                        // Chamados por outros serviços. Cada um confere a assinatura de quem chama.
+                        .requestMatchers("/api/v1/webhooks/*").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.decoder(accessTokens.decoder()).jwtAuthenticationConverter(accessTokens))

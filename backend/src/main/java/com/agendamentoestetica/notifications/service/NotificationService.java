@@ -1,20 +1,22 @@
 package com.agendamentoestetica.notifications.service;
 
+import com.agendamentoestetica.audit.AuditEntry;
+import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.notifications.dto.NotificationDtos;
 import com.agendamentoestetica.notifications.entity.Notification;
 import com.agendamentoestetica.notifications.entity.NotificationDelivery;
+import com.agendamentoestetica.notifications.enums.SkipReason;
 import com.agendamentoestetica.notifications.mapper.NotificationMapper;
 import com.agendamentoestetica.notifications.repository.NotificationDeliveryRepository;
 import com.agendamentoestetica.notifications.repository.NotificationRepository;
 import com.agendamentoestetica.notifications.specification.NotificationFilter;
-import com.agendamentoestetica.audit.AuditEntry;
-import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.shared.CurrentUser;
 import com.agendamentoestetica.shared.UnitScope;
 import com.agendamentoestetica.shared.dto.PageResponse;
 import com.agendamentoestetica.shared.exception.ApiException;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -70,11 +72,14 @@ public class NotificationService {
         Instant now = Instant.now();
         List<NotificationDelivery> failed = deliveries.findByNotificationForChange(id).stream()
                 .filter(delivery -> NotificationMapper.isRetryable(delivery, notification, now))
+                .sorted(Comparator.comparing(NotificationDelivery::getChannel))
                 .toList();
         if (failed.isEmpty()) {
             throw ApiException.conflict("Só é possível reenviar um aviso que falhou e que ainda vale.");
         }
-        failed.forEach(delivery -> delivery.retry(now));
+        failed.getFirst().retry(now);
+        // Os outros continuam de reserva, para não saírem dois avisos iguais.
+        failed.stream().skip(1).forEach(delivery -> delivery.skip(SkipReason.OTHER_CHANNEL, now));
         deliveries.flush();
         audit.record(new AuditEntry(
                 "notification.retried", "notification", id, notification.getUnitId(), Map.of()));

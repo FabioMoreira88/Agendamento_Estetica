@@ -1,5 +1,6 @@
 package com.agendamentoestetica.notifications.entity;
 
+import com.agendamentoestetica.notifications.enums.NotificationText;
 import com.agendamentoestetica.notifications.enums.NotificationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,6 +44,13 @@ public class Notification {
     @Column(nullable = false)
     private String body;
 
+    /** Nulo nos avisos anteriores ao WhatsApp. */
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar")
+    private NotificationText text;
+
+    private String[] textValues;
+
     private Instant validUntil;
 
     @Column(nullable = false)
@@ -82,6 +90,14 @@ public class Notification {
 
     public String getBody() {
         return body;
+    }
+
+    public NotificationText getText() {
+        return text;
+    }
+
+    public List<String> getTextValues() {
+        return textValues == null ? List.of() : List.of(textValues);
     }
 
     public Instant getValidUntil() {

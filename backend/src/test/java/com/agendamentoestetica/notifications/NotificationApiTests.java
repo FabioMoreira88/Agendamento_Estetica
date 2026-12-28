@@ -339,7 +339,8 @@ class NotificationApiTests {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].emailEnabled").value(false))
                 .andExpect(jsonPath("$[0].reminderHours").value(24));
-        String body = "{'emailEnabled': false, 'reminderHours': 2, 'packageDays': 3, 'disabledTypes': []}";
+        String body = "{'emailEnabled': false, 'whatsappEnabled': false, 'reminderHours': 2, 'packageDays': 3, "
+                + "'disabledTypes': []}";
         send(put(SETTINGS + "/" + unit), body, stranger).andExpect(status().isNotFound());
         send(put(SETTINGS + "/" + unit), body.replace("2,", "0,"), ADMIN).andExpect(status().isBadRequest());
     }
@@ -357,8 +358,9 @@ class NotificationApiTests {
     private ResultActions configure(boolean email, int hours, int days, String disabled) throws Exception {
         return send(
                 put(SETTINGS + "/" + unit),
-                "{'emailEnabled': %s, 'reminderHours': %d, 'packageDays': %d, 'disabledTypes': [%s]}"
-                        .formatted(email, hours, days, disabled),
+                """
+                {'emailEnabled': %s, 'whatsappEnabled': false, 'reminderHours': %d, 'packageDays': %d,
+                    'disabledTypes': [%s]}""".formatted(email, hours, days, disabled),
                 ADMIN);
     }
 

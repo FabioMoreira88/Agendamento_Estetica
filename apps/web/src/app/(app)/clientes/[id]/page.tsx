@@ -100,6 +100,7 @@ function ClientDetails({ id }: { id: string }) {
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Detail label="Telefone" value={data.phone} />
             <Detail label="WhatsApp" value={data.whatsapp} />
+            <Detail label="Avisos pelo WhatsApp" value={data.whatsappNotices ? "Aceita receber" : "Não aceitou"} />
             <Detail label="E-mail" value={data.email} />
             <Detail label="Data de nascimento" value={data.birthDate && formatPlainDate(data.birthDate)} />
             <Detail label="CPF" value={data.cpf && formatCpf(data.cpf)} />

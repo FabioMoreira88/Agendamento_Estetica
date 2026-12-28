@@ -1,5 +1,6 @@
 package com.agendamentoestetica.notifications.entity;
 
+import com.agendamentoestetica.notifications.enums.Channel;
 import com.agendamentoestetica.notifications.enums.NotificationType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -26,6 +27,8 @@ public class NotificationSetting {
 
     private boolean emailEnabled;
 
+    private boolean whatsappEnabled;
+
     private int reminderHours = DEFAULT_REMINDER_HOURS;
 
     private int packageDays = DEFAULT_PACKAGE_DAYS;
@@ -38,13 +41,19 @@ public class NotificationSetting {
 
     protected NotificationSetting() {}
 
-    /** Os valores iniciais. O envio por e-mail só começa quando alguém o liga. */
+    /** Os valores iniciais. O envio só começa quando alguém liga um canal. */
     public NotificationSetting(UUID unitId) {
         this.unitId = unitId;
     }
 
-    public void update(boolean emailEnabled, int reminderHours, int packageDays, Set<NotificationType> disabledTypes) {
+    public void update(
+            boolean emailEnabled,
+            boolean whatsappEnabled,
+            int reminderHours,
+            int packageDays,
+            Set<NotificationType> disabledTypes) {
         this.emailEnabled = emailEnabled;
+        this.whatsappEnabled = whatsappEnabled;
         this.reminderHours = reminderHours;
         this.packageDays = packageDays;
         this.disabledTypes.retainAll(disabledTypes);
@@ -59,8 +68,11 @@ public class NotificationSetting {
         return unitId;
     }
 
-    public boolean isEmailEnabled() {
-        return emailEnabled;
+    public boolean isEnabled(Channel channel) {
+        return switch (channel) {
+            case EMAIL -> emailEnabled;
+            case WHATSAPP -> whatsappEnabled;
+        };
     }
 
     public int getReminderHours() {

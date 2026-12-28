@@ -13,4 +13,5 @@ public record ClientDetails(
         LocalDate birthDate,
         Address address,
         String preferences,
-        String notes) {}
+        String notes,
+        boolean whatsappNotices) {}

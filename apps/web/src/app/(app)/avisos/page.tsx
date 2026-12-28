@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { can } from "@/lib/access";
+import { can, canEverywhere } from "@/lib/access";
 import {
   DELIVERY_STATUS_LABELS,
   NOTIFICATION_LABELS,
@@ -20,6 +20,7 @@ import {
 } from "@/lib/notifications";
 import { usePage } from "@/lib/use-page";
 import { SettingsDialog } from "./settings-dialog";
+import { WhatsAppTextsDialog } from "./whatsapp-texts-dialog";
 
 const TYPES = Object.entries(NOTIFICATION_LABELS).map(([id, name]) => ({ id, name }));
 const STATUSES = Object.entries(DELIVERY_STATUS_LABELS)
@@ -44,6 +45,7 @@ function Notifications() {
     to: string;
   }>({ from: "", to: "" });
   const [configuring, setConfiguring] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [page, setPage] = usePage(unit?.id);
   const change = (update: Partial<typeof filters>) => {
     setFilters({ ...filters, ...update });
@@ -70,11 +72,18 @@ function Notifications() {
         title="Avisos"
         description="Cada aviso é criado sozinho, uma vez só, quando algo acontece com um cliente."
       >
-        {can(profile, "notification:manage") && (
-          <Button variant="outline" onClick={() => setConfiguring(true)}>
-            Configurar avisos
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {canEverywhere(profile, "notification:manage") && (
+            <Button variant="outline" onClick={() => setReviewing(true)}>
+              Textos do WhatsApp
+            </Button>
+          )}
+          {can(profile, "notification:manage") && (
+            <Button variant="outline" onClick={() => setConfiguring(true)}>
+              Configurar avisos
+            </Button>
+          )}
+        </div>
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <OptionFilter
@@ -131,6 +140,7 @@ function Notifications() {
           <Pagination {...notifications.data} onChange={setPage} />
         </div>
       )}
+      {reviewing && <WhatsAppTextsDialog onClose={() => setReviewing(false)} />}
       {configuring && <SettingsDialog onClose={() => setConfiguring(false)} />}
     </>
   );

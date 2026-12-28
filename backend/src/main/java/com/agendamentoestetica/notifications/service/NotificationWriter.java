@@ -1,5 +1,7 @@
 package com.agendamentoestetica.notifications.service;
 
+import com.agendamentoestetica.client.ClientDirectory;
+import com.agendamentoestetica.client.ClientSummary;
 import com.agendamentoestetica.notifications.channel.NotificationChannel;
 import com.agendamentoestetica.notifications.dto.NewNotification;
 import com.agendamentoestetica.notifications.entity.NotificationSetting;
@@ -9,10 +11,9 @@ import com.agendamentoestetica.notifications.enums.NotificationType;
 import com.agendamentoestetica.notifications.enums.SkipReason;
 import com.agendamentoestetica.notifications.repository.NotificationDeliveryRepository;
 import com.agendamentoestetica.notifications.repository.NotificationSettingRepository;
-import com.agendamentoestetica.client.ClientDirectory;
-import com.agendamentoestetica.client.ClientSummary;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -39,7 +40,9 @@ public class NotificationWriter {
             JdbcClient jdbc) {
         this.settings = settings;
         this.deliveries = deliveries;
-        this.channels = channels;
+        this.channels = channels.stream()
+                .sorted(Comparator.comparing(NotificationChannel::channel))
+                .toList();
         this.clients = clients;
         this.jdbc = jdbc;
     }
@@ -61,9 +64,9 @@ public class NotificationWriter {
         // Uma repetição não pode falhar, porque desfaria também o agendamento ou o pagamento que a causou.
         int written = jdbc.sql("""
                         INSERT INTO notification (id, unit_id, client_id, type, subject_id, unique_key, title, body,
-                            valid_until, created_at)
+                            text, text_values, valid_until, created_at)
                         VALUES (:id, :unitId, :clientId, :type, :subjectId, :uniqueKey, :title, :body,
-                            CAST(:validUntil AS timestamptz), :now)
+                            :text, CAST(:textValues AS text[]), CAST(:validUntil AS timestamptz), :now)
                         ON CONFLICT (unique_key) DO NOTHING""")
                 .param("id", id)
                 .param("unitId", notification.unitId())
@@ -71,8 +74,10 @@ public class NotificationWriter {
                 .param("type", notification.type().name())
                 .param("subjectId", notification.subjectId())
                 .param("uniqueKey", notification.uniqueKey())
-                .param("title", notification.title())
-                .param("body", notification.body())
+                .param("title", notification.text().title())
+                .param("body", notification.text().body(notification.values()))
+                .param("text", notification.text().name())
+                .param("textValues", notification.values().toArray(String[]::new))
                 .param(
                         "validUntil",
                         notification.validUntil() == null ? null : Timestamp.from(notification.validUntil()))
@@ -81,23 +86,32 @@ public class NotificationWriter {
         if (written == 0) {
             return;
         }
-        for (NotificationChannel channel : channels) {
+        boolean taken = false;
+        for (NotificationChannel channel : channelsFor(setting)) {
             SkipReason skipReason = skipReason(channel, setting, client);
-            boolean skipped = skipReason != null;
-            jdbc.sql("""
-                            INSERT INTO notification_delivery (id, notification_id, channel, status, skip_reason,
-                                tries, next_try_at, finished_at)
-                            VALUES (:id, :notificationId, :channel, :status, :skipReason, 0,
-                                CAST(:nextTryAt AS timestamptz), CAST(:finishedAt AS timestamptz))""")
-                    .param("id", UUID.randomUUID())
-                    .param("notificationId", id)
-                    .param("channel", channel.channel().name())
-                    .param("status", (skipped ? DeliveryStatus.SKIPPED : DeliveryStatus.PENDING).name())
-                    .param("skipReason", skipped ? skipReason.name() : null)
-                    .param("nextTryAt", skipped ? null : now)
-                    .param("finishedAt", skipped ? now : null)
-                    .update();
+            if (skipReason == null && taken) {
+                skipReason = SkipReason.OTHER_CHANNEL;
+            }
+            taken |= skipReason == null;
+            insertDelivery(id, channel.channel(), skipReason, now);
         }
+    }
+
+    private void insertDelivery(UUID notificationId, Channel channel, SkipReason skipReason, Timestamp now) {
+        boolean skipped = skipReason != null;
+        jdbc.sql("""
+                        INSERT INTO notification_delivery (id, notification_id, channel, status, skip_reason,
+                            tries, next_try_at, finished_at)
+                        VALUES (:id, :notificationId, :channel, :status, :skipReason, 0,
+                            CAST(:nextTryAt AS timestamptz), CAST(:finishedAt AS timestamptz))""")
+                .param("id", UUID.randomUUID())
+                .param("notificationId", notificationId)
+                .param("channel", channel.name())
+                .param("status", (skipped ? DeliveryStatus.SKIPPED : DeliveryStatus.PENDING).name())
+                .param("skipReason", skipped ? skipReason.name() : null)
+                .param("nextTryAt", skipped ? null : now)
+                .param("finishedAt", skipped ? now : null)
+                .update();
     }
 
     /** Desiste do que ainda não saiu sobre um assunto, porque já não vale. */
@@ -105,14 +119,21 @@ public class NotificationWriter {
     public void supersede(UUID subjectId, Set<NotificationType> types) {
         Instant now = Instant.now();
         deliveries
-                .findPendingForChange(subjectId, types)
+                .findOpenForChange(subjectId, types)
                 .forEach(delivery -> delivery.skip(SkipReason.SUPERSEDED, now));
+    }
+
+    /** Os ligados na unidade. Com todos desligados fica o último, para o histórico mostrar por que nada saiu. */
+    private List<NotificationChannel> channelsFor(NotificationSetting setting) {
+        List<NotificationChannel> enabled = channels.stream()
+                .filter(channel -> setting.isEnabled(channel.channel()))
+                .toList();
+        return enabled.isEmpty() ? List.of(channels.getLast()) : enabled;
     }
 
     private static SkipReason skipReason(
             NotificationChannel channel, NotificationSetting setting, ClientSummary client) {
-        boolean enabled = channel.channel() == Channel.EMAIL && setting.isEmailEnabled();
-        if (!enabled || !channel.isConfigured()) {
+        if (!setting.isEnabled(channel.channel()) || !channel.isConfigured()) {
             return SkipReason.CHANNEL_OFF;
         }
         return channel.addressOf(client).isEmpty() ? SkipReason.NO_ADDRESS : null;

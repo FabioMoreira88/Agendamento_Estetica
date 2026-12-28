@@ -34,6 +34,7 @@ public final class ClientMapper {
                 details.address(),
                 details.preferences(),
                 details.notes(),
+                details.whatsappNotices(),
                 client.getDeletionRequestedAt(),
                 client.isActive(),
                 client.getVersion(),
@@ -53,6 +54,7 @@ public final class ClientMapper {
         state.put("address", details.address());
         state.put("preferences", details.preferences());
         state.put("notes", details.notes());
+        state.put("whatsappNotices", details.whatsappNotices());
         return state;
     }
 }

@@ -47,6 +47,9 @@ public class Client extends BaseEntity {
     private String notes;
 
     @Column(nullable = false)
+    private boolean whatsappNotices;
+
+    @Column(nullable = false)
     private boolean active = true;
 
     private Instant deletionRequestedAt;
@@ -69,10 +72,12 @@ public class Client extends BaseEntity {
         address = details.address();
         preferences = details.preferences();
         notes = details.notes();
+        whatsappNotices = details.whatsappNotices();
     }
 
     public ClientDetails getDetails() {
-        return new ClientDetails(name, cpf, phone, whatsapp, email, birthDate, address, preferences, notes);
+        return new ClientDetails(
+                name, cpf, phone, whatsapp, email, birthDate, address, preferences, notes, whatsappNotices);
     }
 
     /** Marca o cadastro para a gerência decidir o que precisa ser guardado. */
@@ -82,8 +87,13 @@ public class Client extends BaseEntity {
 
     /** Apaga todos os dados pessoais. Só para cadastros sem nenhum registro. */
     public void erase() {
-        update(new ClientDetails("Cadastro excluído", null, null, null, null, null, null, null, null));
+        update(new ClientDetails("Cadastro excluído", null, null, null, null, null, null, null, null, false));
         active = false;
+    }
+
+    /** A pessoa pediu para não receber mais. */
+    public void refuseWhatsapp() {
+        whatsappNotices = false;
     }
 
     public Instant getDeletionRequestedAt() {

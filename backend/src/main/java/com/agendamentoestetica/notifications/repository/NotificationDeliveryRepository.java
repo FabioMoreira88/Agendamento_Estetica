@@ -35,11 +35,12 @@ public interface NotificationDeliveryRepository extends JpaRepository<Notificati
     @Query("select d from NotificationDelivery d where d.notificationId = :notificationId order by d.id")
     List<NotificationDelivery> findByNotificationForChange(UUID notificationId);
 
+    /** Os que esperam a vez e os que ainda podem entrar no lugar de outro canal. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select d from NotificationDelivery d
-            where d.status = PENDING and d.notificationId in (
+            where (d.status = PENDING or d.skipReason = OTHER_CHANNEL) and d.notificationId in (
                 select n.id from Notification n where n.subjectId = :subjectId and n.type in :types)
             order by d.id""")
-    List<NotificationDelivery> findPendingForChange(UUID subjectId, Collection<NotificationType> types);
+    List<NotificationDelivery> findOpenForChange(UUID subjectId, Collection<NotificationType> types);
 }

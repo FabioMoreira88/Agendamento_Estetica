@@ -68,7 +68,9 @@ public class DeliveryDispatcher {
                                 .name(),
                         client.name(),
                         notification.getTitle(),
-                        notification.getBody()));
+                        notification.getBody(),
+                        notification.getText(),
+                        notification.getTextValues()));
         queue.finish(deliveryId, result);
     }
 }
