@@ -27,8 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ProfessionalDirectoryService implements ProfessionalDirectory {
 
-    private static final UnitScope EVERYWHERE = new UnitScope(true, Set.of());
-
     private final ProfessionalRepository professionals;
     private final ScheduleBlockRepository blocks;
 
@@ -58,7 +56,7 @@ public class ProfessionalDirectoryService implements ProfessionalDirectory {
     public List<BookableProfessional> findBookable(UUID unitId) {
         return professionals
                 .findAll(
-                        new ProfessionalFilter(null, unitId, null, true).toSpecification(EVERYWHERE),
+                        new ProfessionalFilter(null, unitId, null, true).toSpecification(UnitScope.EVERYWHERE),
                         Sort.by("name", "id"))
                 .stream()
                 .map(professional -> new BookableProfessional(
@@ -72,7 +70,8 @@ public class ProfessionalDirectoryService implements ProfessionalDirectory {
     @Override
     public List<BlockedTime> findBlocks(UUID unitId, Instant from, Instant to) {
         return blocks
-                .findAll(new ScheduleBlockFilter(unitId, null, Set.of(), from, to).toSpecification(EVERYWHERE))
+                .findAll(new ScheduleBlockFilter(unitId, null, Set.of(), from, to)
+                        .toSpecification(UnitScope.EVERYWHERE))
                 .stream()
                 .map(block -> new BlockedTime(block.getProfessionalId(), block.getStartsAt(), block.getEndsAt()))
                 .toList();

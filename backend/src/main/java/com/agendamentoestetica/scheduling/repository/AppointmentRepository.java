@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,6 +51,12 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID>,
             where a.clientId = :clientId and i.professionalId = :professionalId
               and a.status not in (CANCELLED, NO_SHOW)""")
     List<UUID> findUnitsWhereAttends(UUID clientId, UUID professionalId);
+
+    @Query("""
+            select distinct a.clientId from Appointment a join a.items i
+            where i.professionalId = :professionalId and a.status not in (CANCELLED, NO_SHOW)
+              and (:everywhere = true or a.unitId in :unitIds)""")
+    Set<UUID> findClientsOf(UUID professionalId, boolean everywhere, Collection<UUID> unitIds);
 
     @Query("""
             select new com.agendamentoestetica.scheduling.dto.BookedStart(a.startsAt, a.status)

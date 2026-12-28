@@ -15,6 +15,7 @@ export type PermissionCode =
   | "professional:read"
   | "professional:manage"
   | "schedule-block:manage"
+  | "schedule-block:own"
   | "appointment:read"
   | "appointment:manage"
   | "appointment:own"

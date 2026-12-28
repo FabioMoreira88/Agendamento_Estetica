@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -65,10 +66,12 @@ public class ScheduleBlockService {
     @Transactional(readOnly = true)
     public PageResponse<ScheduleBlockDtos.Response> list(
             UUID unitId, UUID professionalId, Instant from, Instant to, int page, int size) {
-        UnitScope scope = CurrentUser.requireScope(ProfessionalPermissions.READ);
+        Optional<Professional> own = access.findOwn().filter(found -> found.getId().equals(professionalId));
+        UnitScope scope =
+                own.isPresent() ? UnitScope.EVERYWHERE : CurrentUser.requireScope(ProfessionalPermissions.READ);
         Set<UUID> professionalUnits = professionalId == null
                 ? Set.of()
-                : access.require(professionalId, ProfessionalPermissions.READ)
+                : own.orElseGet(() -> access.require(professionalId, ProfessionalPermissions.READ))
                         .getDetails()
                         .unitIds();
         Page<ScheduleBlock> found = blocks.findAll(
@@ -95,7 +98,9 @@ public class ScheduleBlockService {
     @Transactional
     public ScheduleBlockDtos.Response create(ScheduleBlockDtos.CreateRequest request) {
         UUID unitId = request.unitId();
-        ProfessionalAccess.requireUnits(ProfessionalPermissions.MANAGE_BLOCKS, Set.of(unitId));
+        if (!canBlock(unitId, request.professionalId())) {
+            throw ApiException.forbidden("Você não tem permissão para bloquear esta agenda.");
+        }
         UnitSummary unit = units.findByIds(List.of(unitId)).stream()
                 .filter(UnitSummary::active)
                 .findFirst()
@@ -135,13 +140,22 @@ public class ScheduleBlockService {
 
     @Transactional
     public void delete(UUID id) {
-        UnitScope scope = CurrentUser.requireScope(ProfessionalPermissions.MANAGE_BLOCKS);
         ScheduleBlock block = blocks.findById(id)
-                .filter(found -> scope.includes(found.getUnitId()))
+                .filter(found -> canBlock(found.getUnitId(), found.getProfessionalId()))
                 .orElseThrow(() -> ApiException.notFound("Bloqueio não encontrado."));
         UnitSummary unit = units.findByIds(List.of(block.getUnitId())).getFirst();
         blocks.delete(block);
         record("block_deleted", block, ZoneId.of(unit.timeZone()));
+    }
+
+    /** @param professionalId nulo para a unidade inteira, que o profissional não fecha */
+    private boolean canBlock(UUID unitId, UUID professionalId) {
+        if (CurrentUser.scopeOf(ProfessionalPermissions.MANAGE_BLOCKS).includes(unitId)) {
+            return true;
+        }
+        return professionalId != null
+                && CurrentUser.scopeOf(ProfessionalPermissions.OWN_BLOCKS).includes(unitId)
+                && access.findOwn().map(Professional::getId).filter(professionalId::equals).isPresent();
     }
 
     /**

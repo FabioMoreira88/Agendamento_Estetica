@@ -449,6 +449,38 @@ class AppointmentApiTests {
                 .andExpect(jsonPath("$[0].appointments").value(1));
     }
 
+    @Test
+    void professionalSeesOnlyTheirOwnClients() throws Exception {
+        String own = "appointment:own@" + unit;
+        String userId = create(
+                "/api/v1/users",
+                "{'name': 'Gabi', 'email': '%s@teste.local', 'roles': [{'role': 'PROFESSIONAL', 'unitId': '%s'}]}"
+                        .formatted(UUID.randomUUID(), unit));
+        String gabi = createProfessional("Gabi", userId, massage);
+        create(APPOINTMENTS, booking(client, "09:00", item(massage, gabi)));
+        create(APPOINTMENTS, booking(client, "10:00", item(massage, gabi)));
+        create(APPOINTMENTS, booking(createClient("Hugo"), "09:00", item(massage, ana)));
+        String cancelled = create(APPOINTMENTS, booking(createClient("Igor"), "11:00", item(massage, gabi)));
+        changeStatus(cancelled, 0, "CANCELLED", "x", ADMIN).andExpect(status().isOk());
+        String clients = "/api/v1/me/clients";
+        send(get("/api/v1/me/professional"), own).andExpect(status().isNotFound());
+        send(get(clients), own).andExpect(status().isForbidden());
+
+        actorId = userId;
+        send(get("/api/v1/me/professional"), own)
+                .andExpect(jsonPath("$.id").value(gabi))
+                .andExpect(jsonPath("$.units[0].id").value(unit));
+        send(get(clients), own)
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(client))
+                .andExpect(jsonPath("$.items[0].phone").doesNotHaveJsonPath());
+        send(get(clients).param("search", "clá"), own).andExpect(jsonPath("$.totalItems").value(1));
+        send(get(clients).param("search", "Hugo"), own).andExpect(jsonPath("$.totalItems").value(0));
+        // Em outra unidade, a permissão não alcança os atendimentos desta.
+        send(get(clients), "appointment:own@" + createUnit()).andExpect(jsonPath("$.totalItems").value(0));
+        send(get(clients), "client:read").andExpect(status().isForbidden());
+    }
+
     private MockHttpServletRequestBuilder calendar(String path, String from, String to) {
         return get("/api/v1/calendar" + path).param("unitId", unit).param("from", from).param("to", to);
     }

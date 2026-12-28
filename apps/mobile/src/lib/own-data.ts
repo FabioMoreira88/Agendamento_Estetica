@@ -9,11 +9,11 @@ import {
 } from "@agendamento-estetica/api-client";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
-const PAGE_SIZE = 20;
+export const PAGE_SIZE = 20;
 
 type Page<T> = { items: T[]; page: number; totalPages: number };
 
-const nextPage = <T>({ page, totalPages }: Page<T>) => (page + 1 < totalPages ? page + 1 : undefined);
+export const nextPage = <T>({ page, totalPages }: Page<T>) => (page + 1 < totalPages ? page + 1 : undefined);
 
 /** Agendar, remarcar e cancelar mudam os horários e os sinais, então as telas releem os dois. */
 export const APPOINTMENTS_KEY = ["appointments"];

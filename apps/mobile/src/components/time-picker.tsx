@@ -1,20 +1,19 @@
 import type { AvailableSlot, OnlineService, OnlineUnit } from "@agendamento-estetica/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { addDays, byPeriod, slotsQuery, todayIn, type Wish } from "@/lib/booking";
-import { capitalize, dayParts, formatDay, formatTime } from "@/lib/format";
+import { capitalize, formatDay, formatTime } from "@/lib/format";
 import { colors, radius, TOUCH } from "@/theme";
 import { Button } from "./button";
 import { Choice } from "./choice";
+import { DayStrip } from "./day-strip";
 import { FormError, Loaded, Notice } from "./feedback";
 import { Text } from "./text";
 
 const ANYONE = "qualquer";
 /** Quantos dias procurar de uma vez pelo próximo horário livre. */
 const SEARCH_DAYS = 14;
-const DAY_WIDTH = 62;
-const DAY_GAP = 8;
 
 /** Escolha de quem atende, do dia e do horário. */
 export function TimePicker({
@@ -122,59 +121,9 @@ export function TimePicker({
   );
 }
 
-function DayStrip({ days, value, onChange }: { days: string[]; value: string; onChange: (day: string) => void }) {
-  return (
-    <FlatList
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      data={days}
-      keyExtractor={(day) => day}
-      initialScrollIndex={Math.max(0, days.indexOf(value) - 2)}
-      getItemLayout={(_, index) => ({ length: DAY_WIDTH + DAY_GAP, offset: (DAY_WIDTH + DAY_GAP) * index, index })}
-      renderItem={({ item }) => {
-        const { weekday, day, month } = dayParts(item);
-        const selected = item === value;
-        const ink = selected ? styles.selectedText : undefined;
-        return (
-          <Pressable
-            accessibilityRole="radio"
-            accessibilityLabel={formatDay(item)}
-            accessibilityState={{ checked: selected }}
-            aria-checked={selected}
-            onPress={() => onChange(item)}
-            style={[styles.day, selected && styles.selected]}
-          >
-            <Text variant="small" style={ink}>
-              {weekday}
-            </Text>
-            <Text variant="heading" accessibilityRole="none" style={ink}>
-              {day}
-            </Text>
-            <Text variant="small" style={ink}>
-              {month}
-            </Text>
-          </Pressable>
-        );
-      }}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
   box: { gap: 24 },
   group: { gap: 10 },
-  day: {
-    width: DAY_WIDTH,
-    marginRight: DAY_GAP,
-    paddingVertical: 8,
-    alignItems: "center",
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.input,
-    backgroundColor: colors.card,
-  },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  selectedText: { color: colors.onPrimary },
   slots: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   slot: {
     minHeight: TOUCH,

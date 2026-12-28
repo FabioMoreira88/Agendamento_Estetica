@@ -8,7 +8,7 @@ export default function ClientLayout() {
   return (
     <BookingDraftProvider>
       <Stack screenOptions={headerOptions}>
-        <Stack.Screen name="(abas)" options={{ headerShown: false }} />
+        <Stack.Screen name="(abas)" options={{ headerShown: false, title: "Início" }} />
         <Stack.Screen name="agendar/index" options={{ title: "Escolha os serviços" }} />
         <Stack.Screen name="agendar/horario" options={{ title: "Escolha o horário" }} />
         <Stack.Screen name="agendar/confirmar" options={{ title: "Confira o pedido" }} />

@@ -12,6 +12,7 @@ export function Confirm({
   title,
   message,
   action,
+  variant = "danger",
   busy,
   error,
   onConfirm,
@@ -22,6 +23,7 @@ export function Confirm({
   title: string;
   message: string;
   action: string;
+  variant?: "danger" | "primary";
   busy: boolean;
   error: unknown;
   onConfirm: () => void;
@@ -37,7 +39,7 @@ export function Confirm({
         <Text>{message}</Text>
         {children}
         <FormError error={error} />
-        <Button variant="danger" busy={busy} onPress={onConfirm}>
+        <Button variant={variant} busy={busy} onPress={onConfirm}>
           {action}
         </Button>
         <Button variant="outline" disabled={busy} onPress={onClose}>

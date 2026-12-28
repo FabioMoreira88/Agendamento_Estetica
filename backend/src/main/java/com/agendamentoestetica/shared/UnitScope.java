@@ -11,6 +11,8 @@ import java.util.UUID;
  */
 public record UnitScope(boolean everywhere, Set<UUID> unitIds) {
 
+    public static final UnitScope EVERYWHERE = new UnitScope(true, Set.of());
+
     public boolean isEmpty() {
         return !everywhere && unitIds.isEmpty();
     }

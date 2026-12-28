@@ -1,6 +1,13 @@
-import { getProfile, type Profile, type TokenResponse } from "@agendamento-estetica/api-client";
+import {
+  getMyProfessional,
+  getProfile,
+  type OwnProfessional,
+  type Profile,
+  type TokenResponse,
+} from "@agendamento-estetica/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
+import { toProblem } from "@/lib/problem";
 import { endSession, refreshSession, startSession, watchSession } from "@/lib/session";
 
 type Status = "loading" | "offline" | "out" | "in";
@@ -10,6 +17,8 @@ type Session = {
   profile: Profile | undefined;
   /** Se a pessoa usa a área do cliente. */
   isClient: boolean;
+  /** O cadastro de quem atende, ou nulo quando a pessoa não é um profissional. */
+  professional: OwnProfessional | null;
   enter: (tokens: TokenResponse) => Promise<void>;
   leave: () => Promise<void>;
   retry: () => void;
@@ -59,12 +68,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     enabled: active === true,
   });
 
+  const isClient = profile.data?.access.some(({ role }) => role === "CLIENT") ?? false;
+  const professional = useQuery({
+    queryKey: ["professional"],
+    queryFn: loadProfessional,
+    enabled: active === true && !!profile.data && !isClient,
+  });
+  const area = isClient || professional.data !== undefined;
+
   const status: Status =
     active === false
       ? "out"
-      : offline || (profile.isError && !profile.data)
+      : offline || (profile.isError && !profile.data) || (professional.isError && !area)
         ? "offline"
-        : active && profile.data
+        : active && profile.data && area
           ? "in"
           : "loading";
 
@@ -73,7 +90,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       value={{
         status,
         profile: active ? profile.data : undefined,
-        isClient: profile.data?.access.some(({ role }) => role === "CLIENT") ?? false,
+        isClient,
+        professional: professional.data ?? null,
         enter: async (tokens) => {
           queryClient.clear();
           await startSession(tokens);
@@ -86,12 +104,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         },
         retry: () => {
           setOffline(false);
-          if (active) profile.refetch();
-          else setAttempt((previous) => previous + 1);
+          if (active) {
+            profile.refetch();
+            if (professional.isError) professional.refetch();
+          } else setAttempt((previous) => previous + 1);
         },
       }}
     >
       {children}
     </SessionContext>
   );
+}
+
+async function loadProfessional(): Promise<OwnProfessional | null> {
+  try {
+    return (await getMyProfessional({ throwOnError: true })).data;
+  } catch (error) {
+    if (toProblem(error).status === 404) return null;
+    throw error;
+  }
 }
