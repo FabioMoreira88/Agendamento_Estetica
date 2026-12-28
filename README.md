@@ -33,7 +33,7 @@ Com o sistema no ar, execute `pnpm install` e `pnpm dev:mobile` e leia o QR code
 
 ## Desenvolver
 
-Requer Java 21, Node.js 24 e Docker. O pnpm é ativado com `corepack enable`.
+Requer Java 21, Node.js 24 e Docker. O pnpm é ativado com `corepack enable`, que o Node.js 26 não traz mais.
 
 ```sh
 docker compose up -d                 # só PostgreSQL e Redis

@@ -20,6 +20,7 @@ public enum ErrorCode {
     CLIENT_BUSY(HttpStatus.CONFLICT),
     TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS),
     EMAIL_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
+    POSTAL_CODE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final HttpStatus status;

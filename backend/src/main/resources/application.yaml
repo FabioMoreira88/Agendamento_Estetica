@@ -78,6 +78,9 @@ app:
   push:
     api-url: https://exp.host/--/api/v2/push
     access-token: ${EXPO_ACCESS_TOKEN:}
+  postal-code:
+    api-url: https://viacep.com.br/ws
+    cache-ttl: 30d
 
 server:
   # Usa o endereço do cliente informado pelo Nginx.

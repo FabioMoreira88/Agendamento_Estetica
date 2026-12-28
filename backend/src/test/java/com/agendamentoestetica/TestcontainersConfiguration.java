@@ -49,6 +49,16 @@ public class TestcontainersConfiguration {
         return registry -> registry.add("app.push.api-url", expo::url);
     }
 
+    @Bean(destroyMethod = "stop")
+    ViaCepStub viaCepServer() throws IOException {
+        return new ViaCepStub();
+    }
+
+    @Bean
+    DynamicPropertyRegistrar viaCepUrl(ViaCepStub viaCepServer) {
+        return registry -> registry.add("app.postal-code.api-url", viaCepServer::url);
+    }
+
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {
