@@ -19,6 +19,7 @@ import { describePayment } from "@/lib/sales";
 
 export function RefundDialog({ sale, payment, onClose }: { sale: Sale; payment: Payment; onClose: () => void }) {
   const queryClient = useQueryClient();
+  const returnsAsCredit = payment.method === "DEPOSIT" || payment.method === "CLIENT_CREDIT";
   // O mesmo código em cada tentativa deste diálogo impede o estorno em dobro.
   const [requestId] = useState(() => crypto.randomUUID());
   const mutation = useMutation({
@@ -32,7 +33,10 @@ export function RefundDialog({ sale, payment, onClose }: { sale: Sale; payment: 
       toast.success("Estorno registrado");
       onClose();
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["sales"] }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["credit"] });
+      return queryClient.invalidateQueries({ queryKey: ["sales"] });
+    },
   });
 
   return (
@@ -43,8 +47,10 @@ export function RefundDialog({ sale, payment, onClose }: { sale: Sale; payment: 
             Estornar {formatMoney(payment.amount)} em {describePayment(payment)}?
           </DialogTitle>
           <DialogDescription>
-            O sistema só registra o estorno. Devolva o dinheiro ou cancele a venda na maquininha. O valor volta a ficar
-            em aberto na conta, e o registro não pode ser desfeito.
+            {returnsAsCredit
+              ? "O valor volta para o crédito do cliente. "
+              : "O sistema só registra o estorno. Devolva o dinheiro ou cancele a venda na maquininha. "}
+            A conta volta a ficar em aberto nesse valor, e o registro não pode ser desfeito.
           </DialogDescription>
         </DialogHeader>
         <form

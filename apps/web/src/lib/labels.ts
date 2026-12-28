@@ -1,4 +1,4 @@
-import type { Appointment, ConsentTerm, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type { Appointment, AppointmentEvent, ClientCreditEntry, ConsentTerm, Deposit, HealthRecordVersion, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -81,9 +81,37 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   CREDIT_CARD: "Cartão de crédito",
   BANK_TRANSFER: "Transferência",
   PAYMENT_LINK: "Link de pagamento",
+  DEPOSIT: "Sinal",
+  CLIENT_CREDIT: "Crédito do cliente",
 };
 
-export const PAYMENT_METHODS = Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[];
+/** Formas em que o dinheiro entra ou sai na hora. */
+export const MONEY_METHODS = (Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[]).filter(
+  (method) => method !== "DEPOSIT" && method !== "CLIENT_CREDIT",
+);
+
+export type DepositStatus = Deposit["status"];
+
+export const DEPOSIT_STATUS_LABELS: Record<DepositStatus, string> = {
+  HELD: "Guardado",
+  APPLIED: "Entrou na conta",
+  CREDITED: "Virou crédito",
+  KEPT: "Retido",
+};
+
+export type CancelledBy = NonNullable<AppointmentEvent["cancelledBy"]>;
+
+export const CANCELLED_BY_LABELS: Record<CancelledBy, string> = {
+  CLIENT: "O cliente",
+  ESTABLISHMENT: "O estabelecimento",
+};
+
+export const CREDIT_ENTRY_LABELS: Record<ClientCreditEntry["type"], string> = {
+  DEPOSIT: "Sinal não usado",
+  SALE_REFUND: "Estorno de uma conta",
+  SALE_PAYMENT: "Usado em uma conta",
+  PAYOUT: "Devolvido ao cliente",
+};
 
 export type SaleStatus = Sale["status"];
 
@@ -131,6 +159,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "sale.discounted": "Mudou o desconto da conta de",
   "sale.payment_registered": "Registrou um pagamento de",
   "sale.payment_refunded": "Estornou um pagamento de",
+  "appointment.deposit_registered": "Recebeu o sinal de",
+  "appointment.deposit_credited": "Transformou em crédito o sinal de",
+  "appointment.deposit_kept": "Reteve o sinal de",
+  "client.credit_paid_out": "Devolveu o crédito de",
+  "unit.deposit_policy_changed": "Mudou a regra do sinal da unidade",
   "client.waitlist_added": "Colocou na lista de espera",
   "client.waitlist_removed": "Tirou da lista de espera",
   "client.created": "Cadastrou o cliente",
@@ -197,4 +230,5 @@ export const FIELD_LABELS: Record<string, string> = {
   total: "Total",
   amount: "Valor",
   paymentMethod: "Forma de pagamento",
+  noticeHours: "Horas de antecedência",
 };

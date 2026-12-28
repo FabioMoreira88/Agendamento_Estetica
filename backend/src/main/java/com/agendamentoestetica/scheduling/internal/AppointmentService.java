@@ -9,6 +9,7 @@ import com.agendamentoestetica.client.ClientDirectory;
 import com.agendamentoestetica.client.ClientSummary;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.scheduling.AppointmentReleased;
 import com.agendamentoestetica.scheduling.ClientArrived;
 import com.agendamentoestetica.shared.ApiException;
 import com.agendamentoestetica.shared.CurrentUser;
@@ -114,7 +115,7 @@ class AppointmentService {
                             && entry.getClientId().equals(request.clientId()))
                     .ifPresent(waitlist::delete);
         }
-        events.save(event(appointment, AppointmentEvent.Type.CREATED, null));
+        events.save(event(appointment, AppointmentEvent.Type.CREATED));
         record("appointment.created", appointment, AuditChanges.created(state(appointment, unit)));
         return mapper.toResponse(appointment);
     }
@@ -163,7 +164,7 @@ class AppointmentService {
             changes.put("professionals", new AuditEntry.Change(null, null));
         }
         if (!changes.isEmpty()) {
-            events.save(event(appointment, AppointmentEvent.Type.RESCHEDULED, null));
+            events.save(event(appointment, AppointmentEvent.Type.RESCHEDULED));
             record("appointment.rescheduled", appointment, changes);
         }
     }
@@ -189,27 +190,51 @@ class AppointmentService {
                             : "O check-in só pode ser feito a partir do dia marcado.");
         }
         String reason = optional(request.reason());
-        if (next == AppointmentStatus.CANCELLED && reason == null) {
-            throw ApiException.invalid("Informe o motivo do cancelamento.");
+        CancelledBy cancelledBy = next == AppointmentStatus.CANCELLED ? request.cancelledBy() : null;
+        if (next == AppointmentStatus.CANCELLED && (reason == null || cancelledBy == null)) {
+            throw ApiException.invalid("Informe quem cancelou e o motivo.");
         }
         appointment.changeStatus(next);
         appointments.flush();
-        events.save(event(appointment, AppointmentEvent.Type.STATUS_CHANGED, reason));
+        events.save(new AppointmentEvent(
+                appointment,
+                CurrentUser.id().orElse(null),
+                AppointmentEvent.Type.STATUS_CHANGED,
+                reason,
+                cancelledBy));
         record(
                 "appointment.status_changed",
                 appointment,
                 Map.of("appointmentStatus", new AuditEntry.Change(before, next)));
-        if (next == AppointmentStatus.IN_PROGRESS) {
-            publisher.publishEvent(new ClientArrived(
-                    appointment.getId(),
-                    appointment.getUnitId(),
-                    appointment.getClientId(),
-                    appointment.getItems().stream()
-                            .map(item -> new ClientArrived.AttendedService(
-                                    item.getServiceId(), item.getProfessionalId(), item.getPrice()))
-                            .toList()));
-        }
+        publishOutcome(appointment, cancelledBy);
         return mapper.toResponse(appointment);
+    }
+
+    /** Avisa os outros módulos quando fica certo que o atendimento vai ou não vai acontecer. */
+    private void publishOutcome(Appointment appointment, CancelledBy cancelledBy) {
+        switch (appointment.getStatus()) {
+            case IN_PROGRESS ->
+                publisher.publishEvent(new ClientArrived(
+                        appointment.getId(),
+                        appointment.getUnitId(),
+                        appointment.getClientId(),
+                        appointment.getItems().stream()
+                                .map(item -> new ClientArrived.AttendedService(
+                                        item.getServiceId(), item.getProfessionalId(), item.getPrice()))
+                                .toList()));
+            case CANCELLED ->
+                publishReleased(
+                        appointment,
+                        cancelledBy == CancelledBy.CLIENT
+                                ? AppointmentReleased.Cause.CLIENT_CANCELLED
+                                : AppointmentReleased.Cause.ESTABLISHMENT_CANCELLED);
+            case NO_SHOW -> publishReleased(appointment, AppointmentReleased.Cause.NO_SHOW);
+            default -> {}
+        }
+    }
+
+    private void publishReleased(Appointment appointment, AppointmentReleased.Cause cause) {
+        publisher.publishEvent(new AppointmentReleased(appointment.getId(), appointment.getStartsAt(), cause));
     }
 
     /**
@@ -257,8 +282,8 @@ class AppointmentService {
         }
     }
 
-    private static AppointmentEvent event(Appointment appointment, AppointmentEvent.Type type, String reason) {
-        return new AppointmentEvent(appointment, CurrentUser.id().orElse(null), type, reason);
+    private static AppointmentEvent event(Appointment appointment, AppointmentEvent.Type type) {
+        return new AppointmentEvent(appointment, CurrentUser.id().orElse(null), type, null, null);
     }
 
     private void record(String action, Appointment appointment, Map<String, AuditEntry.Change> changes) {

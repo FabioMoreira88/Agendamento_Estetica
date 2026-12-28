@@ -17,6 +17,7 @@ import { formatAddress, formatCpf, formatDay, formatPlainDate } from "@/lib/form
 import { toProblem } from "@/lib/problem";
 import { ClientDialog } from "../client-dialog";
 import { ClientAppointments } from "./client-appointments";
+import { ClientCredit } from "./client-credit";
 import { ClientSales } from "./client-sales";
 import { Consents } from "./consents";
 
@@ -102,7 +103,12 @@ function ClientDetails({ id }: { id: string }) {
         {can(profile, ["appointment:read", "appointment:own"]) && (
           <ClientAppointments clientId={id} active={data.active} />
         )}
-        {can(profile, "sale:read") && <ClientSales clientId={id} />}
+        {can(profile, "sale:read") && (
+          <>
+            <ClientSales clientId={id} />
+            <ClientCredit clientId={id} />
+          </>
+        )}
       </div>
       {editing && <ClientDialog client={data} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
     </>

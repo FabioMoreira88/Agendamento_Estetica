@@ -266,7 +266,8 @@ class AppointmentApiTests {
                 .andExpect(jsonPath("$.editable").value(false));
         changeStatus(id, "CONFIRMED", null, ADMIN).andExpect(status().isConflict());
         send(get(APPOINTMENTS + "/" + id), ADMIN)
-                .andExpect(jsonPath("$.history[1].reason").value("Viagem"));
+                .andExpect(jsonPath("$.history[1].reason").value("Viagem"))
+                .andExpect(jsonPath("$.history[1].cancelledBy").value("CLIENT"));
         send(get("/api/v1/audit-logs").param("entityId", id), ADMIN)
                 .andExpect(jsonPath("$.items[0].changes.appointmentStatus.after").value("CANCELLED"))
                 .andExpect(jsonPath("$.items[0].changes.length()").value(1));
@@ -473,7 +474,7 @@ class AppointmentApiTests {
 
     private ResultActions changeStatus(String id, long version, String status, String reason, String... authorities)
             throws Exception {
-        String why = reason == null ? "" : ", 'reason': '%s'".formatted(reason);
+        String why = reason == null ? "" : ", 'reason': '%s', 'cancelledBy': 'CLIENT'".formatted(reason);
         return sendJson(
                 put(APPOINTMENTS + "/" + id + "/status"),
                 "{'version': %d, 'status': '%s'%s}".formatted(version, status, why),

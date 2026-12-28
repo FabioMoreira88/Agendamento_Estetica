@@ -6,11 +6,14 @@ import { useId, useState } from "react";
 import { LoadError, PageHeader, Pagination, RequirePermission } from "@/components/page";
 import { SaleList } from "@/components/sale-list";
 import { useSession } from "@/components/session-provider";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { can } from "@/lib/access";
 import { usePage } from "@/lib/use-page";
+import { PolicyDialog } from "./policy-dialog";
 
 const SETTLED: Record<string, boolean | undefined> = { receber: false, pagas: true, todas: undefined };
 
@@ -26,6 +29,7 @@ function Sales() {
   const { profile, unit } = useSession();
   const id = useId();
   const [filters, setFilters] = useState({ status: "receber", from: "", to: "" });
+  const [editingPolicy, setEditingPolicy] = useState(false);
   const [page, setPage] = usePage(unit?.id);
   const change = (update: Partial<typeof filters>) => {
     setFilters({ ...filters, ...update });
@@ -49,7 +53,13 @@ function Sales() {
       <PageHeader
         title="Contas e pagamentos"
         description="A conta de cada atendimento abre sozinha quando a chegada do cliente é registrada na agenda."
-      />
+      >
+        {can(profile, "deposit-policy:manage") && (
+          <Button variant="outline" onClick={() => setEditingPolicy(true)}>
+            Regra do sinal
+          </Button>
+        )}
+      </PageHeader>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div>
           <Label htmlFor={`${id}-status`} className="mb-1.5">
@@ -105,6 +115,7 @@ function Sales() {
           <Pagination {...sales.data} onChange={setPage} />
         </div>
       )}
+      {editingPolicy && <PolicyDialog onClose={() => setEditingPolicy(false)} />}
     </>
   );
 }
