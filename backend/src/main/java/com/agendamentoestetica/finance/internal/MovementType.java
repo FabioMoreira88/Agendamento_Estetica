@@ -1,6 +1,8 @@
 package com.agendamentoestetica.finance.internal;
 
 
+import com.agendamentoestetica.sales.MoneyMoved;
+
 /** Motivo de uma entrada ou saída de dinheiro. */
 enum MovementType {
     SALE_PAYMENT,
@@ -11,6 +13,15 @@ enum MovementType {
     SUPPLY,
     /** Dinheiro retirado do caixa, a sangria. */
     WITHDRAWAL;
+
+    static MovementType of(MoneyMoved.Cause cause) {
+        return switch (cause) {
+            case SALE_PAYMENT -> SALE_PAYMENT;
+            case SALE_REFUND -> SALE_REFUND;
+            case DEPOSIT -> DEPOSIT;
+            case CREDIT_PAYOUT -> CREDIT_PAYOUT;
+        };
+    }
 
     /** Se é feito por quem opera o caixa, e não por um pagamento ou devolução a um cliente. */
     boolean isManual() {

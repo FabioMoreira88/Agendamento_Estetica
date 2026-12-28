@@ -398,6 +398,91 @@
         }
       }
     },
+    "/api/v1/card-terms/{unitId}" : {
+      "get" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Ver as taxas e os prazos da operadora em uma unidade",
+        "operationId" : "getCardTerms",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CardTerms"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Mudar as taxas e os prazos de uma unidade",
+        "description" : "Vale para as próximas vendas. As parcelas já geradas guardam a taxa do dia da venda",
+        "operationId" : "changeCardTerms",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeCardTermsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CardTerms"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/appointments/{id}/status" : {
       "put" : {
         "tags" : [ "Agenda" ],
@@ -2251,6 +2336,151 @@
         }
       }
     },
+    "/api/v1/card-settlements" : {
+      "get" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Listar os depósitos conferidos, dos mais novos aos antigos",
+        "operationId" : "listCardSettlements",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseCardSettlement"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Conferir um depósito com o extrato",
+        "description" : "As parcelas precisam ser da mesma unidade",
+        "operationId" : "settleCardReceivables",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettleCardReceivablesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CardSettlement"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/card-settlements/{id}/reversal" : {
+      "post" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Desfazer uma conferência",
+        "operationId" : "reverseCardSettlement",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReverseCardSettlementRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CardSettlement"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/availability" : {
       "post" : {
         "tags" : [ "Agenda" ],
@@ -3647,6 +3877,127 @@
         }
       }
     },
+    "/api/v1/card-receivables" : {
+      "get" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Listar as parcelas da operadora, pela previsão",
+        "operationId" : "listCardReceivables",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "SETTLED", "CANCELLED" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseCardReceivable"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/card-receivables/summary" : {
+      "get" : {
+        "tags" : [ "Cartão" ],
+        "summary" : "Somar o que a operadora ainda deve depositar",
+        "operationId" : "getCardReceivablesSummary",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CardReceivablesSummary"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/calendar" : {
       "get" : {
         "tags" : [ "Agenda" ],
@@ -4646,6 +4997,70 @@
           }
         },
         "required" : [ "recordedAt", "version" ]
+      },
+      "CardRate" : {
+        "type" : "object",
+        "properties" : {
+          "method" : {
+            "type" : "string",
+            "description" : "DEBIT_CARD, CREDIT_CARD ou PAYMENT_LINK",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "installments" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Mais de uma só no cartão de crédito",
+            "maximum" : 12,
+            "minimum" : 1
+          },
+          "percent" : {
+            "type" : "number",
+            "maximum" : 50,
+            "minimum" : 0
+          },
+          "days" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Dias da venda até cair a primeira parcela",
+            "maximum" : 60,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "days", "installments", "method", "percent" ]
+      },
+      "ChangeCardTermsRequest" : {
+        "type" : "object",
+        "description" : "Substitui todas as taxas da unidade",
+        "properties" : {
+          "anticipated" : {
+            "type" : "boolean",
+            "description" : "Se as vendas parceladas caem de uma vez, e não uma parcela por mês"
+          },
+          "rates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CardRate"
+            },
+            "maxItems" : 14,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "anticipated", "rates" ]
+      },
+      "CardTerms" : {
+        "type" : "object",
+        "properties" : {
+          "anticipated" : {
+            "type" : "boolean"
+          },
+          "rates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CardRate"
+            }
+          }
+        },
+        "required" : [ "anticipated", "rates" ]
       },
       "ChangeAppointmentStatusRequest" : {
         "type" : "object",
@@ -5973,6 +6388,100 @@
         },
         "required" : [ "countedAmount" ]
       },
+      "SettleCardReceivablesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "receivableIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "receivedOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Dia em que o dinheiro caiu na conta"
+          },
+          "receivedAmount" : {
+            "type" : "number",
+            "description" : "Valor que aparece no extrato",
+            "minimum" : 0
+          },
+          "differenceReason" : {
+            "type" : "string",
+            "description" : "Obrigatório quando o valor não é o esperado",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "receivableIds", "receivedAmount", "receivedOn" ]
+      },
+      "CardSettlement" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "receivedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "items" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantas parcelas foram conferidas"
+          },
+          "expectedAmount" : {
+            "type" : "number"
+          },
+          "receivedAmount" : {
+            "type" : "number"
+          },
+          "difference" : {
+            "type" : "number",
+            "description" : "Positiva quando caiu mais do que o esperado"
+          },
+          "differenceReason" : {
+            "type" : "string"
+          },
+          "settledAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "settledBy" : {
+            "type" : "string"
+          },
+          "reversedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reversedBy" : {
+            "type" : "string"
+          },
+          "reversalReason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "difference", "expectedAmount", "id", "items", "receivedAmount", "receivedOn", "settledAt", "settledBy", "unit" ]
+      },
+      "ReverseCardSettlementRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
       "AvailabilityRequest" : {
         "type" : "object",
         "properties" : {
@@ -6925,6 +7434,148 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseCardSettlement" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CardSettlement"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "CardReceivable" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SALE_PAYMENT", "SALE_REFUND", "DEPOSIT", "CREDIT_PAYOUT", "SUPPLY", "WITHDRAWAL" ]
+          },
+          "subjectId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A conta, o agendamento ou o cliente, conforme o tipo"
+          },
+          "method" : {
+            "type" : "string",
+            "enum" : [ "CASH", "PIX", "DEBIT_CARD", "CREDIT_CARD", "BANK_TRANSFER", "PAYMENT_LINK", "DEPOSIT", "CLIENT_CREDIT" ]
+          },
+          "installment" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "installments" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "authorizationCode" : {
+            "type" : "string"
+          },
+          "soldAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Antes da taxa e sem o que foi estornado. Negativo quando a operadora desconta"
+          },
+          "refunded" : {
+            "type" : "number"
+          },
+          "feePercent" : {
+            "type" : "number",
+            "description" : "Ausente quando a taxa não estava cadastrada no dia da venda"
+          },
+          "fee" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number",
+            "description" : "O que deve cair na conta"
+          },
+          "dueOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "SETTLED", "CANCELLED" ]
+          },
+          "overdue" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "amount", "dueOn", "fee", "id", "installment", "installments", "method", "net", "overdue", "refunded", "soldAt", "status", "subjectId", "type", "unit" ]
+      },
+      "PageResponseCardReceivable" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CardReceivable"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "CardReceivablesSummary" : {
+        "type" : "object",
+        "properties" : {
+          "overdue" : {
+            "type" : "number"
+          },
+          "nextThirtyDays" : {
+            "type" : "number",
+            "description" : "De hoje até daqui a 30 dias"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "nextThirtyDays", "overdue", "total" ]
       },
       "Calendar" : {
         "type" : "object",

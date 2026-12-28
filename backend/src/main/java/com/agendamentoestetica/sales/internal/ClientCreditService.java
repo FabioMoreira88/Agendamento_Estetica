@@ -99,7 +99,10 @@ class ClientCreditService {
                 payout.getId(),
                 clientId,
                 request.method(),
-                payout.getAmount()));
+                payout.getAmount(),
+                1,
+                null,
+                null));
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("paymentMethod", request.method());
         values.put("amount", amount);

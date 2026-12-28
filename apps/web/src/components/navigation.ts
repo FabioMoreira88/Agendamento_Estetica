@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CalendarOff,
   ContactRound,
+  CreditCard,
   DoorOpen,
   FileCheck,
   History,
@@ -57,6 +58,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Abra e feche o caixa e registre sangrias e suprimentos",
     icon: Banknote,
     permission: "cash:operate",
+  },
+  {
+    href: "/cartao",
+    label: "Recebimentos do cartão",
+    description: "Veja o que a operadora vai depositar e confira com o extrato",
+    icon: CreditCard,
+    permission: "card:manage",
   },
   {
     href: "/clientes",

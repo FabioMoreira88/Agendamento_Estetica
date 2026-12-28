@@ -7,18 +7,16 @@ import {
   type CashSummary,
 } from "@agendamento-estetica/api-client";
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { use, useState } from "react";
 import { BackLink } from "@/components/back-link";
+import { MovementOrigin } from "@/components/movement-origin";
 import { LoadError, PageHeader, RequirePermission } from "@/components/page";
-import { useSession } from "@/components/session-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { can, type PermissionCode } from "@/lib/access";
 import { describeDifference } from "@/lib/cash";
 import { formatInstant, formatMoney } from "@/lib/format";
-import { CASH_MOVEMENT_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/labels";
+import { PAYMENT_METHOD_LABELS } from "@/lib/labels";
 import { CloseDialog } from "./close-dialog";
 import { JustifyDialog } from "./justify-dialog";
 import { MovementDialog } from "./movement-dialog";
@@ -194,30 +192,13 @@ function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Onde cada movimentação começou, e quem pode abrir essa página. */
-const ORIGINS: Partial<Record<CashMovement["type"], { path: string; permission: PermissionCode | PermissionCode[] }>> = {
-  SALE_PAYMENT: { path: "/contas", permission: "sale:read" },
-  SALE_REFUND: { path: "/contas", permission: "sale:read" },
-  DEPOSIT: { path: "/agenda", permission: ["appointment:read", "appointment:own"] },
-  CREDIT_PAYOUT: { path: "/clientes", permission: "client:read" },
-};
-
 function MovementRow({ movement, timeZone }: { movement: CashMovement; timeZone: string }) {
-  const { profile } = useSession();
-  const origin = ORIGINS[movement.type];
-  const label = CASH_MOVEMENT_LABELS[movement.type];
   return (
     <li className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
       <div className="min-w-0">
         <p>
-          {origin && can(profile, origin.permission) ? (
-            <Link href={`${origin.path}/${movement.subjectId}`} className="underline underline-offset-4">
-              {label}
-            </Link>
-          ) : (
-            label
-          )}
-          {origin && `, ${PAYMENT_METHOD_LABELS[movement.method]}`}
+          <MovementOrigin type={movement.type} subjectId={movement.subjectId} />
+          {movement.subjectId && `, ${PAYMENT_METHOD_LABELS[movement.method]}`}
         </p>
         <p className="text-sm text-muted-foreground tabular-nums">
           {formatInstant(movement.occurredAt, timeZone)}, por {movement.actorName}
