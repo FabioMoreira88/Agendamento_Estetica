@@ -1,0 +1,116 @@
+package com.agendamentoestetica.client.internal;
+
+import com.agendamentoestetica.audit.AuditChanges;
+import com.agendamentoestetica.audit.AuditEntry;
+import com.agendamentoestetica.audit.AuditTrail;
+import com.agendamentoestetica.shared.ApiException;
+import com.agendamentoestetica.shared.CurrentUser;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+class ConsentService {
+
+    private final ConsentTermRepository terms;
+    private final ClientConsentRepository consents;
+    private final ClientService clients;
+    private final AuditTrail audit;
+
+    ConsentService(
+            ConsentTermRepository terms, ClientConsentRepository consents, ClientService clients, AuditTrail audit) {
+        this.terms = terms;
+        this.consents = consents;
+        this.clients = clients;
+        this.audit = audit;
+    }
+
+    @Transactional(readOnly = true)
+    List<ConsentDtos.TermResponse> currentTerms() {
+        return terms.findCurrent().stream().map(ConsentService::toResponse).toList();
+    }
+
+    @Transactional
+    ConsentDtos.TermResponse publish(ConsentDtos.PublishTermRequest request) {
+        int version = terms.findFirstByTypeOrderByVersionDesc(request.type())
+                .map(ConsentTerm::getVersion)
+                .orElse(0);
+        ConsentTerm term = terms.saveAndFlush(
+                new ConsentTerm(request.type(), version + 1, request.body().strip(), userId()));
+        audit.record(new AuditEntry(
+                "consent_term.published", "consent_term", term.getId(), null, AuditChanges.created(state(term))));
+        return toResponse(term);
+    }
+
+    @Transactional(readOnly = true)
+    List<ConsentDtos.ConsentResponse> list(UUID clientId) {
+        CurrentUser.requireScope(ClientService.READ);
+        clients.find(clientId);
+        return consents.findByClientIdOrderByGrantedAtDesc(clientId).stream()
+                .map(ConsentService::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    ConsentDtos.ConsentResponse grant(UUID clientId, UUID termId) {
+        CurrentUser.requireScope(ClientService.MANAGE);
+        clients.find(clientId);
+        ConsentTerm term = terms.findById(termId).orElseThrow(() -> ApiException.notFound("Termo não encontrado."));
+        ConsentTerm current =
+                terms.findFirstByTypeOrderByVersionDesc(term.getType()).orElseThrow();
+        if (!current.getId().equals(termId)) {
+            throw ApiException.conflict("Este termo tem uma versão mais nova. Mostre o texto atual ao cliente.");
+        }
+        consents.findByClientIdAndTypeAndRevokedAtIsNull(clientId, term.getType())
+                .ifPresent(active -> {
+                    if (active.getTerm().getId().equals(termId)) {
+                        throw ApiException.conflict("O cliente já aceitou esta versão do termo.");
+                    }
+                    active.revoke(userId());
+                    consents.flush();
+                });
+        ClientConsent consent = consents.saveAndFlush(new ClientConsent(clientId, term, userId()));
+        record("client.consent_granted", consent);
+        return toResponse(consent);
+    }
+
+    @Transactional
+    ConsentDtos.ConsentResponse revoke(UUID clientId, UUID consentId) {
+        CurrentUser.requireScope(ClientService.MANAGE);
+        ClientConsent consent = consents.findById(consentId)
+                .filter(found -> found.getClientId().equals(clientId))
+                .orElseThrow(() -> ApiException.notFound("Consentimento não encontrado."));
+        if (consent.getRevokedAt() != null) {
+            throw ApiException.conflict("Este consentimento já foi retirado.");
+        }
+        consent.revoke(userId());
+        record("client.consent_revoked", consent);
+        return toResponse(consent);
+    }
+
+    private void record(String action, ClientConsent consent) {
+        audit.record(new AuditEntry(
+                action, "client", consent.getClientId(), null, AuditChanges.created(state(consent.getTerm()))));
+    }
+
+    private static Map<String, Object> state(ConsentTerm term) {
+        return Map.of("consentType", term.getType(), "termVersion", term.getVersion());
+    }
+
+    private static UUID userId() {
+        return CurrentUser.id().orElseThrow();
+    }
+
+    private static ConsentDtos.TermResponse toResponse(ConsentTerm term) {
+        return new ConsentDtos.TermResponse(
+                term.getId(), term.getType(), term.getVersion(), term.getBody(), term.getPublishedAt());
+    }
+
+    private static ConsentDtos.ConsentResponse toResponse(ClientConsent consent) {
+        ConsentTerm term = consent.getTerm();
+        return new ConsentDtos.ConsentResponse(
+                consent.getId(), term.getType(), term.getVersion(), consent.getGrantedAt(), consent.getRevokedAt());
+    }
+}

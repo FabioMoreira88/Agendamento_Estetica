@@ -393,6 +393,314 @@
         }
       }
     },
+    "/api/v1/consent-terms" : {
+      "get" : {
+        "tags" : [ "Termos de consentimento" ],
+        "summary" : "Ver a versão atual de cada termo",
+        "operationId" : "listConsentTerms",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ConsentTerm"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Termos de consentimento" ],
+        "summary" : "Publicar uma nova versão de um termo",
+        "operationId" : "publishConsentTerm",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishTermRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsentTerm"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients" : {
+      "get" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Listar clientes por nome",
+        "description" : "A busca aceita nome, e-mail, telefone ou CPF",
+        "operationId" : "listClients",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "active",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseClientSummary"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Cadastrar um cliente",
+        "operationId" : "createClient",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateClientRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Client"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{id}/consents" : {
+      "get" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Ver o histórico de consentimentos de um cliente",
+        "operationId" : "listConsents",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Consent"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Registrar que o cliente aceitou a versão atual de um termo",
+        "description" : "Substitui o consentimento dado a uma versão anterior",
+        "operationId" : "grantConsent",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GrantConsentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{id}/consents/{consentId}/revocation" : {
+      "post" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Registrar que o cliente retirou um consentimento",
+        "operationId" : "revokeConsent",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "consentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/refresh" : {
       "post" : {
         "tags" : [ "Autenticação" ],
@@ -754,6 +1062,90 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{id}" : {
+      "get" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Ver um cliente",
+        "operationId" : "getClient",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Client"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Clientes" ],
+        "summary" : "Editar, desativar ou reativar um cliente",
+        "operationId" : "updateClient",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateClientRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Client"
                 }
               }
             }
@@ -1250,6 +1642,192 @@
         },
         "required" : [ "active", "createdAt", "id", "name", "timeZone", "updatedAt", "version" ]
       },
+      "PublishTermRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DATA_USE", "IMAGE_USE", "MARKETING" ]
+          },
+          "body" : {
+            "type" : "string",
+            "maxLength" : 20000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "body", "type" ]
+      },
+      "ConsentTerm" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DATA_USE", "IMAGE_USE", "MARKETING" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "body", "id", "publishedAt", "type", "version" ]
+      },
+      "CreateClientRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "cpf" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "\\+?[0-9 ()-]{8,20}"
+          },
+          "whatsapp" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "\\+?[0-9 ()-]{8,20}"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "birthDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "preferences" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Não registre dados de saúde",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "allowDuplicatePhone" : {
+            "type" : "boolean",
+            "description" : "Sem isto, um telefone que já é de outro cliente é recusado com DUPLICATE_PHONE"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "Client" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "cpf" : {
+            "type" : "string",
+            "description" : "Só os números"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "whatsapp" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "birthDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/Address"
+          },
+          "preferences" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "active", "createdAt", "id", "name", "updatedAt", "version" ]
+      },
+      "GrantConsentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "termId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Termo mostrado ao cliente"
+          }
+        },
+        "required" : [ "termId" ]
+      },
+      "Consent" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "DATA_USE", "IMAGE_USE", "MARKETING" ]
+          },
+          "termVersion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "grantedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "revokedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Ausente enquanto o consentimento vale"
+          }
+        },
+        "required" : [ "grantedAt", "id", "termVersion", "type" ]
+      },
       "RefreshRequest" : {
         "type" : "object",
         "properties" : {
@@ -1487,6 +2065,72 @@
         },
         "required" : [ "active", "id", "name", "timeZone" ]
       },
+      "UpdateClientRequest" : {
+        "type" : "object",
+        "description" : "Campos ausentes ficam como estão. Texto vazio remove o valor de um campo opcional",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : ".*\\S.*"
+          },
+          "cpf" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          },
+          "whatsapp" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{8,20}"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "birthDate" : {
+            "type" : "string",
+            "description" : "Data no formato AAAA-MM-DD",
+            "pattern" : "|\\d{4}-\\d{2}-\\d{2}"
+          },
+          "address" : {
+            "$ref" : "#/components/schemas/Address",
+            "description" : "Substitui o endereço inteiro"
+          },
+          "preferences" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "description" : "Não registre dados de saúde",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "allowDuplicatePhone" : {
+            "type" : "boolean",
+            "description" : "Sem isto, um telefone que já é de outro cliente é recusado com DUPLICATE_PHONE"
+          }
+        },
+        "required" : [ "version" ]
+      },
       "PageResponseUser" : {
         "type" : "object",
         "properties" : {
@@ -1558,6 +2202,59 @@
           }
         },
         "required" : [ "adminOnly", "code", "description" ]
+      },
+      "ClientSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "whatsapp" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active", "id", "name" ]
+      },
+      "PageResponseClientSummary" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClientSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "AuditLogResponse" : {
         "type" : "object",
@@ -1656,7 +2353,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "TOO_MANY_ATTEMPTS", "INTERNAL_ERROR" ]
+            "enum" : [ "VALIDATION_ERROR", "INVALID_REQUEST", "INVALID_LINK", "WRONG_PASSWORD", "INVALID_CREDENTIALS", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "STALE_VERSION", "DUPLICATE_PHONE", "TOO_MANY_ATTEMPTS", "INTERNAL_ERROR" ]
           },
           "fields" : {
             "type" : "array",

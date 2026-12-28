@@ -1,5 +1,5 @@
 import type { AuditLogResponse } from "@agendamento-estetica/api-client";
-import { FIELD_LABELS, ROLE_LABELS, TIME_ZONES, type RoleCode } from "@/lib/labels";
+import { CONSENT_LABELS, FIELD_LABELS, ROLE_LABELS, TIME_ZONES, type ConsentType, type RoleCode } from "@/lib/labels";
 
 const EMPTY = "vazio";
 
@@ -12,8 +12,8 @@ export function describeChanges(log: AuditLogResponse, names: Names): string[] {
     const { before, after } = change as { before?: unknown; after?: unknown };
     if (before === undefined && after === undefined) return [label];
     const next = formatValue(field, after, names);
-    // Em um cadastro novo não há valor anterior, e campos vazios não dizem nada.
-    if (log.action.endsWith(".created")) return next === EMPTY ? [] : [`${label}: ${next}`];
+    // Sem valor anterior, basta o novo. Em um cadastro, a lista anterior vem vazia em vez de ausente.
+    if (before === undefined || log.action.endsWith(".created")) return next === EMPTY ? [] : [`${label}: ${next}`];
     return [`${label}: de ${formatValue(field, before, names)} para ${next}`];
   });
 }
@@ -27,6 +27,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (typeof value === "object") {
     return Object.values(value).filter(Boolean).join(", ") || EMPTY;
   }
+  if (field === "consentType") return CONSENT_LABELS[value as ConsentType] ?? String(value);
   if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);
   return String(value);
 }

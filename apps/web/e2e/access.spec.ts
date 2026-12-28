@@ -1,13 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { admin, signIn } from "./sign-in";
 
-const admin = { email: process.env.ADMIN_EMAIL ?? "", password: process.env.ADMIN_PASSWORD ?? "" };
 const run = Date.now().toString(36);
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
-  await page.getByRole("button", { name: "Entrar" }).click();
-}
 
 test("quem não entrou vai para o login e volta para a página pedida", async ({ page }) => {
   await page.goto("/usuarios");
@@ -66,7 +60,7 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await signIn(guest, person.email, person.password);
   await expect(guest.getByRole("heading", { name: "Olá, Rita" })).toBeVisible();
   await expect(guest.getByText(`Recepcionista em ${unit}`)).toBeVisible();
-  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText(["Início"]);
+  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText(["Início", "Clientes"]);
   await guest.goto("/auditoria");
   await expect(guest.getByRole("heading", { name: "Sem acesso" })).toBeVisible();
   await context.close();

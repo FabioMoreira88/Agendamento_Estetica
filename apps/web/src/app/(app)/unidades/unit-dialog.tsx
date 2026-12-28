@@ -4,21 +4,19 @@ import { createUnit, updateUnit, type Unit } from "@agendamento-estetica/api-cli
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { AddressFields, readAddress } from "@/components/address-fields";
 import { FormError, text, TextField } from "@/components/form";
 import { PROFILE_KEY } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { STATES, TIME_ZONES } from "@/lib/labels";
-
-const NO_STATE = "nenhum";
+import { TIME_ZONES } from "@/lib/labels";
 
 export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose: () => void }) {
   const queryClient = useQueryClient();
   const id = useId();
   const [timeZone, setTimeZone] = useState(unit?.timeZone ?? "America/Sao_Paulo");
-  const [state, setState] = useState(unit?.address?.state ?? NO_STATE);
   const zones = { ...(timeZone in TIME_ZONES ? {} : { [timeZone]: timeZone }), ...TIME_ZONES };
 
   const mutation = useMutation({
@@ -27,15 +25,7 @@ export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose:
       const body = {
         name: text(form, "name"),
         timeZone,
-        address: {
-          postalCode: optional("address.postalCode"),
-          street: optional("address.street"),
-          number: optional("address.number"),
-          complement: optional("address.complement"),
-          district: optional("address.district"),
-          city: optional("address.city"),
-          state: state === NO_STATE ? undefined : state,
-        },
+        address: readAddress(form),
       };
       if (unit) {
         await updateUnit({
@@ -111,73 +101,7 @@ export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose:
               </SelectContent>
             </Select>
           </div>
-          <TextField
-            className="sm:col-span-2"
-            label="CEP"
-            name="address.postalCode"
-            inputMode="numeric"
-            defaultValue={unit?.address?.postalCode}
-            maxLength={9}
-            error={mutation.error}
-          />
-          <TextField
-            className="sm:col-span-4"
-            label="Rua"
-            name="address.street"
-            defaultValue={unit?.address?.street}
-            maxLength={200}
-            error={mutation.error}
-          />
-          <TextField
-            className="sm:col-span-2"
-            label="Número"
-            name="address.number"
-            defaultValue={unit?.address?.number}
-            maxLength={20}
-            error={mutation.error}
-          />
-          <TextField
-            className="sm:col-span-4"
-            label="Complemento"
-            name="address.complement"
-            defaultValue={unit?.address?.complement}
-            maxLength={100}
-            error={mutation.error}
-          />
-          <TextField
-            className="sm:col-span-2"
-            label="Bairro"
-            name="address.district"
-            defaultValue={unit?.address?.district}
-            maxLength={100}
-            error={mutation.error}
-          />
-          <TextField
-            className="sm:col-span-2"
-            label="Cidade"
-            name="address.city"
-            defaultValue={unit?.address?.city}
-            maxLength={100}
-            error={mutation.error}
-          />
-          <div className="sm:col-span-2">
-            <Label htmlFor={`${id}-state`} className="mb-1.5">
-              Estado
-            </Label>
-            <Select value={state} onValueChange={setState}>
-              <SelectTrigger id={`${id}-state`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_STATE}>Não informado</SelectItem>
-                {STATES.map((code) => (
-                  <SelectItem key={code} value={code}>
-                    {code}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <AddressFields address={unit?.address} error={mutation.error} />
           <DialogFooter className="sm:col-span-6">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar

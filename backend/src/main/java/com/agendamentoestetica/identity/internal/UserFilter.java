@@ -1,15 +1,14 @@
 package com.agendamentoestetica.identity.internal;
 
+import com.agendamentoestetica.shared.TextSearch;
 import com.agendamentoestetica.shared.UnitScope;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -19,10 +18,9 @@ record UserFilter(String search, RoleCode role, UUID unitId, Boolean active) {
         return (user, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
             if (search != null && !search.isBlank()) {
-                Expression<String> pattern = plain(cb, cb.literal("%" + escape(search.strip()) + "%"));
                 conditions.add(cb.or(
-                        cb.like(plain(cb, user.get("name")), pattern, '\\'),
-                        cb.like(plain(cb, user.get("email").as(String.class)), pattern, '\\')));
+                        TextSearch.contains(cb, user.get("name"), search),
+                        TextSearch.contains(cb, user.get("email").as(String.class), search)));
             }
             if (active != null) {
                 conditions.add(cb.equal(user.get("active"), active));
@@ -51,17 +49,5 @@ record UserFilter(String search, RoleCode role, UUID unitId, Boolean active) {
             conditions.add(assignment.get("unitId").in(scope.unitIds()));
         }
         return subquery.select(assignment.get("id")).where(conditions.toArray(Predicate[]::new));
-    }
-
-    /** Ignora acentos e maiúsculas, para que "joao" encontre "João". */
-    private static Expression<String> plain(CriteriaBuilder cb, Expression<String> text) {
-        return cb.function("unaccent", String.class, cb.lower(text));
-    }
-
-    private static String escape(String text) {
-        return text.toLowerCase(Locale.ROOT)
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
     }
 }
