@@ -1,4 +1,27 @@
-import type { Appointment, AppointmentEvent, CashFlowTotal, CashMovement, ClientCreditEntry, ClientPackage, Commission, ConsentTerm, Deposit, ExpenseCategory, HealthRecordVersion, Payable, PayablePayment, Payment, RoleInUnit, Sale, ServiceCosts, WaitlistEntry, WorkPeriod } from "@agendamento-estetica/api-client";
+import type {
+  Appointment,
+  AppointmentEvent,
+  CashFlowTotal,
+  CashMovement,
+  ClientCreditEntry,
+  ClientPackage,
+  Commission,
+  ConsentTerm,
+  Deposit,
+  ExpenseCategory,
+  HealthRecordVersion,
+  Payable,
+  PayablePayment,
+  Payment,
+  Product,
+  RoleInUnit,
+  Sale,
+  ServiceCosts,
+  StockItem,
+  StockMovement,
+  WaitlistEntry,
+  WorkPeriod,
+} from "@agendamento-estetica/api-client";
 
 export type RoleCode = RoleInUnit["role"];
 
@@ -194,6 +217,34 @@ export const PACKAGE_STATUS_LABELS: Record<PackageStatus, string> = {
   CANCELLED: "Cancelado",
 };
 
+export type MeasureUnit = Product["measure"];
+
+export const MEASURE_LABELS: Record<MeasureUnit, string> = {
+  UNIT: "Unidade",
+  MILLILITER: "Mililitro",
+  GRAM: "Grama",
+};
+
+export type StockAlert = StockItem["alerts"][number];
+
+export const STOCK_ALERT_LABELS: Record<StockAlert, string> = {
+  NEGATIVE: "Saldo negativo",
+  BELOW_MINIMUM: "Abaixo do mínimo",
+  EXPIRING: "Vencido ou perto de vencer",
+};
+
+export type StockOperationKind = StockMovement["kind"];
+
+export const STOCK_KIND_LABELS: Record<StockOperationKind, string> = {
+  ENTRY: "Entrada",
+  CONSUMPTION: "Usado em atendimento",
+  INTERNAL_USE: "Uso interno",
+  LOSS: "Perda",
+  RETURN: "Devolução ao fornecedor",
+  COUNT: "Inventário",
+  REVERSAL: "Entrada desfeita",
+};
+
 export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
   DUE: "A receber",
   PARTIAL: "Paga em parte",
@@ -238,6 +289,16 @@ export const ACTION_LABELS: Record<string, string> = {
   "sale.discounted": "Mudou o desconto da conta de",
   "sale.payment_registered": "Registrou um pagamento de",
   "sale.payment_refunded": "Estornou um pagamento de",
+  "product_category.created": "Cadastrou a categoria de produto",
+  "product_category.updated": "Editou a categoria de produto",
+  "product.created": "Cadastrou o produto",
+  "product.updated": "Editou o produto",
+  "product.minimum_changed": "Mudou o estoque mínimo de",
+  "service.products_changed": "Mudou os produtos usados em",
+  "stock.entered": "Registrou uma entrada no estoque de",
+  "stock.withdrawn": "Registrou uma saída do estoque de",
+  "stock.counted": "Fez um inventário em",
+  "stock.reversed": "Desfez uma entrada no estoque de",
   "package_template.created": "Cadastrou o pacote",
   "package_template.updated": "Editou o pacote",
   "client_package.sold": "Vendeu um pacote para",
@@ -359,4 +420,9 @@ export const FIELD_LABELS: Record<string, string> = {
   validityDays: "Validade em dias",
   expiresOn: "Validade",
   credit: "Crédito",
+  measure: "Medida",
+  tracksLots: "Controla validade",
+  minimum: "Estoque mínimo",
+  products: "Produtos",
+  cost: "Valor",
 };

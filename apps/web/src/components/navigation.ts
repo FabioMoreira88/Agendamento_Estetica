@@ -1,4 +1,5 @@
 import {
+  Boxes,
   ArrowLeftRight,
   Banknote,
   Building2,
@@ -105,6 +106,13 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Acompanhe faturamento, margem e lucro de cada mês",
     icon: ChartColumn,
     permission: "cash-flow:manage",
+  },
+  {
+    href: "/estoque",
+    label: "Estoque",
+    description: "Registre o que entra e sai e veja o que está acabando",
+    icon: Boxes,
+    permission: "stock:manage",
   },
   {
     href: "/clientes",

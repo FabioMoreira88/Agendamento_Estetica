@@ -24,6 +24,7 @@ import { canEverywhere } from "@/lib/access";
 import { resourceTypesQuery, serviceCategoriesQuery } from "@/lib/catalog";
 import { formatCommission, formatDuration, formatMoney } from "@/lib/format";
 import { toProblem } from "@/lib/problem";
+import { ProductsDialog } from "./products-dialog";
 import { ServiceDialog } from "./service-dialog";
 
 const EVERY_CATEGORY = "todas";
@@ -39,11 +40,13 @@ export default function ServicesPage() {
 function Services() {
   const { profile } = useSession();
   const manager = canEverywhere(profile, "catalog:manage");
+  const stocks = canEverywhere(profile, "stock:manage");
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(EVERY_CATEGORY);
   const [status, setStatus] = useState("ativos");
   const [page, setPage] = useState(0);
+  const [consuming, setConsuming] = useState<Service>();
   const [dialog, setDialog] = useState<{ service?: Service } | "categories">();
   const query = {
     search: useDeferredValue(search.trim()) || undefined,
@@ -189,6 +192,16 @@ function Services() {
                       <>
                         <TableCell className="text-right tabular-nums">{formatCommission(service.costs)}</TableCell>
                         <TableCell className="pr-4 text-right">
+                          {stocks && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Produtos usados em ${service.name}`}
+                              onClick={() => setConsuming(service)}
+                            >
+                              Produtos
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"
@@ -217,6 +230,7 @@ function Services() {
           <Pagination {...services.data} onChange={setPage} />
         </>
       )}
+      {consuming && <ProductsDialog service={consuming} onClose={() => setConsuming(undefined)} />}
       {categories.data && dialog === "categories" && (
         <LabelsDialog
           title="Categorias de serviços"
