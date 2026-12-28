@@ -1,8 +1,10 @@
 import {
+  ArrowLeftRight,
   Banknote,
   Building2,
   CalendarDays,
   CalendarOff,
+  ChartColumn,
   ContactRound,
   CreditCard,
   DoorOpen,
@@ -81,6 +83,20 @@ export const NAVIGATION: NavigationItem[] = [
     description: "Registre as despesas e veja o que vence primeiro",
     icon: FileText,
     permission: "payable:manage",
+  },
+  {
+    href: "/fluxo-de-caixa",
+    label: "Fluxo de caixa",
+    description: "Veja o que entrou, o que saiu e o que está previsto",
+    icon: ArrowLeftRight,
+    permission: "cash-flow:manage",
+  },
+  {
+    href: "/indicadores",
+    label: "Indicadores",
+    description: "Acompanhe faturamento, margem e lucro de cada mês",
+    icon: ChartColumn,
+    permission: "cash-flow:manage",
   },
   {
     href: "/clientes",

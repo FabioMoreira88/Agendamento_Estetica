@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Ir para o conteúdo
       </a>
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r bg-background px-3 py-5 lg:flex print:hidden">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-background px-3 py-5 lg:flex print:hidden">
         <p className="px-3 text-base font-semibold text-primary">Agendamento Estética</p>
         <MainMenu />
       </aside>
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SheetHeader>
                 <SheetTitle className="text-primary">Agendamento Estética</SheetTitle>
               </SheetHeader>
-              <div className="px-3">
+              <div className="min-h-0 overflow-y-auto px-3 pt-1 pb-4">
                 <MainMenu onNavigate={() => setMenuOpen(false)} />
               </div>
             </SheetContent>

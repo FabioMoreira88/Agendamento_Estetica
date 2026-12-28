@@ -70,3 +70,41 @@ test("registra uma despesa que se repete, paga com juros, desfaz e cancela as pr
   await page.getByRole("option", { name: "Cancelada" }).click();
   await expect(page.getByRole("link", { name: `Panfletos ${run}` })).toHaveCount(3);
 });
+
+test("informa o saldo inicial, prevê uma despesa e a vê nos indicadores", async ({ page, request }) => {
+  const run = Date.now().toString(36);
+  const login = await request.post("/api/v1/auth/login", {
+    data: { email: admin.email, password: admin.password, client: "WEB" },
+  });
+  const headers = { Authorization: `Bearer ${((await login.json()) as { accessToken: string }).accessToken}` };
+  const unit = await request.post("/api/v1/units", {
+    data: { name: `Oeste ${run}`, timeZone: "America/Sao_Paulo" },
+    headers,
+  });
+  const unitId = ((await unit.json()) as { id: string }).id;
+  const categories = await request.get("/api/v1/expense-categories", { headers });
+  const rent = ((await categories.json()) as { id: string; name: string }[]).find(({ name }) => name === "Aluguel");
+  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format();
+  const payable = await request.post("/api/v1/payables", {
+    data: { unitId, categoryId: rent?.id, description: "Aluguel", amount: 900, dueOn: today },
+    headers,
+  });
+  expect(payable.ok(), await payable.text()).toBe(true);
+
+  await page.goto("/entrar?voltar=/fluxo-de-caixa");
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("combobox", { name: "Unidade" }).click();
+  await page.getByRole("option", { name: `Oeste ${run}` }).click();
+  await expect(page.getByText("Não informado")).toBeVisible();
+  await page.getByRole("button", { name: "Saldo inicial" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Saldo em reais").fill("-1.250,50");
+  await dialog.getByRole("button", { name: "Salvar saldo" }).click();
+  await page.getByRole("button", { name: "Próximos 30 dias" }).click();
+  await expect(page.getByText("-R$ 1.250,50")).toBeVisible();
+  await expect(page.getByText("Deve sair R$ 900,00")).toBeVisible();
+  await expect(page.getByText("-R$ 2.150,50").first()).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Indicadores" }).click();
+  await expect(page.getByRole("row", { name: "Lucro operacional estimado" })).toContainText("-R$ 900,00");
+});
