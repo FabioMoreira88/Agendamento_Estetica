@@ -2,7 +2,7 @@
 
 import { getSale, type Payment, type SaleDetails } from "@agendamento-estetica/api-client";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, CalendarDays, HandCoins, Printer } from "lucide-react";
+import { BadgePercent, CalendarDays, HandCoins, Layers, Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -52,7 +52,7 @@ function Content({ details }: { details: SaleDetails }) {
     <>
       <PageHeader
         title={sale.client.name}
-        description={`Conta de ${formatInstant(sale.openedAt, timeZone)}, em ${sale.unit.name}`}
+        description={`Conta ${sale.packageId ? "do pacote vendido em" : "de"} ${formatInstant(sale.openedAt, timeZone)}, em ${sale.unit.name}`}
       >
         <SaleStatusBadge status={sale.status} />
       </PageHeader>
@@ -62,7 +62,7 @@ function Content({ details }: { details: SaleDetails }) {
             <HandCoins /> Registrar pagamento
           </Button>
         )}
-        {canInUnit(profile, "sale:discount", sale.unit.id) && (
+        {sale.cancelled === 0 && canInUnit(profile, "sale:discount", sale.unit.id) && (
           <Button variant="outline" onClick={() => setOpen("discount")}>
             <BadgePercent /> {sale.discount > 0 ? "Mudar desconto" : "Dar desconto"}
           </Button>
@@ -74,7 +74,14 @@ function Content({ details }: { details: SaleDetails }) {
             </Link>
           </Button>
         )}
-        {canInUnit(profile, "appointment:read", sale.unit.id) && (
+        {sale.packageId && canInUnit(profile, "package:sell", sale.unit.id) && (
+          <Button variant="outline" asChild>
+            <Link href={`/pacotes/${sale.packageId}`}>
+              <Layers /> Ver pacote
+            </Link>
+          </Button>
+        )}
+        {sale.appointmentId && canInUnit(profile, "appointment:read", sale.unit.id) && (
           <Button variant="outline" asChild>
             <Link href={`/agenda/${sale.appointmentId}`}>
               <CalendarDays /> Ver atendimento
@@ -92,7 +99,9 @@ function Content({ details }: { details: SaleDetails }) {
               <li key={item.id} className="flex justify-between gap-4">
                 <div>
                   <p className="font-medium">{item.description}</p>
-                  <p className="text-sm text-muted-foreground">Com {item.professionalName}</p>
+                  {item.professionalName && (
+                    <p className="text-sm text-muted-foreground">Com {item.professionalName}</p>
+                  )}
                 </div>
                 <div className="text-right tabular-nums">
                   <p>{formatMoney(item.price)}</p>
@@ -104,12 +113,9 @@ function Content({ details }: { details: SaleDetails }) {
             ))}
           </ul>
           <dl className="mt-4 grid gap-2 border-t pt-4">
-            {sale.discount > 0 && (
-              <>
-                <Line label="Soma dos preços" value={sale.subtotal} />
-                <Line label="Desconto" value={-sale.discount} />
-              </>
-            )}
+            {(sale.discount > 0 || sale.cancelled > 0) && <Line label="Soma dos preços" value={sale.subtotal} />}
+            {sale.discount > 0 && <Line label="Desconto" value={-sale.discount} />}
+            {sale.cancelled > 0 && <Line label="Sessões não usadas, canceladas" value={-sale.cancelled} />}
             <Line strong label="Total" value={sale.total} />
             <Line label="Pago" value={sale.paid} />
             <Line strong label="Falta pagar" value={sale.balance} />
@@ -143,7 +149,9 @@ function Content({ details }: { details: SaleDetails }) {
                   {payment.refunds.map((refund) => (
                     <div key={refund.id} className="flex justify-between gap-4 border-l-2 pl-3 text-sm">
                       <div className="min-w-0">
-                        <p className="break-words">Estorno: {refund.reason}</p>
+                        <p className="break-words">
+                          {refund.credited ? "Virou crédito" : "Estorno"}: {refund.reason}
+                        </p>
                         <p className="text-muted-foreground tabular-nums">
                           {formatInstant(refund.refundedAt, timeZone)}, por {refund.refundedBy}
                         </p>

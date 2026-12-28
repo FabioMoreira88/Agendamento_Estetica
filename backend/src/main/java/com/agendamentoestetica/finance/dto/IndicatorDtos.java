@@ -12,8 +12,12 @@ public final class IndicatorDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "2027-01") String month,
             @Schema(
                     requiredMode = Schema.RequiredMode.REQUIRED,
-                    description = "Serviços pelo preço cheio, mais os sinais retidos")
+                    description = "Serviços pelo preço cheio, sessões de pacote e sinais retidos")
                     BigDecimal grossRevenue,
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Sessões de pacote usadas no mês, pelo valor pago por elas. Já dentro do bruto")
+                    BigDecimal packageSessions,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Já dentro do faturamento bruto")
                     BigDecimal keptDeposits,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) BigDecimal discounts,

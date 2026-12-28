@@ -14,9 +14,12 @@ public interface SalesLedger {
      */
     record Totals(BigDecimal prices, BigDecimal discounts, BigDecimal keptDeposits) {}
 
-    /** Contas abertas e sinais retidos no período, sem incluir o instante final. */
+    /**
+     * Contas de atendimentos abertas e sinais retidos no período, sem incluir o instante final. Os pacotes ficam fora,
+     * porque o valor deles conta a cada sessão usada.
+     */
     Totals sum(Collection<UUID> unitIds, Instant from, Instant until);
 
-    /** Quanto os clientes ainda devem, em todas as contas. */
+    /** Quanto os clientes ainda devem, em todas as contas, inclusive de pacotes. */
     BigDecimal sumUnpaid(Collection<UUID> unitIds);
 }

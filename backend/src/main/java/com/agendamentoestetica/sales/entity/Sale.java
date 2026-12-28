@@ -17,7 +17,10 @@ import java.util.UUID;
 import java.util.function.Function;
 import org.hibernate.annotations.BatchSize;
 
-/** Conta de um atendimento. Mantém o total e o valor pago sempre de acordo com os serviços e os pagamentos. */
+/**
+ * Conta de um atendimento ou de um pacote. Mantém o total e o valor pago sempre de acordo com os serviços e os
+ * pagamentos.
+ */
 @Entity
 public class Sale extends BaseEntity {
 
@@ -27,14 +30,20 @@ public class Sale extends BaseEntity {
     @Column(nullable = false, updatable = false)
     private UUID clientId;
 
-    @Column(nullable = false, updatable = false)
+    @Column(updatable = false)
     private UUID appointmentId;
+
+    @Column(updatable = false)
+    private UUID packageId;
 
     @Column(nullable = false)
     private BigDecimal total;
 
     @Column(nullable = false)
     private BigDecimal paid = BigDecimal.ZERO.setScale(2);
+
+    @Column(nullable = false)
+    private BigDecimal cancelled = BigDecimal.ZERO.setScale(2);
 
     private String discountReason;
 
@@ -52,16 +61,30 @@ public class Sale extends BaseEntity {
 
     protected Sale() {}
 
-    public Sale(UUID unitId, UUID clientId, UUID appointmentId, List<SaleItem> items) {
+    private Sale(UUID unitId, UUID clientId, List<SaleItem> items) {
         this.unitId = unitId;
         this.clientId = clientId;
-        this.appointmentId = appointmentId;
         this.items.addAll(items);
         total = sum(SaleItem::getTotal);
     }
 
+    public static Sale ofAppointment(UUID unitId, UUID clientId, UUID appointmentId, List<SaleItem> items) {
+        Sale sale = new Sale(unitId, clientId, items);
+        sale.appointmentId = appointmentId;
+        return sale;
+    }
+
+    public static Sale ofPackage(UUID unitId, UUID clientId, UUID packageId, List<SaleItem> items) {
+        Sale sale = new Sale(unitId, clientId, items);
+        sale.packageId = packageId;
+        return sale;
+    }
+
     /** @param discounts valor por item; os que faltam ficam sem desconto */
     public void changeDiscounts(Map<UUID, BigDecimal> discounts, String reason) {
+        if (cancelled.signum() > 0) {
+            throw ApiException.conflict("Esta conta foi encerrada com o cancelamento do pacote.");
+        }
         for (SaleItem item : items) {
             BigDecimal discount = discounts.getOrDefault(item.getId(), BigDecimal.ZERO.setScale(2));
             if (discount.compareTo(item.getPrice()) > 0) {
@@ -92,6 +115,12 @@ public class Sale extends BaseEntity {
         paid = paid.subtract(refund.getAmount());
     }
 
+    /** Tira da conta o que não será feito. O que foi pago a mais precisa ter sido estornado antes. */
+    public void cancelDownTo(BigDecimal remaining) {
+        cancelled = cancelled.add(total.subtract(remaining));
+        total = remaining;
+    }
+
     public BigDecimal getBalance() {
         return total.subtract(paid);
     }
@@ -119,8 +148,18 @@ public class Sale extends BaseEntity {
         return clientId;
     }
 
+    /** Nulo na conta de um pacote. */
     public UUID getAppointmentId() {
         return appointmentId;
+    }
+
+    /** Nulo na conta de um atendimento. */
+    public UUID getPackageId() {
+        return packageId;
+    }
+
+    public BigDecimal getCancelled() {
+        return cancelled;
     }
 
     public BigDecimal getTotal() {

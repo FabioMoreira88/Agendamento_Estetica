@@ -105,7 +105,7 @@ type Line = {
 const LINES: Line[] = [
   {
     label: "Faturamento bruto",
-    hint: "Atendimentos do mês pelo preço cheio, mais os sinais retidos",
+    hint: "Atendimentos pelo preço cheio, sessões de pacote usadas e sinais retidos",
     value: (month) => month.grossRevenue,
     total: true,
   },

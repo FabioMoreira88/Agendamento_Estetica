@@ -18,6 +18,7 @@ import { toProblem } from "@/lib/problem";
 import { ClientDialog } from "../client-dialog";
 import { ClientAppointments } from "./client-appointments";
 import { ClientCredit } from "./client-credit";
+import { ClientPackages } from "./client-packages";
 import { ClientSales } from "./client-sales";
 import { Consents } from "./consents";
 
@@ -103,6 +104,7 @@ function ClientDetails({ id }: { id: string }) {
         {can(profile, ["appointment:read", "appointment:own"]) && (
           <ClientAppointments clientId={id} active={data.active} />
         )}
+        {can(profile, "package:sell") && <ClientPackages clientId={id} active={data.active} />}
         {can(profile, "sale:read") && (
           <>
             <ClientSales clientId={id} />

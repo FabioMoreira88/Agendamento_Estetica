@@ -175,6 +175,14 @@ public class DepositService {
         }
     }
 
+    /** O atendimento não tem o que cobrar, porque um pacote cobre tudo. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void creditUnused(UUID appointmentId) {
+        for (Deposit deposit : deposits.findHeldForChange(appointmentId)) {
+            release(deposit, null);
+        }
+    }
+
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void settle(AppointmentReleased release) {

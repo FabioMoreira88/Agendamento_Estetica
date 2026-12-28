@@ -37,6 +37,7 @@ import { formatInstant, formatLocalDateTime, formatLongDate, formatMoney, format
 import { STATUS_LABELS, type AppointmentStatus } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
 import { CancelDialog } from "./cancel-dialog";
+import { Coverage } from "./coverage";
 import { Deposits } from "./deposits";
 import { NotesDialog } from "./notes-dialog";
 
@@ -120,6 +121,7 @@ function Content({ details }: { details: Details }) {
           <p className="mt-4 flex justify-between gap-4 border-t pt-4 font-medium">
             Total <span className="tabular-nums">{formatMoney(appointment.totalPrice)}</span>
           </p>
+          {!freed && canInUnit(profile, "package:sell", appointment.unit.id) && <Coverage appointment={appointment} />}
           {canInUnit(profile, "sale:read", appointment.unit.id) && <SaleLink appointment={appointment} />}
         </section>
         <section aria-labelledby="cliente" className="rounded-lg border bg-card p-6">
@@ -192,7 +194,10 @@ function Actions({ appointment }: { appointment: Appointment }) {
       }),
     onSuccess: (_, status) => toast.success(`Situação: ${STATUS_LABELS[status]}`),
     onError: (error) => toast.error(toProblem(error).detail),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["appointments"] }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      queryClient.invalidateQueries({ queryKey: ["packages"] });
+    },
   });
   if (appointment.nextStatuses.length === 0 && !appointment.editable) return null;
 

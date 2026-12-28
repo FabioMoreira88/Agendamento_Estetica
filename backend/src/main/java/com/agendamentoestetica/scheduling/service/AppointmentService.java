@@ -233,6 +233,7 @@ public class AppointmentService {
                         appointment.getId(),
                         appointment.getUnitId(),
                         appointment.getClientId(),
+                        appointment.getStartsAt(),
                         appointment.getItems().stream()
                                 .map(item -> new ClientArrived.AttendedService(
                                         item.getServiceId(), item.getProfessionalId(), item.getPrice()))

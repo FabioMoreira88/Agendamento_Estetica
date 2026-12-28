@@ -15,6 +15,7 @@ import com.agendamentoestetica.sales.entity.Sale;
 import com.agendamentoestetica.sales.entity.SaleItem;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -53,10 +54,12 @@ public class SaleMapper {
                                 unitsById.get(sale.getUnitId()),
                                 new SaleDtos.ClientResponse(sale.getClientId(), clientNames.get(sale.getClientId())),
                                 sale.getAppointmentId(),
+                                sale.getPackageId(),
                                 sale.getCreatedAt(),
                                 sale.getStatus(),
-                                sale.getTotal().add(sale.getDiscount()),
+                                sale.getTotal().add(sale.getCancelled()).add(sale.getDiscount()),
                                 sale.getDiscount(),
+                                sale.getCancelled(),
                                 sale.getTotal(),
                                 sale.getPaid(),
                                 sale.getBalance(),
@@ -68,6 +71,7 @@ public class SaleMapper {
                 sale.getId(),
                 sale.getUnitId(),
                 sale.getAppointmentId(),
+                sale.getPackageId(),
                 sale.getTotal(),
                 sale.getPaid(),
                 sale.getItems().stream()
@@ -82,7 +86,10 @@ public class SaleMapper {
 
     public SaleDtos.DetailsResponse toDetails(Sale sale) {
         Map<UUID, String> professionalNames = professionals.findNames(
-                sale.getItems().stream().map(SaleItem::getProfessionalId).collect(Collectors.toSet()));
+                sale.getItems().stream()
+                        .map(SaleItem::getProfessionalId)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet()));
         Map<UUID, String> userNames = users
                 .findByIds(sale.getPayments().stream()
                         .flatMap(payment -> Stream.concat(
@@ -97,7 +104,9 @@ public class SaleMapper {
                         .map(item -> new SaleDtos.ItemResponse(
                                 item.getId(),
                                 item.getDescription(),
-                                professionalNames.get(item.getProfessionalId()),
+                                item.getProfessionalId() == null
+                                        ? null
+                                        : professionalNames.get(item.getProfessionalId()),
                                 item.getPrice(),
                                 item.getDiscount(),
                                 item.getTotal()))
@@ -123,6 +132,7 @@ public class SaleMapper {
                                 refund.getId(),
                                 refund.getAmount(),
                                 refund.getReason(),
+                                refund.isCredited() || !payment.getMethod().movesMoney(),
                                 refund.getRefundedAt(),
                                 userNames.get(refund.getRefundedBy())))
                         .toList());

@@ -20,8 +20,12 @@ public interface CommissionRepository extends JpaRepository<Commission, UUID>, J
             UUID unitId, UUID professionalId, BigDecimal payable, BigDecimal waiting, long withoutRule) {}
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select c from Commission c where c.appointmentId = :appointmentId order by c.id")
-    List<Commission> findByAppointmentForChange(UUID appointmentId);
+    @Query("select c from Commission c where c.saleItemId in :saleItemIds order by c.id")
+    List<Commission> findBySaleItemsForChange(Collection<UUID> saleItemIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Commission c where c.packageSessionId in :sessionIds order by c.id")
+    List<Commission> findBySessionsForChange(Collection<UUID> sessionIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Commission c where c.id in :ids order by c.id")

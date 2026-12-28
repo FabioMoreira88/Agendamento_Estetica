@@ -5,6 +5,7 @@ import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,11 +26,18 @@ public interface SaleRepository extends JpaRepository<Sale, UUID>, JpaSpecificat
     @Query("select s from Sale s where s.appointmentId = :appointmentId")
     Optional<Sale> findByAppointmentForChange(UUID appointmentId);
 
+    List<Sale> findByPackageIdIn(Collection<UUID> packageIds);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Sale s where s.packageId = :packageId")
+    Optional<Sale> findByPackageForChange(UUID packageId);
+
+    /** Só atendimentos. */
     @Query("""
             select new com.agendamentoestetica.sales.repository.SaleRepository$PriceTotal(
                 coalesce(sum(i.price), 0), coalesce(sum(i.discount), 0))
             from Sale s join s.items i
-            where s.unitId in :unitIds and s.createdAt >= :from and s.createdAt < :until""")
+            where s.unitId in :unitIds and s.packageId is null and s.createdAt >= :from and s.createdAt < :until""")
     PriceTotal sumPrices(Collection<UUID> unitIds, Instant from, Instant until);
 
     @Query("select coalesce(sum(s.total - s.paid), 0) from Sale s where s.unitId in :unitIds")

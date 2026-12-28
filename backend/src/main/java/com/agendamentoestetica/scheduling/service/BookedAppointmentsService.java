@@ -2,6 +2,7 @@ package com.agendamentoestetica.scheduling.service;
 
 import com.agendamentoestetica.scheduling.BookedAppointments;
 import com.agendamentoestetica.scheduling.entity.Appointment;
+import com.agendamentoestetica.scheduling.entity.AppointmentItem;
 import com.agendamentoestetica.scheduling.repository.AppointmentRepository;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,6 +38,7 @@ public class BookedAppointmentsService implements BookedAppointments {
                 appointment.getClientId(),
                 appointment.getStartsAt(),
                 appointment.getTotalPrice(),
+                appointment.getItems().stream().map(AppointmentItem::getServiceId).toList(),
                 appointment.getStatus().isOpen());
     }
 }
