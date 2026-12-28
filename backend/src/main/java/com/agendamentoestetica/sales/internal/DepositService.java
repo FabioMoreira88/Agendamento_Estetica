@@ -125,7 +125,10 @@ class DepositService {
                 deposit.getId(),
                 appointment.id(),
                 deposit.getMethod(),
-                amount));
+                amount,
+                installments,
+                authorizationCode,
+                null));
         record("appointment.deposit_registered", deposit);
         return toResponses(appointment);
     }

@@ -78,15 +78,14 @@ class MoneyMovement {
 
     /** @param sessionId nulo quando não há caixa aberto, o que só o dinheiro exige */
     static MoneyMovement from(MoneyMoved moved, UUID sessionId, UUID actorId) {
-        MovementType type =
-                switch (moved.cause()) {
-                    case SALE_PAYMENT -> MovementType.SALE_PAYMENT;
-                    case SALE_REFUND -> MovementType.SALE_REFUND;
-                    case DEPOSIT -> MovementType.DEPOSIT;
-                    case CREDIT_PAYOUT -> MovementType.CREDIT_PAYOUT;
-                };
         MoneyMovement movement = new MoneyMovement(
-                moved.unitId(), sessionId, type, moved.method(), moved.amount(), moved.sourceId(), actorId);
+                moved.unitId(),
+                sessionId,
+                MovementType.of(moved.cause()),
+                moved.method(),
+                moved.amount(),
+                moved.sourceId(),
+                actorId);
         movement.subjectId = moved.subjectId();
         return movement;
     }

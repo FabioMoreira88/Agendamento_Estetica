@@ -39,6 +39,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (value === undefined || value === null) return EMPTY;
   if (typeof value === "boolean") return value ? "sim" : "não";
   if (field === "schedule" && Array.isArray(value)) return value.map(formatPeriod).join(", ") || EMPTY;
+  if (field === "cardRates" && Array.isArray(value)) return value.map(formatCardRate).join("; ") || EMPTY;
   if (field === "startsAt" || field === "endsAt") return formatLocalDateTime(String(value));
   if (Array.isArray(value)) {
     return value.map((item) => formatItem(item, names)).join(", ") || EMPTY;
@@ -61,6 +62,13 @@ function formatValue(field: string, value: unknown, names: Names): string {
 function formatPeriod(period: string): string {
   const [day = "", time = ""] = period.split(" ");
   return `${DAY_LABELS[day as Day] ?? day} ${time.replace("-", " às ")}`;
+}
+
+/** Chega como "CREDIT_CARD 3 4.99 30": forma, parcelas, taxa e dias. */
+function formatCardRate(rate: string): string {
+  const [method = "", installments = "1", percent = "0", days = "0"] = rate.split(" ");
+  const label = PAYMENT_METHOD_LABELS[method as PaymentMethod] ?? method;
+  return `${label}${installments === "1" ? "" : ` em ${installments}x`} ${Number(percent).toLocaleString("pt-BR")}% em ${days} dias`;
 }
 
 function formatItem(item: unknown, names: Names): string {

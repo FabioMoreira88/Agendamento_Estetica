@@ -199,3 +199,50 @@ test("abre o caixa, recebe em dinheiro, faz sangria, fecha com diferença e just
   await expect(page.getByText("Troco errado")).toBeVisible();
   await expect(page.getByRole("button", { name: "Justificar" })).toBeHidden();
 });
+
+test("cadastra a taxa, gera as parcelas do cartão, confere com o extrato e desfaz", async ({ page, request }) => {
+  const run = Date.now().toString(36);
+  const { today } = await prepare(request, run);
+  const dialog = page.getByRole("dialog");
+  const choose = async (field: string, option: string) => {
+    await dialog.getByRole("combobox", { name: field }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await page.goto("/entrar?voltar=/cartao");
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("button", { name: "Taxas e prazos" }).click();
+  await choose("Unidade", `Norte ${run}`);
+  await dialog.getByLabel("Taxa de Crédito em 2x, em %").fill("4,5");
+  await dialog.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Taxas salvas")).toBeVisible();
+
+  await page.goto(`/agenda/${today}`);
+  await page.getByRole("button", { name: "Registrar chegada" }).click();
+  await page.getByRole("link", { name: "Receber pagamento" }).click();
+  await page.getByRole("button", { name: "Registrar pagamento" }).click();
+  await choose("Forma de pagamento", "Cartão de crédito");
+  await choose("Parcelas", "2 vezes");
+  await dialog.getByRole("button", { name: "Registrar" }).click();
+  await expect(page.getByText("Paga", { exact: true })).toBeVisible();
+
+  await page.goto("/cartao");
+  await page.getByRole("combobox", { name: "Unidade" }).click();
+  await page.getByRole("option", { name: `Norte ${run}` }).click();
+  await expect(page.getByText("R$ 100,00 menos R$ 4,50 de taxa")).toHaveCount(2);
+  await page.getByRole("checkbox").first().check();
+  await expect(page.getByText("1 parcela, esperado R$ 95,50")).toBeVisible();
+  await page.getByRole("button", { name: "Conferir depósito" }).click();
+  await dialog.getByLabel("Valor no extrato em reais").fill("95");
+  await dialog.getByRole("button", { name: "Conferir" }).click();
+  await expect(dialog.getByText("Informe o motivo da diferença")).toBeVisible();
+  await dialog.getByLabel("Motivo da diferença").fill("Aluguel da maquininha");
+  await dialog.getByRole("button", { name: "Conferir" }).click();
+  await expect(page.getByText("R$ 100,00 menos R$ 4,50 de taxa")).toHaveCount(1);
+
+  await page.getByRole("link", { name: "Depósitos conferidos" }).click();
+  await expect(page.getByText("Faltaram R$ 0,50")).toBeVisible();
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await dialog.getByLabel("Motivo").fill("Dia errado");
+  await dialog.getByRole("button", { name: "Desfazer" }).click();
+  await expect(page.getByText("Desfeito", { exact: true })).toBeVisible();
+});

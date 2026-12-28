@@ -135,7 +135,10 @@ class SaleService {
                     payment.getId(),
                     sale.getId(),
                     request.method(),
-                    amount));
+                    amount,
+                    installments,
+                    authorizationCode,
+                    null));
         }
         record("sale.payment_registered", sale, amounts(request.method(), amount));
         return mapper.toDetails(sale);
@@ -168,7 +171,10 @@ class SaleService {
                     refund.getId(),
                     sale.getId(),
                     payment.getMethod(),
-                    amount.negate()));
+                    amount.negate(),
+                    1,
+                    null,
+                    payment.getId()));
         } else {
             credits.returnFromSale(sale, payment, amount, request.reason().strip());
         }

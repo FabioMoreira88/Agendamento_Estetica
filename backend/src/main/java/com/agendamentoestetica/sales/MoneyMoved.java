@@ -10,9 +10,19 @@ import java.util.UUID;
  * @param sourceId o pagamento, estorno, sinal ou lançamento de crédito
  * @param subjectId a conta, no pagamento e no estorno; o agendamento, no sinal; ou o cliente, na devolução de crédito
  * @param amount negativo quando sai
+ * @param authorizationCode código do comprovante, ou nulo
+ * @param refundedPaymentId o pagamento devolvido, só no estorno
  */
 public record MoneyMoved(
-        Cause cause, UUID unitId, UUID sourceId, UUID subjectId, PaymentMethod method, BigDecimal amount) {
+        Cause cause,
+        UUID unitId,
+        UUID sourceId,
+        UUID subjectId,
+        PaymentMethod method,
+        BigDecimal amount,
+        int installments,
+        String authorizationCode,
+        UUID refundedPaymentId) {
 
     public enum Cause {
         SALE_PAYMENT,
