@@ -87,7 +87,8 @@ class DepositApiTests {
         String massage = createService("Massagem", category, "80.50");
         String ana = create(
                 "/api/v1/professionals",
-                "{'name': 'Ana', 'unitIds': ['%s'], 'serviceIds': ['%s', '%s']}".formatted(unit, facial, massage));
+                "{'name': 'Ana', 'bond': 'EMPLOYEE', 'unitIds': ['%s'], 'serviceIds': ['%s', '%s']}"
+                        .formatted(unit, facial, massage));
         send(put("/api/v1/professionals/" + ana + "/schedule"), """
                 {'version': 0, 'unitId': '%s', 'periods': [
                     {'day': '%s', 'startsAt': '00:00', 'endsAt': '23:59'},

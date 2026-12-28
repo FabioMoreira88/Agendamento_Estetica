@@ -284,6 +284,84 @@
         }
       }
     },
+    "/api/v1/commission-rules/{id}" : {
+      "put" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Mudar o valor de uma regra ou os dados da campanha",
+        "operationId" : "updateCommissionRule",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCommissionRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionRule"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Apagar uma regra",
+        "description" : "As comissões já geradas guardam uma cópia e não mudam",
+        "operationId" : "deleteCommissionRule",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clients/{clientId}/health-record" : {
       "get" : {
         "tags" : [ "Ficha de saúde" ],
@@ -1767,6 +1845,295 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ConsentTerm"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commissions/rule-application" : {
+      "post" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Aplicar as regras atuais às comissões que ficaram sem regra",
+        "description" : "As que já têm regra não mudam",
+        "operationId" : "applyCommissionRules",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApplyCommissionRulesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppliedCommissionRules"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commission-rules" : {
+      "get" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Listar as regras de comissão",
+        "operationId" : "listCommissionRules",
+        "parameters" : [ {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseCommissionRule"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Criar uma regra ou uma campanha",
+        "operationId" : "createCommissionRule",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCommissionRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionRule"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commission-payouts" : {
+      "get" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Listar os pagamentos de comissões, dos mais novos aos antigos",
+        "description" : "O profissional vê só os seus",
+        "operationId" : "listCommissionPayouts",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseCommissionPayout"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Registrar o pagamento das comissões de um profissional",
+        "operationId" : "payCommissions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCommissionPayoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionPayout"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commission-payouts/{id}/reversal" : {
+      "post" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Desfazer um pagamento de comissões",
+        "operationId" : "reverseCommissionPayout",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReverseCommissionPayoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionPayout"
                 }
               }
             }
@@ -3800,6 +4167,185 @@
         }
       }
     },
+    "/api/v1/commissions" : {
+      "get" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Listar as comissões, dos atendimentos mais novos aos antigos",
+        "description" : "O profissional vê só as suas",
+        "operationId" : "listCommissions",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "professionalId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NO_RULE", "PAYABLE", "WAITING_CLIENT", "SETTLED" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseCommission"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commissions/summary" : {
+      "get" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Somar o que está em aberto para cada profissional até um dia de atendimento",
+        "operationId" : "summarizeCommissions",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "until",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CommissionTotals"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commission-payouts/{id}" : {
+      "get" : {
+        "tags" : [ "Comissões" ],
+        "summary" : "Ver um pagamento e as comissões que entraram nele",
+        "operationId" : "getCommissionPayout",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommissionPayoutDetails"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clients/{clientId}/credit" : {
       "get" : {
         "tags" : [ "Sinal e crédito do cliente" ],
@@ -4748,6 +5294,11 @@
             "$ref" : "#/components/schemas/UserSummary",
             "description" : "Só para quem edita profissionais"
           },
+          "bond" : {
+            "type" : "string",
+            "description" : "Só para quem edita profissionais",
+            "enum" : [ "EMPLOYEE", "PARTNER" ]
+          },
           "units" : {
             "type" : "array",
             "items" : {
@@ -4878,6 +5429,107 @@
           }
         },
         "required" : [ "noticeHours", "unit" ]
+      },
+      "CommissionCampaign" : {
+        "type" : "object",
+        "description" : "Vence as demais regras entre as duas datas, inclusive",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "startsOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endsOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "endsOn", "name", "startsOn" ]
+      },
+      "UpdateCommissionRuleRequest" : {
+        "type" : "object",
+        "description" : "Vale para os próximos atendimentos concluídos",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Versão lida antes da edição"
+          },
+          "campaign" : {
+            "$ref" : "#/components/schemas/CommissionCampaign",
+            "description" : "Obrigatória quando a regra é de campanha"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERCENT", "FIXED" ]
+          },
+          "value" : {
+            "type" : "number",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "type", "value", "version" ]
+      },
+      "CommissionRule" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "CAMPAIGN", "PROFESSIONAL_SERVICE", "PROFESSIONAL", "SERVICE", "CATEGORY" ]
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary",
+            "description" : "Ausente quando vale em todas as unidades"
+          },
+          "campaign" : {
+            "$ref" : "#/components/schemas/CommissionCampaign"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "service" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERCENT", "FIXED" ]
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "editable", "id", "source", "type", "value", "version" ]
+      },
+      "NamedReference" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
       },
       "SaveHealthRecordRequest" : {
         "type" : "object",
@@ -5190,19 +5842,6 @@
         },
         "required" : [ "endsAt", "price", "professional", "resources", "service", "startsAt" ]
       },
-      "NamedReference" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "id", "name" ]
-      },
       "CreateWaitlistEntryRequest" : {
         "type" : "object",
         "properties" : {
@@ -5480,7 +6119,7 @@
       },
       "ServiceCosts" : {
         "type" : "object",
-        "description" : "Comissão sem tipo e sem valor significa que o serviço não gera comissão",
+        "description" : "Sem tipo e sem valor, vale a comissão da categoria",
         "properties" : {
           "estimatedCost" : {
             "type" : "number",
@@ -5789,6 +6428,11 @@
             "maxLength" : 300,
             "minLength" : 0
           },
+          "bond" : {
+            "type" : "string",
+            "description" : "Decide quando a comissão é devida",
+            "enum" : [ "EMPLOYEE", "PARTNER" ]
+          },
           "userId" : {
             "type" : "string",
             "format" : "uuid",
@@ -5814,7 +6458,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "name", "unitIds" ]
+        "required" : [ "bond", "name", "unitIds" ]
       },
       "RegisterDepositRequest" : {
         "type" : "object",
@@ -5949,6 +6593,164 @@
           }
         },
         "required" : [ "body", "id", "publishedAt", "type", "version" ]
+      },
+      "ApplyCommissionRulesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "unitId" ]
+      },
+      "AppliedCommissionRules" : {
+        "type" : "object",
+        "properties" : {
+          "applied" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Comissões que ganharam uma regra"
+          },
+          "remaining" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Comissões que continuam sem regra"
+          }
+        },
+        "required" : [ "applied", "remaining" ]
+      },
+      "CreateCommissionRuleRequest" : {
+        "type" : "object",
+        "description" : "Sem campanha, informe só o profissional, o profissional e o serviço ou só a categoria. A comissão de um serviço sozinho fica no cadastro dele",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente quando vale em todas as unidades"
+          },
+          "campaign" : {
+            "$ref" : "#/components/schemas/CommissionCampaign"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serviceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERCENT", "FIXED" ]
+          },
+          "value" : {
+            "type" : "number",
+            "description" : "Zero quando não há comissão",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "type", "value" ]
+      },
+      "CreateCommissionPayoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "until" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Inclui tudo o que está a pagar até este dia de atendimento"
+          },
+          "paidOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "expectedAmount" : {
+            "type" : "number",
+            "description" : "Total mostrado na tela. O pagamento é recusado se ele tiver mudado",
+            "minimum" : 0.01
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "expectedAmount", "paidOn", "professionalId", "unitId", "until" ]
+      },
+      "CommissionPayout" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "until" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "paidOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "items" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantas comissões entraram"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "reversedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reversedBy" : {
+            "type" : "string"
+          },
+          "reversalReason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "createdAt", "createdBy", "id", "items", "paidOn", "professional", "unit", "until" ]
+      },
+      "ReverseCommissionPayoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
       },
       "CreateClientRequest" : {
         "type" : "object",
@@ -6890,6 +7692,11 @@
           "account" : {
             "$ref" : "#/components/schemas/AccountLink"
           },
+          "bond" : {
+            "type" : "string",
+            "description" : "Vale para os próximos atendimentos concluídos",
+            "enum" : [ "EMPLOYEE", "PARTNER" ]
+          },
           "unitIds" : {
             "type" : "array",
             "description" : "Substitui a lista inteira. Sair de uma unidade apaga os horários nela",
@@ -7353,6 +8160,218 @@
           }
         },
         "required" : [ "adminOnly", "code", "description" ]
+      },
+      "Commission" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "service" : {
+            "type" : "string"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bond" : {
+            "type" : "string",
+            "enum" : [ "EMPLOYEE", "PARTNER" ]
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "Ausente quando nenhuma regra valia no dia",
+            "enum" : [ "CAMPAIGN", "PROFESSIONAL_SERVICE", "PROFESSIONAL", "SERVICE", "CATEGORY" ]
+          },
+          "campaign" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERCENT", "FIXED" ]
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "base" : {
+            "type" : "number",
+            "description" : "Preço do serviço, já com desconto"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "paidOut" : {
+            "type" : "number",
+            "description" : "Já pago ao profissional"
+          },
+          "payable" : {
+            "type" : "number",
+            "description" : "Negativo quando será descontado"
+          },
+          "waiting" : {
+            "type" : "number",
+            "description" : "Depende de o cliente pagar"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NO_RULE", "PAYABLE", "WAITING_CLIENT", "SETTLED" ]
+          }
+        },
+        "required" : [ "amount", "appointmentId", "base", "bond", "id", "paidOut", "payable", "performedOn", "professional", "service", "status", "unit", "waiting" ]
+      },
+      "PageResponseCommission" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Commission"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "CommissionTotals" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary"
+          },
+          "professional" : {
+            "$ref" : "#/components/schemas/NamedReference"
+          },
+          "payable" : {
+            "type" : "number"
+          },
+          "waiting" : {
+            "type" : "number"
+          },
+          "withoutRule" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Serviços concluídos sem regra"
+          }
+        },
+        "required" : [ "payable", "professional", "unit", "waiting", "withoutRule" ]
+      },
+      "PageResponseCommissionRule" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommissionRule"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "PageResponseCommissionPayout" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommissionPayout"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "CommissionPayoutDetails" : {
+        "type" : "object",
+        "properties" : {
+          "payout" : {
+            "$ref" : "#/components/schemas/CommissionPayout"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommissionPayoutItem"
+            }
+          }
+        },
+        "required" : [ "items", "payout" ]
+      },
+      "CommissionPayoutItem" : {
+        "type" : "object",
+        "properties" : {
+          "appointmentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "service" : {
+            "type" : "string"
+          },
+          "performedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Negativo quando descontou um valor devolvido ao cliente"
+          }
+        },
+        "required" : [ "amount", "appointmentId", "performedOn", "service" ]
       },
       "ClientSummary" : {
         "type" : "object",

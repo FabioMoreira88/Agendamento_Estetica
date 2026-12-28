@@ -3,6 +3,7 @@ package com.agendamentoestetica.professional.dto;
 import com.agendamentoestetica.catalog.ServiceSummary;
 import com.agendamentoestetica.identity.UserSummary;
 import com.agendamentoestetica.organization.UnitSummary;
+import com.agendamentoestetica.professional.enums.ProfessionalBond;
 import com.agendamentoestetica.shared.PhoneFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -28,6 +29,7 @@ public final class ProfessionalDtos {
             @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
             @Email @Size(max = 254) String email,
             @Size(max = 300) String specialties,
+            @NotNull @Schema(description = "Decide quando a comissão é devida") ProfessionalBond bond,
             @Schema(description = "Usuário com que a pessoa entra no sistema") UUID userId,
             @NotEmpty Set<@NotNull UUID> unitIds,
             @Size(max = 500) Set<@NotNull UUID> serviceIds) {}
@@ -43,6 +45,7 @@ public final class ProfessionalDtos {
             @Email @Size(max = 254) @Schema(description = "Texto vazio remove o e-mail") String email,
             @Size(max = 300) @Schema(description = "Texto vazio remove as especialidades") String specialties,
             AccountLink account,
+            @Schema(description = "Vale para os próximos atendimentos concluídos") ProfessionalBond bond,
             @Size(min = 1) @Schema(description = "Substitui a lista inteira. Sair de uma unidade apaga os horários nela")
                     Set<@NotNull UUID> unitIds,
             @Size(max = 500) @Schema(description = "Substitui a lista inteira") Set<@NotNull UUID> serviceIds,
@@ -79,6 +82,7 @@ public final class ProfessionalDtos {
             @Schema(description = "Só para quem edita profissionais") String email,
             String specialties,
             @Schema(description = "Só para quem edita profissionais") UserSummary user,
+            @Schema(description = "Só para quem edita profissionais") ProfessionalBond bond,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<UnitSummary> units,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ServiceSummary> services,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<PeriodResponse> schedule,
@@ -93,8 +97,8 @@ public final class ProfessionalDtos {
 
         public Response withAffected(long appointments) {
             return new Response(
-                    id, name, phone, email, specialties, user, units, services, schedule, active, editable, version,
-                    appointments);
+                    id, name, phone, email, specialties, user, bond, units, services, schedule, active, editable,
+                    version, appointments);
         }
     }
 }

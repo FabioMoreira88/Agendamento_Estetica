@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { canInUnit } from "@/lib/access";
-import { DAY_LABELS } from "@/lib/labels";
+import { BOND_LABELS, DAY_LABELS } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
 import { workDays } from "@/lib/schedule";
 import { ProfessionalDialog } from "../professional-dialog";
@@ -88,6 +88,7 @@ function ProfessionalDetails({ id }: { id: string }) {
               <>
                 <Detail label="Telefone" value={data.phone} />
                 <Detail label="E-mail" value={data.email} />
+                <Detail label="Vínculo" value={data.bond && BOND_LABELS[data.bond]} />
                 <Detail label="Acesso ao sistema" value={data.user?.name ?? "Não entra no sistema"} />
               </>
             )}

@@ -26,10 +26,15 @@ export type PermissionCode =
   | "payment:refund"
   | "deposit-policy:manage"
   | "cash:operate"
-  | "card:manage";
+  | "card:manage"
+  | "commission:manage"
+  | "commission:own";
 
 /** Quem abre a ficha de saúde. O profissional só abre a de quem ele atende. */
 export const HEALTH_RECORD: PermissionCode[] = ["health-record:manage", "health-record:own"];
+
+/** O profissional só vê as próprias comissões. */
+export const COMMISSIONS: PermissionCode[] = ["commission:manage", "commission:own"];
 
 /** Só decide o que mostrar. Quem protege os dados é a API, que confere cada chamada. Com uma lista, basta uma das permissões. */
 export function can(profile: Profile, permission: PermissionCode | PermissionCode[]): boolean {

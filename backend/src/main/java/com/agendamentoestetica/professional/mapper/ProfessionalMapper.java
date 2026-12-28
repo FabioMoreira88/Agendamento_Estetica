@@ -74,6 +74,7 @@ public class ProfessionalMapper {
                 contact ? details.email() : null,
                 details.specialties(),
                 contact && details.userId() != null ? usersById.get(details.userId()) : null,
+                contact ? details.bond() : null,
                 units.stream()
                         .filter(unit -> details.unitIds().contains(unit.id()))
                         .toList(),
@@ -119,6 +120,7 @@ public class ProfessionalMapper {
                         .map(ServiceSummary::name)
                         .toList());
         state.put("schedule", scheduleState(professional.getSchedule()));
+        state.put("bond", details.bond());
         state.put("active", professional.isActive());
         return state;
     }

@@ -7,6 +7,7 @@ import com.agendamentoestetica.identity.UserSummary;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.professional.ProfessionalDirectory;
+import com.agendamentoestetica.sales.ChargedSale;
 import com.agendamentoestetica.sales.dto.SaleDtos;
 import com.agendamentoestetica.sales.entity.Payment;
 import com.agendamentoestetica.sales.entity.Refund;
@@ -60,6 +61,23 @@ public class SaleMapper {
                                 sale.getPaid(),
                                 sale.getBalance(),
                                 sale.getVersion())));
+    }
+
+    public static ChargedSale toCharged(Sale sale) {
+        return new ChargedSale(
+                sale.getId(),
+                sale.getUnitId(),
+                sale.getAppointmentId(),
+                sale.getTotal(),
+                sale.getPaid(),
+                sale.getItems().stream()
+                        .map(item -> new ChargedSale.ChargedService(
+                                item.getId(),
+                                item.getServiceId(),
+                                item.getProfessionalId(),
+                                item.getDescription(),
+                                item.getTotal()))
+                        .toList());
     }
 
     public SaleDtos.DetailsResponse toDetails(Sale sale) {

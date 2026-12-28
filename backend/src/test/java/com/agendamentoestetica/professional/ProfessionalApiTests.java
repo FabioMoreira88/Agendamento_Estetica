@@ -72,7 +72,8 @@ class ProfessionalApiTests {
         String userId = createStaffUser(unitA);
         String id = create(PROFESSIONALS, """
                 {'name': ' Ana Lima ', 'phone': '(11) 98888-7777', 'email': 'ana@teste.local', 'specialties': 'Facial',
-                 'userId': '%s', 'unitIds': ['%s'], 'serviceIds': ['%s']}""".formatted(userId, unitA, serviceId));
+                 'bond': 'PARTNER', 'userId': '%s', 'unitIds': ['%s'], 'serviceIds': ['%s']}"""
+                .formatted(userId, unitA, serviceId));
         send(get(PROFESSIONALS + "/" + id), ADMIN)
                 .andExpect(jsonPath("$.name").value("Ana Lima"))
                 .andExpect(jsonPath("$.user.id").value(userId))
@@ -101,7 +102,7 @@ class ProfessionalApiTests {
     @Test
     void anAccountBelongsToOneProfessional() throws Exception {
         String userId = createStaffUser(unitA);
-        String json = "{'name': 'Bia', 'userId': '%s', 'unitIds': ['%s']}".formatted(userId, unitA);
+        String json = "{'name': 'Bia', 'bond': 'EMPLOYEE', 'userId': '%s', 'unitIds': ['%s']}".formatted(userId, unitA);
         create(PROFESSIONALS, json);
         sendJson(post(PROFESSIONALS), json, ADMIN).andExpect(status().isConflict());
         sendJson(post(PROFESSIONALS), json.replace(userId, UUID.randomUUID().toString()), ADMIN)
@@ -118,8 +119,8 @@ class ProfessionalApiTests {
         String name = unique("Érica");
         String id = create(
                 PROFESSIONALS,
-                "{'name': '%s', 'unitIds': ['%s'], 'serviceIds': ['%s']}".formatted(name, unitA, serviceId));
-        create(PROFESSIONALS, "{'name': 'Outra', 'unitIds': ['%s']}".formatted(unitA));
+                "{'name': '%s', 'bond': 'EMPLOYEE', 'unitIds': ['%s'], 'serviceIds': ['%s']}".formatted(name, unitA, serviceId));
+        create(PROFESSIONALS, "{'name': 'Outra', 'bond': 'EMPLOYEE', 'unitIds': ['%s']}".formatted(unitA));
         send(get(PROFESSIONALS).param("search", name.replace("É", "e")), ADMIN)
                 .andExpect(jsonPath("$.totalItems").value(1));
         send(get(PROFESSIONALS).param("unitId", unitA), ADMIN)
@@ -193,7 +194,7 @@ class ProfessionalApiTests {
                         "{'version': 1, 'unitIds': ['%s', '%s']}".formatted(unitA, unitB),
                         manager)
                 .andExpect(status().isForbidden());
-        sendJson(post(PROFESSIONALS), "{'name': 'X', 'unitIds': ['%s']}".formatted(unitB), manager)
+        sendJson(post(PROFESSIONALS), "{'name': 'X', 'bond': 'EMPLOYEE', 'unitIds': ['%s']}".formatted(unitB), manager)
                 .andExpect(status().isForbidden());
 
         // Quem atua também em outra unidade: o cadastro não, os horários daqui sim.
@@ -211,7 +212,7 @@ class ProfessionalApiTests {
     void receptionistReadsWithoutContactAndCannotEdit() throws Exception {
         String id = create(
                 PROFESSIONALS,
-                "{'name': 'Caio', 'phone': '11988887777', 'email': 'c@teste.local', 'unitIds': ['%s']}"
+                "{'name': 'Caio', 'bond': 'EMPLOYEE', 'phone': '11988887777', 'email': 'c@teste.local', 'unitIds': ['%s']}"
                         .formatted(unitA));
         String[] receptionist = {"professional:read@" + unitA, "schedule-block:manage@" + unitA};
         send(get(PROFESSIONALS + "/" + id), receptionist)
@@ -222,7 +223,7 @@ class ProfessionalApiTests {
         sendJson(patch(PROFESSIONALS + "/" + id), "{'version': 0}", receptionist).andExpect(status().isForbidden());
         sendJson(put(PROFESSIONALS + "/" + id + "/schedule"), schedule(0, unitA), receptionist)
                 .andExpect(status().isForbidden());
-        sendJson(post(PROFESSIONALS), "{'name': 'X', 'unitIds': ['%s']}".formatted(unitA), receptionist)
+        sendJson(post(PROFESSIONALS), "{'name': 'X', 'bond': 'EMPLOYEE', 'unitIds': ['%s']}".formatted(unitA), receptionist)
                 .andExpect(status().isForbidden());
         create(BLOCKS, block(unitA, id, "2027-03-01T09:00", "2027-03-01T10:00"), receptionist);
 
@@ -307,7 +308,7 @@ class ProfessionalApiTests {
     private String createProfessional(String... unitIds) throws Exception {
         return create(
                 PROFESSIONALS,
-                "{'name': 'Profissional', 'unitIds': ['%s']}".formatted(String.join("', '", unitIds)));
+                "{'name': 'Profissional', 'bond': 'EMPLOYEE', 'unitIds': ['%s']}".formatted(String.join("', '", unitIds)));
     }
 
     private String createStaffUser(String unitId) throws Exception {

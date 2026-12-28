@@ -5,6 +5,7 @@ import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.sales.MoneyMoved;
+import com.agendamentoestetica.sales.SaleChanged;
 import com.agendamentoestetica.sales.dto.SaleDtos;
 import com.agendamentoestetica.sales.entity.Payment;
 import com.agendamentoestetica.sales.entity.Refund;
@@ -105,6 +106,7 @@ public class SaleService {
             record("sale.discounted", sale, changes);
         }
         sales.flush();
+        events.publishEvent(new SaleChanged(SaleMapper.toCharged(sale)));
         return mapper.toDetails(sale);
     }
 
@@ -148,6 +150,7 @@ public class SaleService {
                     authorizationCode,
                     null));
         }
+        events.publishEvent(new SaleChanged(SaleMapper.toCharged(sale)));
         record("sale.payment_registered", sale, amounts(request.method(), amount));
         return mapper.toDetails(sale);
     }
@@ -186,6 +189,7 @@ public class SaleService {
         } else {
             credits.returnFromSale(sale, payment, amount, request.reason().strip());
         }
+        events.publishEvent(new SaleChanged(SaleMapper.toCharged(sale)));
         record("sale.payment_refunded", sale, amounts(payment.getMethod(), amount));
         return mapper.toDetails(sale);
     }

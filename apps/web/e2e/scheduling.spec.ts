@@ -34,6 +34,7 @@ async function prepare(request: APIRequestContext) {
     price: 120,
   });
   const ana = await send("POST", "/professionals", {
+    bond: "EMPLOYEE",
     name: names.ana,
     unitIds: [unit.id],
     serviceIds: [service.id],

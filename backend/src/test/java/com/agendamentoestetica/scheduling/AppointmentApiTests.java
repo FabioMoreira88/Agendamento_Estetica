@@ -519,7 +519,7 @@ class AppointmentApiTests {
         String account = userId == null ? "" : "'userId': '%s', ".formatted(userId);
         String id = create(
                 "/api/v1/professionals",
-                "{'name': '%s', %s'unitIds': ['%s'], 'serviceIds': ['%s']}"
+                "{'name': '%s', %s'bond': 'EMPLOYEE', 'unitIds': ['%s'], 'serviceIds': ['%s']}"
                         .formatted(name, account, unit, String.join("', '", serviceIds)));
         setSchedule(id, unit, 0, "09:00", "12:00");
         return id;

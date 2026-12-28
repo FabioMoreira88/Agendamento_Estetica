@@ -26,6 +26,7 @@ async function prepare(request: APIRequestContext, run: string, { openCash = tru
     price: 200,
   });
   const professionalId = await send("POST", "/professionals", {
+    bond: "EMPLOYEE",
     name: `Ana ${run}`,
     unitIds: [unitId],
     serviceIds: [serviceId],
@@ -245,4 +246,43 @@ test("cadastra a taxa, gera as parcelas do cartão, confere com o extrato e desf
   await dialog.getByLabel("Motivo").fill("Dia errado");
   await dialog.getByRole("button", { name: "Desfazer" }).click();
   await expect(page.getByText("Desfeito", { exact: true })).toBeVisible();
+});
+
+test("cadastra a regra de comissão, conclui o atendimento, paga o profissional e desfaz", async ({ page, request }) => {
+  const run = Date.now().toString(36);
+  const { today } = await prepare(request, run);
+  const dialog = page.getByRole("dialog");
+  await page.goto("/entrar?voltar=/comissoes/regras");
+  await signIn(page, admin.email, admin.password);
+  await page.getByRole("button", { name: "Nova regra" }).click();
+  await dialog.getByRole("combobox", { name: "Profissional" }).click();
+  await page.getByRole("option", { name: `Ana ${run}` }).click();
+  await dialog.getByLabel("Comissão em %").fill("37,5");
+  await dialog.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(page.getByText("Regra criada")).toBeVisible();
+
+  await page.goto(`/agenda/${today}`);
+  await page.getByRole("button", { name: "Registrar chegada" }).click();
+  await page.getByRole("button", { name: "Concluir" }).click();
+  await expect(page.getByText("Concluído", { exact: true }).first()).toBeVisible();
+
+  await page.goto("/comissoes");
+  await page.getByRole("combobox", { name: "Unidade" }).click();
+  await page.getByRole("option", { name: `Norte ${run}` }).click();
+  await expect(page.getByText("37,5% de R$ 200,00, regra por profissional")).toBeVisible();
+  await page.getByRole("button", { name: `Pagar Ana ${run}` }).click();
+  await expect(dialog.getByText("R$ 75,00 pelos atendimentos até")).toBeVisible();
+  await dialog.getByRole("button", { name: "Registrar pagamento" }).click();
+  await expect(page.getByText("Nada em aberto até este dia.")).toBeVisible();
+  await expect(page.getByText("Acertada", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Pagamentos feitos" }).click();
+  await page.getByRole("link", { name: `Ana ${run}` }).click();
+  await expect(page.getByText(`Drenagem ${run}`)).toBeVisible();
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await dialog.getByLabel("Motivo").fill("Valor errado");
+  await dialog.getByRole("button", { name: "Desfazer" }).click();
+  await expect(page.getByText("Valor errado")).toBeVisible();
+  await page.goto("/comissoes");
+  await expect(page.getByRole("button", { name: `Pagar Ana ${run}` })).toBeVisible();
 });
