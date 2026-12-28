@@ -71,4 +71,9 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID>,
               and a.startsAt > :after and a.startsAt <= :until
             order by a.startsAt, a.id""")
     List<Appointment> findOpenStarting(UUID unitId, Instant after, Instant until);
+
+    boolean existsByClientId(UUID clientId);
+
+    @Query("select count(a) from Appointment a where a.clientId in :clientIds and a.status in (PENDING, CONFIRMED)")
+    long countOpen(Collection<UUID> clientIds);
 }

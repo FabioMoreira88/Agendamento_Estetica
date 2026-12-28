@@ -34,6 +34,7 @@ public final class ClientMapper {
                 details.address(),
                 details.preferences(),
                 details.notes(),
+                client.getDeletionRequestedAt(),
                 client.isActive(),
                 client.getVersion(),
                 client.getCreatedAt(),

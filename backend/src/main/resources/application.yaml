@@ -54,6 +54,8 @@ app:
     session-ttl: 7d
     refresh-grace: 20s
     link-ttl: 24h
+    code-ttl: 15m
+    app-name: ${APP_NAME:Agendamento Estética}
     max-attempts-per-account: 5
     # Alto porque uma unidade inteira costuma sair pelo mesmo endereço de internet.
     max-attempts-per-address: 50
@@ -62,8 +64,8 @@ app:
     name: ${ADMIN_NAME:Administrador}
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
-  notifications:
-    email-from: ${SMTP_FROM:}
+  mail:
+    from: ${SMTP_FROM:}
 
 server:
   # Usa o endereço do cliente informado pelo Nginx.

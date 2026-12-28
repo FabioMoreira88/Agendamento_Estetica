@@ -8,6 +8,7 @@ import org.springframework.util.Assert;
 /**
  * @param jwtSecret chave que assina os tokens; trocar a chave invalida todos os tokens de acesso
  * @param secureCookies só desligue para desenvolver sem HTTPS
+ * @param appName nome que assina os e-mails de acesso
  * @param refreshGrace por quanto tempo o refresh token anterior ainda vale, para abas que renovam ao mesmo tempo
  */
 @ConfigurationProperties("app.auth")
@@ -18,6 +19,8 @@ public record AuthProperties(
         Duration sessionTtl,
         Duration refreshGrace,
         Duration linkTtl,
+        Duration codeTtl,
+        String appName,
         int maxAttemptsPerAccount,
         int maxAttemptsPerAddress,
         Duration lockDuration) {

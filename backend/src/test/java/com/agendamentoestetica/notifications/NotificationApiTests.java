@@ -114,7 +114,7 @@ class NotificationApiTests {
                 .andExpect(status().isOk());
         address = "clara-" + UUID.randomUUID() + "@teste.local";
         client = createClient(address);
-        if (!mailServer.getSmtp().isRunning()) {
+        if (!mailServer.isRunning()) {
             mailServer.start();
         }
         configure(true, 24, 7, "").andExpect(status().isOk());

@@ -41,6 +41,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      APP_NAME: ${APP_NAME:-Agendamento Estética}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}

@@ -16,6 +16,9 @@ public final class CurrentUser {
     /** Presente só em quem tem o perfil Administrador. */
     public static final String ADMIN_AUTHORITY = "ROLE_ADMIN";
 
+    /** Presente só em quem tem o perfil Cliente. Ele não tem permissões: só alcança o que é dele. */
+    public static final String CLIENT_AUTHORITY = "ROLE_CLIENT";
+
     private static final char UNIT_SEPARATOR = '@';
 
     private CurrentUser() {}
@@ -27,6 +30,14 @@ public final class CurrentUser {
 
     public static boolean isAdmin() {
         return authorities().anyMatch(ADMIN_AUTHORITY::equals);
+    }
+
+    /** O id de quem usa a área do cliente. Recusa a chamada de quem não é cliente. */
+    public static UUID requireClient() {
+        if (authorities().noneMatch(CLIENT_AUTHORITY::equals)) {
+            throw new AccessDeniedException(CLIENT_AUTHORITY);
+        }
+        return id().orElseThrow();
     }
 
     public static UnitScope scopeOf(String permission) {

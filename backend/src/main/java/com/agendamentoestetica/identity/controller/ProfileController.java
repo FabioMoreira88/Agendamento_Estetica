@@ -2,6 +2,7 @@ package com.agendamentoestetica.identity.controller;
 
 import com.agendamentoestetica.identity.dto.ProfileDtos;
 import com.agendamentoestetica.identity.service.AccessTokens;
+import com.agendamentoestetica.identity.service.ClientAccountService;
 import com.agendamentoestetica.identity.service.PasswordService;
 import com.agendamentoestetica.identity.service.ProfileService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,10 +29,13 @@ public class ProfileController {
 
     private final ProfileService profiles;
     private final PasswordService passwords;
+    private final ClientAccountService accounts;
 
-    public ProfileController(ProfileService profiles, PasswordService passwords) {
+    public ProfileController(
+            ProfileService profiles, PasswordService passwords, ClientAccountService accounts) {
         this.profiles = profiles;
         this.passwords = passwords;
+        this.accounts = accounts;
     }
 
     @GetMapping
@@ -55,6 +60,18 @@ public class ProfileController {
             @Valid @RequestBody ProfileDtos.ChangePasswordRequest request) {
         UUID sessionId = UUID.fromString(jwt.getClaimAsString(AccessTokens.SESSION_CLAIM));
         passwords.change(userId(jwt), sessionId, request.currentPassword(), request.newPassword());
+    }
+
+    @PostMapping("/closure")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            operationId = "closeAccount",
+            summary = "Excluir a própria conta de cliente",
+            description = "Não pode ser desfeito. Recusado enquanto houver horário marcado")
+    public void close(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody ProfileDtos.CloseAccountRequest request) {
+        accounts.close(userId(jwt), request.password());
     }
 
     private static UUID userId(Jwt jwt) {

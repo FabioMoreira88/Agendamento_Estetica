@@ -3,6 +3,7 @@ package com.agendamentoestetica.identity.controller;
 import com.agendamentoestetica.identity.config.AuthProperties;
 import com.agendamentoestetica.identity.dto.AuthDtos;
 import com.agendamentoestetica.identity.enums.ClientType;
+import com.agendamentoestetica.identity.service.ClientAccountService;
 import com.agendamentoestetica.identity.service.LoginService;
 import com.agendamentoestetica.identity.service.PasswordService;
 import com.agendamentoestetica.identity.service.SessionService;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
+import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -39,13 +41,19 @@ public class AuthController {
     private final LoginService login;
     private final SessionService sessions;
     private final PasswordService passwords;
+    private final ClientAccountService accounts;
     private final AuthProperties properties;
 
     public AuthController(
-            LoginService login, SessionService sessions, PasswordService passwords, AuthProperties properties) {
+            LoginService login,
+            SessionService sessions,
+            PasswordService passwords,
+            ClientAccountService accounts,
+            AuthProperties properties) {
         this.login = login;
         this.sessions = sessions;
         this.passwords = passwords;
+        this.accounts = accounts;
         this.properties = properties;
     }
 
@@ -87,6 +95,45 @@ public class AuthController {
     @Operation(operationId = "setPassword", summary = "Definir a senha com o link de uso único")
     public void setPassword(@Valid @RequestBody AuthDtos.SetPasswordRequest body) {
         passwords.setWithLink(body.token(), body.password());
+    }
+
+    @PostMapping("/signup")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            operationId = "requestSignup",
+            summary = "Pedir o código para criar uma conta de cliente",
+            description = "A resposta é a mesma quando o e-mail já tem conta. Quem lê o e-mail recebe a explicação")
+    public void requestSignup(@Valid @RequestBody AuthDtos.EmailCodeRequest body, HttpServletRequest request) {
+        accounts.requestSignup(body.email().strip(), request.getRemoteAddr());
+    }
+
+    @PostMapping("/signup-confirmation")
+    @Operation(operationId = "confirmSignup", summary = "Criar a conta de cliente com o código e entrar")
+    public ResponseEntity<AuthDtos.TokenResponse> confirmSignup(
+            @Valid @RequestBody AuthDtos.ConfirmSignupRequest body,
+            HttpServletRequest request,
+            @Parameter(hidden = true) @RequestHeader(name = HttpHeaders.USER_AGENT, required = false)
+                    String userAgent) {
+        UUID userId = accounts.signUp(body, request.getRemoteAddr());
+        return respond(sessions.start(userId, body.client(), userAgent));
+    }
+
+    @PostMapping("/password-reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            operationId = "requestPasswordReset",
+            summary = "Pedir o código para recuperar a senha de um cliente",
+            description = "A resposta é a mesma quando o e-mail não tem conta")
+    public void requestPasswordReset(@Valid @RequestBody AuthDtos.EmailCodeRequest body, HttpServletRequest request) {
+        accounts.requestPasswordReset(body.email().strip(), request.getRemoteAddr());
+    }
+
+    @PostMapping("/password-reset-confirmation")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(operationId = "confirmPasswordReset", summary = "Definir outra senha com o código")
+    public void confirmPasswordReset(
+            @Valid @RequestBody AuthDtos.ConfirmPasswordResetRequest body, HttpServletRequest request) {
+        accounts.resetPassword(body, request.getRemoteAddr());
     }
 
     private static String presented(AuthDtos.RefreshRequest body, String cookie) {

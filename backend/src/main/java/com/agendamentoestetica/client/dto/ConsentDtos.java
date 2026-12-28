@@ -32,4 +32,14 @@ public final class ConsentDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int termVersion,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant grantedAt,
             @Schema(description = "Ausente enquanto o consentimento vale") Instant revokedAt) {}
+
+    @Schema(name = "OwnConsent", description = "Um termo atual e a resposta do próprio cliente")
+    public record OwnConsentResponse(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) TermResponse term,
+            @Schema(description = "Ausente quando o cliente não aceitou") UUID consentId,
+            Instant grantedAt,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "Se o aceite vale para uma versão anterior do texto")
+                    boolean outdated) {}
 }

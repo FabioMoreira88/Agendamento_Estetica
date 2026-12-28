@@ -48,6 +48,19 @@ public class AttemptLimiter {
         count(userKey(userId), properties.maxAttemptsPerAccount());
     }
 
+    /** Limita também quantos e-mails uma pessoa pode fazer outra receber. */
+    public void countCodeRequest(String email, String address) {
+        count("auth:attempts:code-address:" + SecretTokens.hash(address), properties.maxAttemptsPerAddress());
+        count(
+                "auth:attempts:code-email:" + SecretTokens.hash(email.toLowerCase(Locale.ROOT)),
+                properties.maxAttemptsPerAccount());
+    }
+
+    /** Cada código já tem o próprio limite. Este impede testar muitos e-mails do mesmo lugar. */
+    public void countCodeUse(String address) {
+        count("auth:attempts:code-use:" + SecretTokens.hash(address), properties.maxAttemptsPerAddress());
+    }
+
     /** O limite por endereço também volta uma tentativa, porque só os erros devem contar. */
     public void loginSucceeded(String email, String address) {
         redis.delete(emailKey(email));
