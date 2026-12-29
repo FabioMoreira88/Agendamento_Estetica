@@ -7,10 +7,10 @@ export default function TabsLayout() {
   return (
     <TabBar
       tabs={[
-        { name: "index", title: "Agenda", icon: "calendar-outline" },
-        { name: "clientes", title: "Clientes", icon: "people-outline" },
-        { name: "comissoes", title: "Comissões", icon: "cash-outline", hidden: !canInUnit(profile, COMMISSIONS) },
-        { name: "perfil", title: "Perfil", icon: "person-outline" },
+        { name: "index", title: "Agenda", icon: "calendar" },
+        { name: "clientes", title: "Clientes", icon: "people" },
+        { name: "comissoes", title: "Comissões", icon: "cash", hidden: !canInUnit(profile, COMMISSIONS) },
+        { name: "perfil", title: "Perfil", icon: "person" },
       ]}
     />
   );

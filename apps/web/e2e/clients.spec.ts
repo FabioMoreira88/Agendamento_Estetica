@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString().slice(-8);
@@ -11,7 +12,7 @@ test("cadastra um cliente, avisa sobre telefone repetido e registra um consentim
   await page.getByRole("button", { name: /^Publicar versão/ }).click();
   await expect(page.getByText(`Autorizo o uso da minha imagem. ${run}`)).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Clientes" }).click();
+  await openPage(page, "Atendimento", "Clientes");
   await page.getByRole("button", { name: "Novo cliente" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(`Lívia ${run}`);
   await page.getByLabel("Telefone", { exact: true }).fill(`(11) 9${run.slice(0, 4)}-${run.slice(4)}`);

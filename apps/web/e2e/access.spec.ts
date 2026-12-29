@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { LOGO } from "./logo";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString(36);
@@ -40,7 +41,7 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
 
   await page.goto("/entrar");
   await signIn(page, admin.email, admin.password);
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Unidades" }).click();
+  await openPage(page, "Administração", "Unidades");
   await page.getByRole("button", { name: "Nova unidade" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(unit);
   await page.getByLabel("Arquivo da imagem de nova unidade").setInputFiles(LOGO);
@@ -48,7 +49,7 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await page.getByRole("button", { name: "Criar unidade" }).click();
   await expect(page.getByRole("cell", { name: unit, exact: true })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Usuários" }).click();
+  await openPage(page, "Administração", "Usuários");
   await page.getByRole("button", { name: "Convidar usuário" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(person.name);
   await page.getByLabel("E-mail", { exact: true }).fill(person.email);
@@ -81,24 +82,37 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await expect(page.getByRole("banner").locator("img")).toHaveCount(0);
   await page.getByRole("combobox", { name: "Unidade" }).click();
   await page.getByRole("option", { name: "Todas as unidades" }).click();
-  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText([
-    "Início",
+  await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("button")).toHaveText([
+    "Atendimento",
+    "Financeiro",
+    "Serviços e equipe",
+  ]);
+  await expect(guest.getByRole("main").getByRole("link")).toHaveText([
     "Agenda",
     "Lista de espera",
+    "Clientes",
+    "Pacotes",
     "Avisos",
     "Contas e pagamentos",
-    "Pacotes",
     "Caixa",
-    "Clientes",
+    "Serviços",
     "Profissionais",
     "Folgas e bloqueios",
-    "Serviços",
     "Salas e equipamentos",
   ]);
+  // No celular, os atalhos ficam embaixo e o resto em Menu.
+  await guest.setViewportSize({ width: 390, height: 844 });
+  await expect(guest.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
+  await guest.getByRole("navigation", { name: "Atalhos" }).getByRole("link", { name: "Agenda" }).click();
+  await expect(guest).toHaveURL("/agenda");
+  await guest.getByRole("button", { name: "Menu", exact: true }).click();
+  await guest.getByRole("button", { name: "Financeiro" }).click();
+  await guest.getByRole("link", { name: "Caixa" }).click();
+  await expect(guest).toHaveURL("/caixa");
   await guest.goto("/auditoria");
   await expect(guest.getByRole("heading", { name: "Sem acesso" })).toBeVisible();
   await context.close();
 
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Auditoria" }).click();
+  await openPage(page, "Administração", "Auditoria");
   await expect(page.getByRole("row").filter({ hasText: `Criou o usuário ${person.name}` })).toBeVisible();
 });

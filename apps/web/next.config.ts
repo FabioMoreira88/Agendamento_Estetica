@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: root,
   turbopack: { root },
-  transpilePackages: ["@agendamento-estetica/api-client"],
+  transpilePackages: ["@agendamento-estetica/api-client", "@agendamento-estetica/illustrations"],
   poweredByHeader: false,
   headers: async () => [
     {

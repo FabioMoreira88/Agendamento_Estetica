@@ -1,12 +1,11 @@
-import type { Href } from "expo-router";
-import { AccountMenu } from "@/components/account-menu";
+import { AccountMenu, type AccountLink } from "@/components/account-menu";
 
-const LINKS: { href: Href; label: string }[] = [
-  { href: "/conta/dados", label: "Seus dados" },
-  { href: "/conta/senha", label: "Trocar senha" },
-  { href: "/conta/avisos", label: "Avisos" },
-  { href: "/conta/termos", label: "Termos" },
-  { href: "/conta/excluir", label: "Excluir conta" },
+const LINKS: AccountLink[] = [
+  { href: "/conta/dados", label: "Seus dados", icon: "person-outline" },
+  { href: "/conta/senha", label: "Trocar senha", icon: "lock-closed-outline" },
+  { href: "/conta/avisos", label: "Avisos", icon: "notifications-outline" },
+  { href: "/conta/termos", label: "Termos", icon: "document-text-outline" },
+  { href: "/conta/excluir", label: "Excluir conta", icon: "trash-outline" },
 ];
 
 export default function ProfileScreen() {

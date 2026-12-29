@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString(36);
 
 test("cadastra tipo, sala, categoria e serviço, e audita a mudança de preço", async ({ page }) => {
-  const menu = page.getByRole("navigation", { name: "Principal" });
   await page.goto("/entrar?voltar=/unidades");
   await signIn(page, admin.email, admin.password);
   await page.getByRole("button", { name: "Nova unidade" }).click();
@@ -12,7 +12,7 @@ test("cadastra tipo, sala, categoria e serviço, e audita a mudança de preço",
   await page.getByRole("button", { name: "Criar unidade" }).click();
   await expect(page.getByText("Unidade criada")).toBeVisible();
 
-  await menu.getByRole("link", { name: "Salas e equipamentos" }).click();
+  await openPage(page, "Serviços e equipe", "Salas e equipamentos");
   await page.getByRole("button", { name: "Tipos" }).click();
   await page.getByLabel("Novo tipo").fill(`Sala facial ${run}`);
   await page.getByRole("button", { name: "Adicionar" }).click();
@@ -27,7 +27,7 @@ test("cadastra tipo, sala, categoria e serviço, e audita a mudança de preço",
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Cadastro salvo")).toBeVisible();
 
-  await menu.getByRole("link", { name: "Serviços" }).click();
+  await openPage(page, "Serviços e equipe", "Serviços");
   await page.getByRole("button", { name: "Categorias" }).click();
   await page.getByLabel("Nova categoria").fill(`Faciais ${run}`);
   await page.getByRole("button", { name: "Adicionar" }).click();
@@ -58,7 +58,7 @@ test("cadastra tipo, sala, categoria e serviço, e audita a mudança de preço",
   await page.getByRole("button", { name: "Salvar serviço" }).click();
   await expect(row).toContainText("99,00");
 
-  await menu.getByRole("link", { name: "Auditoria" }).click();
+  await openPage(page, "Administração", "Auditoria");
   const log = page.getByRole("row").filter({ hasText: `Editou o serviço Limpeza de pele ${run}` });
   await expect(log).toContainText(/Preço: de R\$\s1\.149,90 para R\$\s99,00/);
 });

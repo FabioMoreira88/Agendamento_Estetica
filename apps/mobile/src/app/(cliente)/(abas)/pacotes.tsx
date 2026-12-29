@@ -2,6 +2,7 @@ import type { ClientPackage } from "@agendamento-estetica/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { Badge, Card, Row } from "@/components/card";
 import { Loaded } from "@/components/feedback";
+import { Hero } from "@/components/hero";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import type { Tone } from "@/lib/booking";
@@ -19,7 +20,7 @@ export default function PackagesScreen() {
   const packages = useQuery(packagesQuery);
   return (
     <Screen top onRefresh={() => packages.refetch()} refreshing={packages.isRefetching}>
-      <Text variant="title">Seus pacotes</Text>
+      <Hero art="team" title="Seus pacotes" subtitle="As sessões que você já comprou" />
       <Loaded query={packages}>
         {(list) =>
           list.length === 0 ? (

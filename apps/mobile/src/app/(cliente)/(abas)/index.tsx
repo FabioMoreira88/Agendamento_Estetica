@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Loaded } from "@/components/feedback";
 import { PushInvite } from "@/components/push-setting";
+import { Hero } from "@/components/hero";
 import { Screen } from "@/components/screen";
 import { useSession } from "@/components/session-provider";
 import { Text } from "@/components/text";
@@ -26,7 +27,11 @@ export default function HomeScreen() {
       refreshing={upcoming.isRefetching}
       footer={<Button onPress={() => router.push("/agendar")}>Agendar horário</Button>}
     >
-      <Text variant="title">Olá, {profile?.name.split(" ")[0]}</Text>
+      <Hero
+        art="care"
+        title={`Olá, ${profile?.name.split(" ")[0]}`}
+        subtitle="Que bom ter você aqui. Escolha um serviço e o melhor horário."
+      />
       {pendingTerm && (
         <Card onPress={() => router.push("/conta/termos")}>
           <Text variant="strong">Leia o termo de uso dos seus dados</Text>

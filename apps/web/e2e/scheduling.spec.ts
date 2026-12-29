@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString(36);
@@ -53,7 +54,6 @@ async function prepare(request: APIRequestContext) {
 
 test("agenda, recusa horário ocupado, cancela e chama quem está na espera", async ({ page, request, context }) => {
   await prepare(request);
-  const menu = page.getByRole("navigation", { name: "Principal" });
   await page.goto("/entrar?voltar=/agenda");
   await signIn(page, admin.email, admin.password);
   await page.getByRole("combobox", { name: "Unidade" }).click();
@@ -101,7 +101,7 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await expect(other.getByRole("button", { name: "09:00" })).toHaveCount(0);
   await other.close();
 
-  await menu.getByRole("link", { name: "Lista de espera" }).click();
+  await openPage(page, "Atendimento", "Lista de espera");
   await page.getByRole("button", { name: "Adicionar cliente" }).click();
   await page.getByRole("searchbox", { name: "Cliente" }).fill(names.eva);
   await page.getByRole("button", { name: names.eva }).click();
@@ -143,11 +143,11 @@ test("agenda, recusa horário ocupado, cancela e chama quem está na espera", as
   await expect(page.getByRole("button", { name: "10:00" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Agendar", exact: true }).click();
   await expect(page.getByRole("heading", { name: names.eva })).toBeVisible();
-  await menu.getByRole("link", { name: "Lista de espera" }).click();
+  await openPage(page, "Atendimento", "Lista de espera");
   await expect(page.getByText("Ninguém esperando por uma vaga.")).toBeVisible();
 
   // Aviso ao bloquear um dia com atendimento.
-  await menu.getByRole("link", { name: "Folgas e bloqueios" }).click();
+  await openPage(page, "Serviços e equipe", "Folgas e bloqueios");
   await page.getByRole("button", { name: "Novo bloqueio" }).click();
   await page.getByRole("combobox", { name: "Quem não atende" }).click();
   await page.getByRole("option", { name: "Unidade inteira" }).click();

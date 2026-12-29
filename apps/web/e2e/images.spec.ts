@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { LOGO } from "./logo";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString(36);
@@ -12,7 +13,7 @@ test("a imagem da unidade é enviada pelo menu e removida pelo cadastro", async 
   await page.getByRole("button", { name: "Criar unidade" }).click();
   await expect(page.getByRole("cell", { name: unit, exact: true })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Imagens" }).click();
+  await openPage(page, "Administração", "Imagens");
   const file = page.getByLabel(`Arquivo da imagem de ${unit}`);
   await file.setInputFiles({ name: "texto.png", mimeType: "image/png", buffer: Buffer.from("não é imagem") });
   await expect(page.getByText("Não foi possível abrir este arquivo.")).toBeVisible();
@@ -20,7 +21,7 @@ test("a imagem da unidade é enviada pelo menu e removida pelo cadastro", async 
   await expect(page.getByRole("img", { name: `Imagem de ${unit}` })).toBeVisible();
 
   // A mesma imagem aparece no cadastro da unidade, e a remoção só vale depois de salvar.
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Unidades" }).click();
+  await openPage(page, "Administração", "Unidades");
   await page.getByRole("button", { name: `Editar ${unit}` }).click();
   const image = page.getByRole("dialog").getByRole("img", { name: `Imagem de ${unit}` });
   await expect(image).toBeVisible();
