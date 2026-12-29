@@ -1,4 +1,5 @@
 import { confirmSignup, requestSignup } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/button";
@@ -52,7 +53,7 @@ function SignupForm({ email }: { email: string }) {
       <Field
         label="Celular com DDD"
         value={phone}
-        onChangeText={setPhone}
+        onChangeText={(text) => setPhone(maskPhone(text))}
         keyboardType="phone-pad"
         autoComplete="tel"
         maxLength={20}

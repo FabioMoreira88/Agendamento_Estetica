@@ -1,6 +1,7 @@
 "use client";
 
 import { getProfessional, updateProfessional, type Professional } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -86,7 +87,7 @@ function ProfessionalDetails({ id }: { id: string }) {
           <dl className="grid gap-4">
             {seesContact && (
               <>
-                <Detail label="Telefone" value={data.phone} />
+                <Detail label="Telefone" value={data.phone && maskPhone(data.phone)} />
                 <Detail label="E-mail" value={data.email} />
                 <Detail label="Vínculo" value={data.bond && BOND_LABELS[data.bond]} />
                 <Detail label="Acesso ao sistema" value={data.user?.name ?? "Não entra no sistema"} />

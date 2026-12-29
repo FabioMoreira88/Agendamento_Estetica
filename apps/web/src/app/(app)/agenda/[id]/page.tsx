@@ -9,6 +9,7 @@ import {
   type AppointmentDetails as Details,
   type AppointmentEvent,
 } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -139,7 +140,7 @@ function Content({ details }: { details: Details }) {
             Cliente
           </h2>
           <dl className="grid gap-4">
-            {appointment.client.phone && <Detail label="Telefone" value={appointment.client.phone} />}
+            {appointment.client.phone && <Detail label="Telefone" value={maskPhone(appointment.client.phone)} />}
             <Detail label="Preferências" value={details.clientPreferences} />
             <Detail label="Observações do cadastro" value={details.clientNotes} />
             <Detail label="Observações deste atendimento" value={appointment.notes} />
@@ -294,7 +295,7 @@ function Matches({ appointment }: { appointment: Appointment }) {
             <div>
               <p className="font-medium">{entry.client.name}</p>
               <p className="text-sm text-muted-foreground tabular-nums">
-                {[entry.client.phone, entry.service.name, `cabe às ${formatTime(startsAt)}`].filter(Boolean).join(", ")}
+                {[maskPhone(entry.client.phone ?? ""), entry.service.name, `cabe às ${formatTime(startsAt)}`].filter(Boolean).join(", ")}
               </p>
             </div>
             <Button size="sm" asChild>

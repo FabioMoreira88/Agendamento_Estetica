@@ -23,6 +23,7 @@
   "dependencies": {
     "@agendamento-estetica/api-client": "workspace:*",
     "@agendamento-estetica/illustrations": "workspace:*",
+    "@agendamento-estetica/masks": "workspace:*",
     "@expo-google-fonts/figtree": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-query": "^5.108.9",

@@ -13,6 +13,7 @@ O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm 
 | `apps/mobile/` | Aplicativo de celular em Expo e React Native |
 | `packages/api-client/` | Contrato OpenAPI e cliente TypeScript gerado dele |
 | `packages/illustrations/` | Ilustrações usadas na web e no aplicativo |
+| `packages/masks/` | Máscaras de telefone, CPF, CNPJ e CEP da web e do aplicativo |
 | `infra/` | Configuração do Nginx |
 | `docs/adr/` | Decisões de arquitetura |
 

@@ -13,9 +13,12 @@ public record SupplierFilter(String search, Boolean active) {
         return (supplier, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
             if (search != null && !search.isBlank()) {
-                conditions.add(cb.or(
-                        TextSearch.contains(cb, supplier.get("name"), search),
-                        TextSearch.contains(cb, supplier.get("document"), search)));
+                Predicate byName = TextSearch.contains(cb, supplier.get("name"), search);
+                String document = Supplier.withoutPunctuation(search);
+                conditions.add(
+                        document.isEmpty()
+                                ? byName
+                                : cb.or(byName, TextSearch.contains(cb, supplier.get("document"), document)));
             }
             if (active != null) {
                 conditions.add(cb.equal(supplier.get("active"), active));

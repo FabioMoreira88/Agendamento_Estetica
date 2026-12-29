@@ -1,6 +1,7 @@
 "use client";
 
 import { listClients } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -118,7 +119,7 @@ function Clients() {
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="tabular-nums">{client.phone ?? client.whatsapp}</TableCell>
+                    <TableCell className="tabular-nums">{maskPhone(client.phone ?? client.whatsapp ?? "")}</TableCell>
                     <TableCell className="pr-4">{client.email}</TableCell>
                   </TableRow>
                 ))}

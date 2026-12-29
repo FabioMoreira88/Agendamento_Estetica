@@ -1,4 +1,5 @@
 import { changeMyNoticeSetting } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { StyleSheet, Switch, View } from "react-native";
 import { FormError, Loaded } from "@/components/feedback";
@@ -29,7 +30,7 @@ export default function NoticesScreen() {
               <Text variant="strong">Receber pelo WhatsApp</Text>
               <Text variant="small" tone="muted">
                 {number
-                  ? `No número ${number}. Desligado, o que não chegar pelo aplicativo vai por e-mail.`
+                  ? `No número ${maskPhone(number)}. Desligado, o que não chegar pelo aplicativo vai por e-mail.`
                   : "Para usar, informe seu celular em Seus dados."}
               </Text>
             </View>

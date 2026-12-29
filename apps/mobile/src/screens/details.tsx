@@ -1,4 +1,5 @@
 import { updateProfile } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/button";
@@ -12,7 +13,7 @@ export default function DetailsScreen() {
   const { profile } = useSession();
   const queryClient = useQueryClient();
   const [name, setName] = useState(profile?.name ?? "");
-  const [phone, setPhone] = useState(profile?.phone ?? "");
+  const [phone, setPhone] = useState(maskPhone(profile?.phone ?? ""));
   const mutation = useMutation({
     mutationFn: async () => {
       const body = { version: profile!.version, name: name.trim(), phone: phone.trim() };
@@ -36,7 +37,7 @@ export default function DetailsScreen() {
       <Field
         label="Celular com DDD"
         value={phone}
-        onChangeText={setPhone}
+        onChangeText={(text) => setPhone(maskPhone(text))}
         keyboardType="phone-pad"
         autoComplete="tel"
         maxLength={20}

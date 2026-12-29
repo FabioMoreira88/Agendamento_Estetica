@@ -1,4 +1,5 @@
 import type { OnlineService, OnlineUnit } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -30,7 +31,7 @@ export default function ServicesScreen() {
         <Text>O agendamento pelo aplicativo não está disponível agora. Fale com a recepção.</Text>
         {units.data.map(({ unit, phone }) => (
           <Text key={unit.id} tone="muted">
-            {[unit.name, phone].filter(Boolean).join(", ")}
+            {[unit.name, phone && maskPhone(phone)].filter(Boolean).join(", ")}
           </Text>
         ))}
       </Screen>

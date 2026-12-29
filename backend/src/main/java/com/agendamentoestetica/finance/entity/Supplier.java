@@ -1,8 +1,10 @@
 package com.agendamentoestetica.finance.entity;
 
+import com.agendamentoestetica.shared.PhoneFormat;
 import com.agendamentoestetica.shared.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import java.util.Locale;
 
 @Entity
 public class Supplier extends BaseEntity {
@@ -10,6 +12,7 @@ public class Supplier extends BaseEntity {
     @Column(nullable = false, columnDefinition = "citext")
     private String name;
 
+    /** Só os números e, no CNPJ novo, também as letras. */
     private String document;
 
     private String phone;
@@ -29,10 +32,15 @@ public class Supplier extends BaseEntity {
 
     public void update(String name, String document, String phone, String email, String notes) {
         this.name = name;
-        this.document = document;
-        this.phone = phone;
+        this.document = withoutPunctuation(document);
+        this.phone = PhoneFormat.normalize(phone);
         this.email = email;
         this.notes = notes;
+    }
+
+    /** Também serve à busca, para achar o documento com ou sem a pontuação. */
+    public static String withoutPunctuation(String document) {
+        return document == null ? null : document.replaceAll("[^0-9A-Za-z]", "").toUpperCase(Locale.ROOT);
     }
 
     public void setActive(boolean active) {

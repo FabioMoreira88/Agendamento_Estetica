@@ -1,4 +1,5 @@
 import { cancelMyAppointment, type OwnAppointment } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -138,7 +139,7 @@ function Place({ unitId, name }: { unitId: string; name: string }) {
       )}
       {phone && (
         <Button variant="link" onPress={() => Linking.openURL(`tel:${phone.replace(/[^\d+]/g, "")}`)}>
-          {`Ligar para ${phone}`}
+          {`Ligar para ${maskPhone(phone)}`}
         </Button>
       )}
     </Card>

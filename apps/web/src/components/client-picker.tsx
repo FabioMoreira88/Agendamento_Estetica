@@ -1,6 +1,7 @@
 "use client";
 
 import { getClient, listClients } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useId, useState } from "react";
 import { FormError } from "@/components/form";
@@ -44,7 +45,7 @@ export function ClientPicker({
             {chosen.data?.name ?? (chosen.isError ? "Cliente não encontrado" : "Carregando…")}
             {chosen.data && (
               <span className="block text-sm text-muted-foreground tabular-nums">
-                {chosen.data.phone ?? chosen.data.whatsapp}
+                {maskPhone(chosen.data.phone ?? chosen.data.whatsapp ?? "")}
               </span>
             )}
           </span>
@@ -85,7 +86,7 @@ export function ClientPicker({
                 onClick={() => onChange(client.id)}
               >
                 <span className="font-medium">{client.name}</span>
-                <span className="text-muted-foreground tabular-nums">{client.phone ?? client.whatsapp}</span>
+                <span className="text-muted-foreground tabular-nums">{maskPhone(client.phone ?? client.whatsapp ?? "")}</span>
               </button>
             </li>
           ))}

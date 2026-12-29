@@ -1,6 +1,6 @@
 package com.agendamentoestetica.shared;
 
-/** Formatos de telefone aceitos nos cadastros. */
+/** Formatos de telefone aceitos nos cadastros. No banco ficam só os números, e as telas põem a máscara. */
 public final class PhoneFormat {
 
     /** De empresas, que também usam números como 0800 e 4004. */
@@ -27,5 +27,23 @@ public final class PhoneFormat {
 
     public static final String PERSON_MESSAGE = "deve ter DDD e todos os números, como (11) 98765-4321";
 
+    private static final int LONGEST_NATIONAL = 11;
+
     private PhoneFormat() {}
+
+    /** Só os números, sem o código do Brasil. O de outro país mantém o + na frente. Texto vazio vira nulo. */
+    public static String normalize(String phone) {
+        if (phone == null) {
+            return null;
+        }
+        String digits = phone.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) {
+            return null;
+        }
+        boolean withCountry = phone.strip().startsWith("+");
+        if (digits.startsWith("55") && (withCountry || digits.length() > LONGEST_NATIONAL)) {
+            return digits.substring(2);
+        }
+        return withCountry ? "+" + digits : digits;
+    }
 }

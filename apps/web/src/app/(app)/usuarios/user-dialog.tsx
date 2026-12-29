@@ -12,7 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { FormError, text, TextField } from "@/components/form";
+import { FormError, MaskedField, text, TextField } from "@/components/form";
 import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -146,12 +146,11 @@ export function UserDialog({
               required
               error={mutation.error}
             />
-            <TextField
+            <MaskedField
               label="Telefone"
               name="phone"
-              type="tel"
+              format="phone"
               defaultValue={user?.phone}
-              maxLength={20}
               autoComplete="off"
               error={mutation.error}
             />

@@ -4,7 +4,7 @@ import { changePassword, updateProfile } from "@agendamento-estetica/api-client"
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { FormError, text, TextField } from "@/components/form";
+import { FormError, MaskedField, text, TextField } from "@/components/form";
 import { NewPasswordFields } from "@/components/new-password-fields";
 import { PageHeader } from "@/components/page";
 import { PROFILE_KEY, useSession } from "@/components/session-provider";
@@ -60,13 +60,12 @@ function DetailsForm() {
         required
         error={mutation.error}
       />
-      <TextField
+      <MaskedField
         label="Telefone"
         name="phone"
-        type="tel"
+        format="phone"
         defaultValue={profile.phone}
         autoComplete="tel"
-        maxLength={20}
         error={mutation.error}
       />
       <TextField

@@ -17,6 +17,11 @@ public record Address(
         @Size(max = 100) String city,
         @Pattern(regexp = "[A-Z]{2}", message = "deve ser a sigla do estado, como SP") String state) {
 
+    /** O CEP chega com ou sem o traço e fica só com os números. */
+    public Address {
+        postalCode = postalCode == null ? null : postalCode.replace("-", "");
+    }
+
     /** Se nenhum campo foi preenchido. */
     @JsonIgnore
     public boolean isBlank() {

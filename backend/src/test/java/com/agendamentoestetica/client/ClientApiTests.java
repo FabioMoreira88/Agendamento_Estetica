@@ -58,6 +58,7 @@ class ClientApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Júlia " + tag))
                 .andExpect(jsonPath("$.cpf").value(cpf))
+                .andExpect(jsonPath("$.phone").value(phone))
                 .andExpect(jsonPath("$.birthDate").value("1990-05-20"))
                 .andExpect(jsonPath("$.address.city").value("São Paulo"));
         for (String search : new String[] {"julia " + tag, phone, cpf}) {

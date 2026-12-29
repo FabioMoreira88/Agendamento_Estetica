@@ -15,7 +15,9 @@ test("cadastra um cliente, avisa sobre telefone repetido e registra um consentim
   await openPage(page, "Atendimento", "Clientes");
   await page.getByRole("button", { name: "Novo cliente" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(`Lívia ${run}`);
-  await page.getByLabel("Telefone", { exact: true }).fill(`(11) 9${run.slice(0, 4)}-${run.slice(4)}`);
+  const phone = page.getByLabel("Telefone", { exact: true });
+  await phone.pressSequentially(`119${run}`);
+  await expect(phone).toHaveValue(`(11) 9${run.slice(0, 4)}-${run.slice(4)}`);
   await page.getByRole("button", { name: "Cadastrar cliente" }).click();
   await expect(page.getByRole("heading", { name: `Lívia ${run}` })).toBeVisible();
 

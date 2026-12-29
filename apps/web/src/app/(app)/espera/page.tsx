@@ -1,6 +1,7 @@
 "use client";
 
 import { deleteWaitlistEntry, listWaitlist, type WaitlistEntry } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -71,7 +72,7 @@ function Waitlist() {
                     <p className="font-medium">
                       {entry.client.name}
                       {entry.client.phone && (
-                        <span className="ml-2 font-normal text-muted-foreground tabular-nums">{entry.client.phone}</span>
+                        <span className="ml-2 font-normal text-muted-foreground tabular-nums">{maskPhone(entry.client.phone)}</span>
                       )}
                     </p>
                     <p className="text-sm">

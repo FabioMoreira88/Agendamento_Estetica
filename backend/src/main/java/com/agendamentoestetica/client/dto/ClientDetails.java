@@ -1,5 +1,6 @@
 package com.agendamentoestetica.client.dto;
 
+import com.agendamentoestetica.shared.PhoneFormat;
 import com.agendamentoestetica.shared.entity.Address;
 import java.time.LocalDate;
 
@@ -15,6 +16,11 @@ public record ClientDetails(
         String preferences,
         String notes,
         boolean whatsappNotices) {
+
+    public ClientDetails {
+        phone = PhoneFormat.normalize(phone);
+        whatsapp = PhoneFormat.normalize(whatsapp);
+    }
 
     public ClientDetails withContact(String name, String phone, String email) {
         return new ClientDetails(

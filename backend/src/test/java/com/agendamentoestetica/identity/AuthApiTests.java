@@ -319,7 +319,7 @@ class AuthApiTests {
         call(json(patch("/api/v1/me"), "{\"version\": 0, \"phone\": \"(11) 95555-1234\"}"), token)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Pessoa de Teste"))
-                .andExpect(jsonPath("$.phone").value("(11) 95555-1234"))
+                .andExpect(jsonPath("$.phone").value("11955551234"))
                 .andExpect(jsonPath("$.version").value(1));
         call(json(patch("/api/v1/me"), "{\"version\": 0, \"name\": \"Outro\"}"), token)
                 .andExpect(status().isConflict());

@@ -192,11 +192,14 @@ class PayableApiTests {
         send(post(SUPPLIERS), "{'name': '%s'}".formatted(name.toUpperCase()), ADMIN)
                 .andExpect(status().isConflict());
         send(get(SUPPLIERS).param("search", "salao sul " + name.substring(10)), ADMIN)
-                .andExpect(jsonPath("$.items[0].id").value(id));
+                .andExpect(jsonPath("$.items[0].id").value(id))
+                .andExpect(jsonPath("$.items[0].document").value("12345678000190"));
+        send(get(SUPPLIERS).param("search", "12.345.678/0001"), ADMIN)
+                .andExpect(jsonPath("$.items[0].document").value("12345678000190"));
         assertThat(jdbc.queryForObject(
                         "SELECT changes::text FROM audit_log WHERE entity_id = ?::uuid", String.class, id))
                 .contains("document", "email")
-                .doesNotContain("12.345", "exemplo.com", "Salão");
+                .doesNotContain("12345", "exemplo.com", "Salão");
         send(post(CATEGORIES), "{'name': 'ALUGUEL', 'kind': 'FIXED'}", ADMIN).andExpect(status().isConflict());
     }
 

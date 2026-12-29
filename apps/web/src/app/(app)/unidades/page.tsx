@@ -1,6 +1,7 @@
 "use client";
 
 import { listUnits, updateUnit, type Unit } from "@agendamento-estetica/api-client";
+import { maskPhone } from "@agendamento-estetica/masks";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -81,7 +82,7 @@ function Units() {
                       <span className="block font-medium">{unit.name}</span>
                       <span className="block text-muted-foreground">{formatAddress(unit.address)}</span>
                     </TableCell>
-                    <TableCell>{unit.phone}</TableCell>
+                    <TableCell>{maskPhone(unit.phone ?? "")}</TableCell>
                     <TableCell className="whitespace-normal">{TIME_ZONES[unit.timeZone] ?? unit.timeZone}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={unit.active ? "border-success/40 text-success" : undefined}>
