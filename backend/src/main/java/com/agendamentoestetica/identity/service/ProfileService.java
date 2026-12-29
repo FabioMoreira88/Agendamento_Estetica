@@ -72,9 +72,9 @@ public class ProfileService {
     }
 
     private List<UnitSummary> unitsOf(List<AccessGrant> grants) {
-        // O cliente vê os próprios agendamentos em qualquer unidade, mas não atua em nenhuma.
+        // O cliente vê os próprios agendamentos em qualquer unidade, mas só atua nelas se o perfil dele tiver permissões.
         List<AccessGrant> staff = grants.stream()
-                .filter(grant -> grant.role() != RoleCode.CLIENT)
+                .filter(grant -> grant.role() != RoleCode.CLIENT || !grant.permissions().isEmpty())
                 .toList();
         if (staff.stream().anyMatch(grant -> grant.unitId() == null)) {
             return units.findActive();

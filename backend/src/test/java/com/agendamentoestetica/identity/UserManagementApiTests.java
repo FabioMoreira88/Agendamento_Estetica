@@ -353,9 +353,29 @@ class UserManagementApiTests {
     }
 
     @Test
+    void theAdminDecidesWhatEveryClientMayDo() throws Exception {
+        Person client = person("Cliente", new Grant(RoleCode.CLIENT, null));
+        send(client, get("/api/v1/users")).andExpect(status().isForbidden());
+        send(client, get("/api/v1/me")).andExpect(jsonPath("$.units.length()").value(0));
+        send(admin, put("/api/v1/roles/CLIENT/permissions"), permissions(roleVersion("CLIENT"), "role:manage"))
+                .andExpect(status().isBadRequest());
+        try {
+            send(admin, put("/api/v1/roles/CLIENT/permissions"), permissions(roleVersion("CLIENT"), "user:read"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.permissions").value(contains("user:read")));
+            send(client, get("/api/v1/users")).andExpect(status().isOk());
+            send(client, get("/api/v1/me")).andExpect(jsonPath("$.units").isNotEmpty());
+            send(client, put("/api/v1/roles/CLIENT/permissions"), permissions(roleVersion("CLIENT")))
+                    .andExpect(status().isForbidden());
+        } finally {
+            send(admin, put("/api/v1/roles/CLIENT/permissions"), permissions(roleVersion("CLIENT")));
+        }
+        send(client, get("/api/v1/users")).andExpect(status().isForbidden());
+    }
+
+    @Test
     void protectsFixedRolesAndAdminOnlyPermissions() throws Exception {
         send(admin, put("/api/v1/roles/ADMIN/permissions"), permissions(0)).andExpect(status().isConflict());
-        send(admin, put("/api/v1/roles/CLIENT/permissions"), permissions(0)).andExpect(status().isConflict());
         int version = roleVersion("MANAGER");
         send(admin, put("/api/v1/roles/MANAGER/permissions"), permissions(version, "role:manage"))
                 .andExpect(status().isBadRequest());
