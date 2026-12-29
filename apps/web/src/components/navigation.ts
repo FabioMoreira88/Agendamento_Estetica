@@ -18,6 +18,7 @@ import {
   HandCoins,
   Hourglass,
   House,
+  ImageIcon,
   KeyRound,
   Layers,
   ReceiptText,
@@ -192,6 +193,13 @@ export const NAVIGATION: NavigationItem[] = [
     label: "Unidades",
     description: "Cadastre os endereços do estabelecimento",
     icon: Building2,
+    permission: "unit:manage",
+  },
+  {
+    href: "/imagens",
+    label: "Imagens",
+    description: "Escolha a imagem que aparece no topo e no fundo das páginas",
+    icon: ImageIcon,
     permission: "unit:manage",
   },
   {

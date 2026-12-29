@@ -39,6 +39,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/docs", "/api/docs/**", "/api/swagger-ui/**").permitAll()
                         .requestMatchers(HttpMethod.POST, AuthController.PATH + "/*").permitAll()
+                        // Marca do estabelecimento, que a página mostra sem enviar o token.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/unit-images/*").permitAll()
                         // Chamados por outros serviços. Cada um confere a assinatura de quem chama.
                         .requestMatchers("/api/v1/webhooks/*").permitAll()
                         .anyRequest().authenticated())

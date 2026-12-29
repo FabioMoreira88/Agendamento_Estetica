@@ -36,6 +36,10 @@ spring:
         connectiontimeout: 10000
         timeout: 20000
         writetimeout: 20000
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   task:
     scheduling:
       pool:

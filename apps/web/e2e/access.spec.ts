@@ -17,6 +17,15 @@ test("quem não entrou vai para o login e volta para a página pedida", async ({
   await page.reload();
   await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
 
+  // O tema escolhido continua depois de recarregar.
+  await page.getByRole("banner").getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Usar tema escuro" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass("dark");
+  await page.getByRole("banner").getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Usar tema claro" }).click();
+  await expect(page.locator("html")).not.toHaveClass("dark");
+
   await page.getByRole("banner").getByRole("button").last().click();
   await page.getByRole("menuitem", { name: "Sair" }).click();
   await expect(page).toHaveURL("/entrar");
