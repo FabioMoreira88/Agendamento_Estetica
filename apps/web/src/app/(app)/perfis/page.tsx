@@ -21,8 +21,13 @@ export default function RolesPage() {
     <RequirePermission permission="role:manage">
       <PageHeader
         title="Perfis e permissões"
-        description="Uma permissão dada a um perfil restrito a uma unidade vale só naquela unidade. Administrador e Cliente são fixos."
+        description="Uma permissão dada a um perfil restrito a uma unidade vale só naquela unidade. O Administrador é fixo."
       />
+      <p className="mb-6 rounded-lg border border-warning/40 bg-card p-4">
+        <strong className="font-medium">Cuidado com a coluna Cliente.</strong> Qualquer pessoa pode criar uma conta de
+        cliente pelo aplicativo. O que você marcar vale para todos os clientes, atuais e novos, em todas as unidades.
+        Eles usam essas funções entrando neste sistema, com o mesmo e-mail e a mesma senha do aplicativo.
+      </p>
       <PermissionMatrix />
     </RequirePermission>
   );

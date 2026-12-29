@@ -16,7 +16,7 @@ public final class CurrentUser {
     /** Presente só em quem tem o perfil Administrador. */
     public static final String ADMIN_AUTHORITY = "ROLE_ADMIN";
 
-    /** Presente só em quem tem o perfil Cliente. Ele não tem permissões: só alcança o que é dele. */
+    /** Presente só em quem tem o perfil Cliente. Sem outras permissões, só alcança o que é dele. */
     public static final String CLIENT_AUTHORITY = "ROLE_CLIENT";
 
     private static final char UNIT_SEPARATOR = '@';
