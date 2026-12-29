@@ -63,6 +63,10 @@ export function canEverywhere(profile: Profile, permission: PermissionCode): boo
   return profile.access.some((grant) => grant.permissions.includes(permission) && !grant.unitId);
 }
 
+export function isAdministrator(profile: Profile): boolean {
+  return profile.access.some((grant) => grant.role === "ADMIN");
+}
+
 /** O perfil Cliente vale em todas as unidades, mas só conta quando o administrador deu permissões a ele. */
 export function hasEveryUnit(profile: Profile): boolean {
   return profile.access.some((grant) => !grant.unitId && (grant.role !== "CLIENT" || grant.permissions.length > 0));

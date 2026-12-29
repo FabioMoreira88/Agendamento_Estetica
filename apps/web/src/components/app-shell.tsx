@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Menu, UserRound } from "lucide-react";
+import { LogOut, Menu, Moon, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,9 +18,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { BackgroundImage, HeaderImage } from "@/components/unit-image";
 import { can, hasEveryUnit } from "@/lib/access";
 import { toProblem } from "@/lib/problem";
 import { endSession } from "@/lib/session";
+import { setTheme, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -55,12 +57,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </SheetContent>
           </Sheet>
+          <HeaderImage />
           <UnitSwitcher />
           <div className="ml-auto">
             <UserMenu />
           </div>
         </header>
-        <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8">
+        <BackgroundImage />
+        <main id="conteudo" tabIndex={-1} className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8">
           {children}
         </main>
       </div>
@@ -130,6 +134,7 @@ function UnitSwitcher() {
 function UserMenu() {
   const router = useRouter();
   const { profile } = useSession();
+  const dark = useTheme() === "escuro";
 
   async function leave() {
     try {
@@ -158,6 +163,9 @@ function UserMenu() {
           <Link href="/meu-perfil">
             <UserRound /> Meu perfil
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setTheme(dark ? "claro" : "escuro")}>
+          {dark ? <Sun /> : <Moon />} {dark ? "Usar tema claro" : "Usar tema escuro"}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={leave}>
           <LogOut /> Sair

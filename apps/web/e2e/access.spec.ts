@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { LOGO } from "./logo";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString(36);
@@ -17,6 +18,15 @@ test("quem não entrou vai para o login e volta para a página pedida", async ({
   await page.reload();
   await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
 
+  // O tema escolhido continua depois de recarregar.
+  await page.getByRole("banner").getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Usar tema escuro" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass("dark");
+  await page.getByRole("banner").getByRole("button").last().click();
+  await page.getByRole("menuitem", { name: "Usar tema claro" }).click();
+  await expect(page.locator("html")).not.toHaveClass("dark");
+
   await page.getByRole("banner").getByRole("button").last().click();
   await page.getByRole("menuitem", { name: "Sair" }).click();
   await expect(page).toHaveURL("/entrar");
@@ -33,6 +43,8 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Unidades" }).click();
   await page.getByRole("button", { name: "Nova unidade" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(unit);
+  await page.getByLabel("Arquivo da imagem de nova unidade").setInputFiles(LOGO);
+  await expect(page.getByRole("img", { name: "Imagem de nova unidade" })).toBeVisible();
   await page.getByRole("button", { name: "Criar unidade" }).click();
   await expect(page.getByRole("cell", { name: unit, exact: true })).toBeVisible();
 
@@ -60,6 +72,15 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await signIn(guest, person.email, person.password);
   await expect(guest.getByRole("heading", { name: "Olá, Rita" })).toBeVisible();
   await expect(guest.getByText(`Recepcionista em ${unit}`)).toBeVisible();
+  // A imagem da unidade aparece para a equipe, e não para o administrador, mesmo com a unidade escolhida.
+  const logo = guest.getByRole("banner").locator("img");
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("combobox", { name: "Unidade" }).click();
+  await page.getByRole("option", { name: unit }).click();
+  await expect(page.getByRole("banner").locator("img")).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Unidade" }).click();
+  await page.getByRole("option", { name: "Todas as unidades" }).click();
   await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("link")).toHaveText([
     "Início",
     "Agenda",

@@ -4,8 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Toaster } from "sonner";
 import { toProblem } from "@/lib/problem";
+import { useTheme } from "@/lib/theme";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const theme = useTheme();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -22,7 +24,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster position="bottom-right" richColors closeButton containerAriaLabel="Avisos" />
+      <Toaster
+        theme={theme === "escuro" ? "dark" : "light"}
+        position="bottom-right"
+        richColors
+        closeButton
+        containerAriaLabel="Avisos"
+      />
     </QueryClientProvider>
   );
 }

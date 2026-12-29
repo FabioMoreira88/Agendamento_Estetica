@@ -59,6 +59,91 @@
         }
       }
     },
+    "/api/v1/unit-images" : {
+      "get" : {
+        "tags" : [ "Imagens das unidades" ],
+        "summary" : "Listar as unidades que têm imagem",
+        "operationId" : "listUnitImages",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UnitImage"
+                  }
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Imagens das unidades" ],
+        "summary" : "Definir a imagem de uma unidade",
+        "description" : "Sem a unidade, define a imagem da empresa. Só PNG, com até 2 MB e 2000 pixels de lado",
+        "operationId" : "replaceUnitImage",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnitImage"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suppliers/{id}" : {
       "put" : {
         "tags" : [ "Contas a pagar" ],
@@ -6520,6 +6605,74 @@
         }
       }
     },
+    "/api/v1/unit-images/{id}" : {
+      "get" : {
+        "tags" : [ "Imagens das unidades" ],
+        "summary" : "Baixar uma imagem",
+        "operationId" : "getUnitImage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Imagens das unidades" ],
+        "summary" : "Remover uma imagem",
+        "operationId" : "removeUnitImage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "description" : "Erro",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/stock" : {
       "get" : {
         "tags" : [ "Estoque" ],
@@ -9028,6 +9181,22 @@
           }
         },
         "required" : [ "role" ]
+      },
+      "UnitImage" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Muda a cada troca de imagem"
+          },
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Ausente na imagem da empresa, usada pelas unidades sem imagem própria"
+          }
+        },
+        "required" : [ "id" ]
       },
       "UpdateSupplierRequest" : {
         "type" : "object",
