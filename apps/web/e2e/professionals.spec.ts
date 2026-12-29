@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString(36);
 
 test("cadastra um profissional, define os horários e bloqueia uma folga", async ({ page }) => {
-  const menu = page.getByRole("navigation", { name: "Principal" });
   await page.goto("/entrar?voltar=/unidades");
   await signIn(page, admin.email, admin.password);
   await page.getByRole("button", { name: "Nova unidade" }).click();
@@ -12,7 +12,7 @@ test("cadastra um profissional, define os horários e bloqueia uma folga", async
   await page.getByRole("button", { name: "Criar unidade" }).click();
   await expect(page.getByText("Unidade criada")).toBeVisible();
 
-  await menu.getByRole("link", { name: "Profissionais" }).click();
+  await openPage(page, "Serviços e equipe", "Profissionais");
   await page.getByRole("button", { name: "Novo profissional" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(`Marta ${run}`);
   await page.getByRole("combobox", { name: "Vínculo" }).click();
@@ -46,7 +46,7 @@ test("cadastra um profissional, define os horários e bloqueia uma folga", async
   await page.getByRole("button", { name: "Bloquear", exact: true }).click();
   await expect(page.getByRole("row", { name: "24/12/2099 a 31/12/2099" })).toContainText("Férias");
 
-  await menu.getByRole("link", { name: "Folgas e bloqueios" }).click();
+  await openPage(page, "Serviços e equipe", "Folgas e bloqueios");
   await page.getByRole("button", { name: "Novo bloqueio" }).click();
   await page.getByRole("combobox", { name: "Unidade" }).click();
   await page.getByRole("option", { name: `Norte ${run}` }).click();
@@ -63,7 +63,7 @@ test("cadastra um profissional, define os horários e bloqueia uma folga", async
   await page.getByRole("button", { name: "Liberar período" }).click();
   await expect(closing).toHaveCount(0);
 
-  await menu.getByRole("link", { name: "Auditoria" }).click();
+  await openPage(page, "Administração", "Auditoria");
   await expect(
     page.getByRole("row").filter({ hasText: `Alterou os horários de trabalho de Marta ${run}` }),
   ).toContainText("Segunda 09:00 às 12:00, Segunda 13:00 às 18:00");

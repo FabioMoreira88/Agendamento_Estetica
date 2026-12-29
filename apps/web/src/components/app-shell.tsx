@@ -1,11 +1,10 @@
 "use client";
 
-import { LogOut, Menu, Moon, Sun, UserRound } from "lucide-react";
+import { LogOut, Moon, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { NAVIGATION } from "@/components/navigation";
+import { BottomBar, SideMenu } from "@/components/main-menu";
 import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,46 +16,27 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BackgroundImage, HeaderImage } from "@/components/unit-image";
-import { can, hasEveryUnit } from "@/lib/access";
+import { hasEveryUnit } from "@/lib/access";
 import { toProblem } from "@/lib/problem";
 import { endSession } from "@/lib/session";
 import { setTheme, useTheme } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr] print:block">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[7rem_1fr] print:block">
       <a
         href="#conteudo"
         className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Ir para o conteúdo
       </a>
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-background px-3 py-5 lg:flex print:hidden">
-        <p className="px-3 text-base font-semibold text-primary">Agendamento Estética</p>
-        <MainMenu />
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-background px-2 py-5 lg:flex print:hidden">
+        <p className="text-center text-xs font-semibold text-primary">Agendamento Estética</p>
+        <SideMenu />
       </aside>
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-4 sm:px-6 print:hidden">
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="-ml-2 lg:hidden" aria-label="Abrir menu">
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72" aria-describedby={undefined}>
-              <SheetHeader>
-                <SheetTitle className="text-primary">Agendamento Estética</SheetTitle>
-              </SheetHeader>
-              <div className="min-h-0 overflow-y-auto px-3 pt-1 pb-4">
-                <MainMenu onNavigate={() => setMenuOpen(false)} />
-              </div>
-            </SheetContent>
-          </Sheet>
           <HeaderImage />
           <UnitSwitcher />
           <div className="ml-auto">
@@ -64,42 +44,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <BackgroundImage />
-        <main id="conteudo" tabIndex={-1} className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8">
+        <main id="conteudo" tabIndex={-1} className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none max-lg:pb-24 sm:px-6 sm:py-8 print:pb-0">
           {children}
         </main>
+        <BottomBar />
       </div>
     </div>
-  );
-}
-
-function MainMenu({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const { profile } = useSession();
-
-  return (
-    <nav aria-label="Principal">
-      <ul className="flex flex-col gap-1">
-        {NAVIGATION.filter((item) => !item.permission || can(profile, item.permission)).map((item) => {
-          const current = pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  current ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
-                )}
-              >
-                <item.icon className="size-4" aria-hidden />
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 const run = Date.now().toString().slice(-8);
@@ -11,8 +12,7 @@ test("a ficha de saúde pede consentimento, guarda versões e registra quem abri
   await page.getByRole("button", { name: /^Publicar versão/ }).click();
   await expect(page.getByText(`Autorizo guardar meus dados de saúde. ${run}`)).toBeVisible();
 
-  const menu = page.getByRole("navigation", { name: "Principal" });
-  await menu.getByRole("link", { name: "Clientes" }).click();
+  await openPage(page, "Atendimento", "Clientes");
   await page.getByRole("button", { name: "Novo cliente" }).click();
   await page.getByLabel("Nome", { exact: true }).fill(`Nina ${run}`);
   await page.getByLabel("Telefone", { exact: true }).fill(`(21) 9${run.slice(0, 4)}-${run.slice(4)}`);
@@ -44,7 +44,7 @@ test("a ficha de saúde pede consentimento, guarda versões e registra quem abri
   await page.getByRole("button", { name: "Apagar de vez" }).click();
   await expect(page.getByText("Ficha ainda não preenchida.")).toBeVisible();
 
-  await menu.getByRole("link", { name: "Auditoria" }).click();
+  await openPage(page, "Administração", "Auditoria");
   for (const action of ["Abriu", "Salvou", "Apagou"]) {
     await expect(
       page.getByRole("row").filter({ hasText: `${action} a ficha de saúde de Nina ${run}` }).first(),

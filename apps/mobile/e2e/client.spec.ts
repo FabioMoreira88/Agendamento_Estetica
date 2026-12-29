@@ -23,7 +23,7 @@ test("o cliente cria a conta, agenda, remarca e cancela", async ({ page, request
   await page.getByRole("button", { name: "Agendar horário" }).click();
   // Com uma unidade só, o aplicativo não pergunta qual.
   const unitOption = page.getByRole("radio", { name: unit });
-  await expect(page.getByRole("checkbox").first()).toBeVisible();
+  await expect(page.getByRole("checkbox").or(unitOption).first()).toBeVisible();
   if (await unitOption.isVisible()) await unitOption.click();
   await page.getByRole("checkbox", { name: service }).click();
   await expect(page.getByText("R$ 150,00, 1 h").last()).toBeVisible();

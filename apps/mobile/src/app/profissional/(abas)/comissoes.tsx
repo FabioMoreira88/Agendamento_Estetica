@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { Badge, Card, Row } from "@/components/card";
 import { Loaded } from "@/components/feedback";
 import { More } from "@/components/more";
+import { Hero } from "@/components/hero";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { useProfessional } from "@/components/use-professional";
@@ -33,7 +34,7 @@ export default function CommissionsScreen() {
         commissions.refetch();
       }}
     >
-      <Text variant="title">Suas comissões</Text>
+      <Hero art="money" title="Suas comissões" subtitle="O que você tem a receber" />
       <Loaded query={summary}>
         {(totals) => {
           const mine = totals.filter(({ professional }) => professional.id === id);

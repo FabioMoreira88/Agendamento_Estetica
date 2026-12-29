@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 test("registra uma despesa que se repete, paga com juros, desfaz e cancela as próximas", async ({ page, request }) => {
@@ -105,6 +106,6 @@ test("informa o saldo inicial, prevê uma despesa e a vê nos indicadores", asyn
   await expect(page.getByText("Deve sair R$ 900,00")).toBeVisible();
   await expect(page.getByText("-R$ 2.150,50").first()).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Indicadores" }).click();
+  await openPage(page, "Resultados", "Indicadores");
   await expect(page.getByRole("row", { name: "Lucro operacional estimado" })).toContainText("-R$ 900,00");
 });

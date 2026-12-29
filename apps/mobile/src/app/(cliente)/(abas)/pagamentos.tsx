@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Badge, Card, Row } from "@/components/card";
 import { Loaded } from "@/components/feedback";
 import { More } from "@/components/more";
+import { Hero } from "@/components/hero";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import type { Tone } from "@/lib/booking";
@@ -38,7 +39,7 @@ export default function PaymentsScreen() {
         sales.refetch();
       }}
     >
-      <Text variant="title">Pagamentos</Text>
+      <Hero art="money" title="Pagamentos" subtitle="O que você já pagou e o que falta" />
       <Loaded query={balance}>
         {({ due, credit, deposits }) => (
           <Card>

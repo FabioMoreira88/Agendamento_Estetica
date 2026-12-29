@@ -8,6 +8,7 @@ import { Badge, Card } from "@/components/card";
 import { Confirm } from "@/components/confirm";
 import { DayStrip } from "@/components/day-strip";
 import { Loaded } from "@/components/feedback";
+import { Hero } from "@/components/hero";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { useProfessional } from "@/components/use-professional";
@@ -44,16 +45,16 @@ export default function AgendaScreen() {
         )
       }
     >
+      <Hero art="care" title="Sua agenda" subtitle="Escolha o dia para ver os atendimentos" />
+      <DayStrip key={date} days={days} value={date} onChange={setDate} />
       <View style={styles.title}>
-        <Text variant="title">Sua agenda</Text>
+        <Text variant="heading">{date === today ? `Hoje, ${formatDay(date)}` : capitalize(formatDay(date))}</Text>
         {date !== today && (
           <Button variant="link" onPress={() => setDate(today)}>
             Ir para hoje
           </Button>
         )}
       </View>
-      <DayStrip key={date} days={days} value={date} onChange={setDate} />
-      <Text variant="heading">{date === today ? `Hoje, ${formatDay(date)}` : capitalize(formatDay(date))}</Text>
       <Loaded query={agenda}>
         {(entries) =>
           entries.length === 0 ? (

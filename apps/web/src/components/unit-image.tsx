@@ -40,7 +40,7 @@ export function BackgroundImage() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-14 bottom-0 bg-size-[min(80%,36rem)] bg-center bg-no-repeat opacity-10 dark:opacity-15 lg:left-60 print:hidden"
+      className="pointer-events-none fixed inset-x-0 top-14 bottom-0 bg-size-[min(80%,36rem)] bg-center bg-no-repeat opacity-10 dark:opacity-15 lg:left-28 print:hidden"
       style={{ backgroundImage: `url("${url}")` }}
     />
   );

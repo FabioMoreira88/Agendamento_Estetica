@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter, type Href } from "expo-router";
+import type { ComponentProps } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Button } from "./button";
 import { Screen } from "./screen";
@@ -8,25 +9,37 @@ import { useSession } from "./session-provider";
 import { Text } from "./text";
 import { colors, radius, TOUCH } from "@/theme";
 
-export function AccountMenu({ links }: { links: { href: Href; label: string }[] }) {
+export type AccountLink = { href: Href; label: string; icon: ComponentProps<typeof Ionicons>["name"] };
+
+export function AccountMenu({ links }: { links: AccountLink[] }) {
   const router = useRouter();
   const { profile, leave } = useSession();
   const exit = useMutation({ mutationFn: leave });
   return (
     <Screen top>
-      <View>
-        <Text variant="title">{profile?.name}</Text>
-        <Text tone="muted">{profile?.email}</Text>
+      <View style={styles.person}>
+        <View style={styles.initial} aria-hidden>
+          <Text variant="title" style={styles.letter}>
+            {profile?.name.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+        <View style={styles.grow}>
+          <Text variant="title">{profile?.name}</Text>
+          <Text tone="muted">{profile?.email}</Text>
+        </View>
       </View>
       <View style={styles.list}>
-        {links.map(({ href, label }, index) => (
+        {links.map(({ href, label, icon }, index) => (
           <Pressable
             key={label}
             accessibilityRole="link"
             onPress={() => router.push(href)}
             style={({ pressed }) => [styles.link, index > 0 && styles.divided, pressed && styles.pressed]}
           >
-            <Text>{label}</Text>
+            <View style={styles.icon}>
+              <Ionicons name={icon} size={20} color={colors.primary} />
+            </View>
+            <Text style={styles.grow}>{label}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
           </Pressable>
         ))}
@@ -39,6 +52,25 @@ export function AccountMenu({ links }: { links: { href: Href; label: string }[] 
 }
 
 const styles = StyleSheet.create({
+  person: { flexDirection: "row", alignItems: "center", gap: 14 },
+  initial: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+  },
+  letter: { color: colors.onPrimary },
+  grow: { flex: 1 },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.secondary,
+  },
   list: {
     backgroundColor: colors.card,
     borderRadius: radius,
@@ -47,11 +79,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   link: {
-    minHeight: TOUCH + 4,
+    minHeight: TOUCH + 10,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: 12,
   },
   divided: { borderTopWidth: 1, borderColor: colors.border },
   pressed: { backgroundColor: colors.secondary },

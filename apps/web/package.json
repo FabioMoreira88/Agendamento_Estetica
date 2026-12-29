@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@agendamento-estetica/api-client": "workspace:*",
+    "@agendamento-estetica/illustrations": "workspace:*",
     "@fontsource-variable/figtree": "^6.0.0",
     "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",

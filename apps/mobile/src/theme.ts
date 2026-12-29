@@ -15,6 +15,15 @@ export const colors = {
   warning: "#915c08",
 } as const;
 
+/** A cor de cada assunto, igual à das divisões do menu na web. */
+export const tones = {
+  care: { color: "#9a2a68", background: "#f5e3ec" },
+  money: { color: "#1a6b49", background: "#e0efe7" },
+  results: { color: "#1f609f", background: "#e1ebf5" },
+  team: { color: "#8a5312", background: "#f3eadf" },
+  admin: { color: "#6646a3", background: "#ece6f6" },
+} as const;
+
 export const fonts = {
   regular: "Figtree_400Regular",
   medium: "Figtree_500Medium",

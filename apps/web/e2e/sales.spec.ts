@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { openPage } from "./menu";
 import { admin, signIn } from "./sign-in";
 
 /** Cliente com atendimento hoje e outro daqui a três dias. Os cadastros já têm os próprios testes, então aqui vão direto pela API. */
@@ -98,7 +99,7 @@ test("abre a conta na chegada, dá desconto, combina pagamentos, estorna e mostr
 
   await page.getByRole("link", { name: "Recibo" }).click();
   await expect(page.getByText("Falta pagar R$ 30,00.")).toBeVisible();
-  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Contas e pagamentos" }).click();
+  await openPage(page, "Financeiro", "Contas e pagamentos");
   await expect(page.getByRole("main").getByRole("link", { name: `Clara ${run}` })).toBeVisible();
 });
 

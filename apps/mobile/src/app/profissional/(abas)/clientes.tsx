@@ -5,6 +5,7 @@ import { Card } from "@/components/card";
 import { Loaded } from "@/components/feedback";
 import { Field } from "@/components/field";
 import { More } from "@/components/more";
+import { Hero } from "@/components/hero";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { myClientsQuery } from "@/lib/work";
@@ -16,7 +17,7 @@ export default function ClientsScreen() {
   const clients = useInfiniteQuery({ ...myClientsQuery(name), placeholderData: keepPreviousData });
   return (
     <Screen top onRefresh={() => clients.refetch()} refreshing={clients.isRefetching && !clients.isPlaceholderData}>
-      <Text variant="title">Seus clientes</Text>
+      <Hero art="team" title="Seus clientes" subtitle="Quem você já atendeu ou vai atender" />
       <Field label="Procurar pelo nome" value={search} onChangeText={setSearch} autoCorrect={false} />
       <Loaded query={clients}>
         {({ pages }) => {

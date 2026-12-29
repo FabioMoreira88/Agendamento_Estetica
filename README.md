@@ -12,6 +12,7 @@ O projeto está na Fase 5 (aplicativo e avisos). A API e o sistema web já têm 
 | `apps/web/` | Sistema web em Next.js |
 | `apps/mobile/` | Aplicativo de celular em Expo e React Native |
 | `packages/api-client/` | Contrato OpenAPI e cliente TypeScript gerado dele |
+| `packages/illustrations/` | Ilustrações usadas na web e no aplicativo |
 | `infra/` | Configuração do Nginx |
 | `docs/adr/` | Decisões de arquitetura |
 
