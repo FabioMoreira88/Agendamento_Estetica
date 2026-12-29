@@ -7,9 +7,11 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/api-client/package.json packages/api-client/
 COPY packages/illustrations/package.json packages/illustrations/
+COPY packages/masks/package.json packages/masks/
 RUN pnpm install --frozen-lockfile --filter web...
 COPY packages/api-client packages/api-client
 COPY packages/illustrations packages/illustrations
+COPY packages/masks packages/masks
 COPY apps/web apps/web
 RUN pnpm --filter web build
 

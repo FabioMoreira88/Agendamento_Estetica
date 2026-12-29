@@ -4,7 +4,7 @@ import { createSupplier, updateSupplier, type Supplier } from "@agendamento-este
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { toast } from "sonner";
-import { FormError, text, TextAreaField, TextField } from "@/components/form";
+import { FormError, MaskedField, text, TextAreaField, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -70,19 +70,18 @@ export function SupplierDialog({ supplier, onClose }: { supplier?: Supplier; onC
             defaultValue={supplier?.name}
             error={mutation.error}
           />
-          <TextField
+          <MaskedField
             label="CNPJ ou CPF"
             name="document"
-            maxLength={20}
+            format="document"
             defaultValue={supplier?.document}
             error={mutation.error}
           />
           <div className="grid items-start gap-4 sm:grid-cols-2">
-            <TextField
+            <MaskedField
               label="Telefone"
               name="phone"
-              type="tel"
-              maxLength={20}
+              format="phone"
               defaultValue={supplier?.phone}
               error={mutation.error}
             />

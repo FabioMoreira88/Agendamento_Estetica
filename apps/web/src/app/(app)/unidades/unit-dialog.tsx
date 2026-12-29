@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { AddressFields, readAddress } from "@/components/address-fields";
-import { FormError, text, TextField } from "@/components/form";
+import { FormError, MaskedField, text, TextField } from "@/components/form";
 import { PROFILE_KEY } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -98,13 +98,12 @@ export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose:
             required
             error={mutation.error}
           />
-          <TextField
+          <MaskedField
             className="sm:col-span-2"
             label="Telefone"
             name="phone"
-            type="tel"
+            format="phone"
             defaultValue={unit?.phone}
-            maxLength={20}
             error={mutation.error}
           />
           <div className="sm:col-span-6">

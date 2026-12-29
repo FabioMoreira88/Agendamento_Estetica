@@ -1,6 +1,7 @@
 "use client";
 
 import { getClient, updateClient, type Client } from "@agendamento-estetica/api-client";
+import { maskCpf, maskPhone } from "@agendamento-estetica/masks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "@/lib/access";
-import { formatAddress, formatCpf, formatDay, formatPlainDate } from "@/lib/format";
+import { formatAddress, formatDay, formatPlainDate } from "@/lib/format";
 import { toProblem } from "@/lib/problem";
 import { ClientDialog } from "../client-dialog";
 import { ClientAccount } from "./client-account";
@@ -98,12 +99,12 @@ function ClientDetails({ id }: { id: string }) {
             Dados
           </h2>
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Detail label="Telefone" value={data.phone} />
-            <Detail label="WhatsApp" value={data.whatsapp} />
+            <Detail label="Telefone" value={data.phone && maskPhone(data.phone)} />
+            <Detail label="WhatsApp" value={data.whatsapp && maskPhone(data.whatsapp)} />
             <Detail label="Avisos pelo WhatsApp" value={data.whatsappNotices ? "Aceita receber" : "Não aceitou"} />
             <Detail label="E-mail" value={data.email} />
             <Detail label="Data de nascimento" value={data.birthDate && formatPlainDate(data.birthDate)} />
-            <Detail label="CPF" value={data.cpf && formatCpf(data.cpf)} />
+            <Detail label="CPF" value={data.cpf && maskCpf(data.cpf)} />
             <Detail label="Endereço" value={formatAddress(data.address)} />
             <Detail wide label="Preferências" value={data.preferences} />
             <Detail wide label="Observações" value={data.notes} />

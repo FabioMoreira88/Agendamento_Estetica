@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { toast } from "sonner";
 import { AddressFields, readAddress } from "@/components/address-fields";
-import { FormError, text, TextAreaField, TextField } from "@/components/form";
+import { FormError, MaskedField, text, TextAreaField, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -110,33 +110,30 @@ export function ClientDialog({
             defaultValue={client?.birthDate}
             error={mutation.error}
           />
-          <TextField
+          <MaskedField
             className="sm:col-span-2"
             label="Telefone"
             name="phone"
-            type="tel"
+            format="phone"
             defaultValue={client?.phone}
-            maxLength={20}
             error={mutation.error}
           />
-          <TextField
+          <MaskedField
             className="sm:col-span-2"
             label="WhatsApp"
             name="whatsapp"
-            type="tel"
+            format="phone"
             hint="Se for diferente do telefone"
             defaultValue={client?.whatsapp}
-            maxLength={20}
             error={mutation.error}
           />
-          <TextField
+          <MaskedField
             className="sm:col-span-2"
             label="CPF"
             name="cpf"
-            inputMode="numeric"
+            format="cpf"
             hint="Só se for necessário"
             defaultValue={client?.cpf}
-            maxLength={14}
             error={mutation.error}
           />
           <div className="sm:col-span-6">

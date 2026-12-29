@@ -199,6 +199,9 @@ importers:
       '@agendamento-estetica/illustrations':
         specifier: workspace:*
         version: link:../../packages/illustrations
+      '@agendamento-estetica/masks':
+        specifier: workspace:*
+        version: link:../../packages/masks
       '@expo-google-fonts/figtree':
         specifier: ^0.4.1
         version: 0.4.1
@@ -287,6 +290,9 @@ importers:
       '@agendamento-estetica/illustrations':
         specifier: workspace:*
         version: link:../../packages/illustrations
+      '@agendamento-estetica/masks':
+        specifier: workspace:*
+        version: link:../../packages/masks
       '@fontsource-variable/figtree':
         specifier: ^6.0.0
         version: 6.0.0
@@ -371,6 +377,12 @@ importers:
         version: 6.0.3
 
   packages/illustrations:
+    devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  packages/masks:
     devDependencies:
       typescript:
         specifier: 6.0.3

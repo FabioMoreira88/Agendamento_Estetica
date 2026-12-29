@@ -1,6 +1,7 @@
 "use client";
 
 import { listSuppliers, type Supplier } from "@agendamento-estetica/api-client";
+import { maskDocument, maskPhone } from "@agendamento-estetica/masks";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -70,7 +71,7 @@ function Suppliers() {
                     {supplier.name} {!supplier.active && <Badge variant="outline">Desativado</Badge>}
                   </p>
                   <p className="text-sm break-words text-muted-foreground">
-                    {[supplier.document, supplier.phone, supplier.email].filter(Boolean).join(" · ")}
+                    {[maskDocument(supplier.document ?? ""), maskPhone(supplier.phone ?? ""), supplier.email].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <Button

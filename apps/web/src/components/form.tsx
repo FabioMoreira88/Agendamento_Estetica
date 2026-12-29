@@ -1,5 +1,6 @@
 "use client";
 
+import { caretAfterMask, maskCpf, maskDocument, maskPhone, maskPostalCode } from "@agendamento-estetica/masks";
 import { useId } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +18,45 @@ type ControlProps = Pick<React.ComponentProps<"input">, "id" | "name" | "aria-in
 export function TextField({ label, name, hint, error, className, ...props }: FieldProps & React.ComponentProps<"input">) {
   return (
     <Field {...{ label, name, hint, error, className }}>{(control) => <Input {...control} {...props} />}</Field>
+  );
+}
+
+/** Os campos com máscara. O texto vai para a API com a pontuação, e ela guarda só os números. */
+const MASKS = {
+  phone: { mask: maskPhone, type: "tel", inputMode: "tel", maxLength: 20 },
+  cpf: { mask: maskCpf, type: "text", inputMode: "numeric", maxLength: 14 },
+  // O CNPJ novo também tem letras.
+  document: { mask: maskDocument, type: "text", inputMode: "text", maxLength: 18 },
+  postalCode: { mask: maskPostalCode, type: "text", inputMode: "numeric", maxLength: 10 },
+} as const;
+
+export function MaskedField({
+  format,
+  value,
+  defaultValue,
+  onChange,
+  ...props
+}: FieldProps & { format: keyof typeof MASKS } & Omit<
+    React.ComponentProps<"input">,
+    "value" | "defaultValue"
+  > & { value?: string; defaultValue?: string }) {
+  const { mask, ...input } = MASKS[format];
+  return (
+    <TextField
+      {...input}
+      {...props}
+      value={value === undefined ? undefined : mask(value)}
+      defaultValue={defaultValue === undefined ? undefined : mask(defaultValue)}
+      onChange={(event) => {
+        const field = event.currentTarget;
+        const typed = field.value;
+        const caret = field.selectionStart ?? typed.length;
+        field.value = mask(typed);
+        const position = caretAfterMask(typed, caret, field.value);
+        field.setSelectionRange(position, position);
+        onChange?.(event);
+      }}
+    />
   );
 }
 

@@ -88,10 +88,6 @@ export function formatLocalDateTime(local: string): string {
   return `${formatPlainDate(date)}, ${time.slice(0, 5)}`;
 }
 
-export function formatCpf(digits: string): string {
-  return digits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
-}
-
 export function formatAddress(address: Address | undefined): string {
   if (!address) return "";
   const street = [address.street, address.number, address.complement].filter(Boolean).join(", ");

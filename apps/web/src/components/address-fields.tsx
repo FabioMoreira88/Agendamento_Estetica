@@ -3,7 +3,7 @@
 import { findPostalCode, type Address } from "@agendamento-estetica/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
-import { text, TextField } from "@/components/form";
+import { MaskedField, text, TextField } from "@/components/form";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fillAddress } from "@/lib/address";
@@ -65,17 +65,16 @@ export function AddressFields({ address, error }: { address: Address | undefined
   );
   return (
     <>
-      <TextField
+      <MaskedField
         className="sm:col-span-2"
         label="CEP"
         name="address.postalCode"
-        inputMode="numeric"
+        format="postalCode"
         value={values.postalCode ?? ""}
         onChange={(event) => {
           change("postalCode", event.target.value);
           search(event.target.value);
         }}
-        maxLength={9}
         hint={message}
         error={error}
       />

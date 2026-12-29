@@ -1,5 +1,6 @@
 package com.agendamentoestetica.organization.entity;
 
+import com.agendamentoestetica.shared.PhoneFormat;
 import com.agendamentoestetica.shared.entity.Address;
 import com.agendamentoestetica.shared.entity.BaseEntity;
 import jakarta.persistence.AttributeOverride;
@@ -35,14 +36,14 @@ public class Unit extends BaseEntity {
 
     public Unit(String name, String phone, String timeZone, Address address) {
         this.name = name;
-        this.phone = phone;
+        this.phone = PhoneFormat.normalize(phone);
         this.timeZone = timeZone;
         this.address = address;
     }
 
     public void update(String name, String phone, String timeZone, Address address, boolean active) {
         this.name = name;
-        this.phone = phone;
+        this.phone = PhoneFormat.normalize(phone);
         this.timeZone = timeZone;
         this.address = address;
         this.active = active;

@@ -1,5 +1,6 @@
 package com.agendamentoestetica.identity.entity;
 
+import com.agendamentoestetica.shared.PhoneFormat;
 import com.agendamentoestetica.shared.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,12 +26,12 @@ public class AppUser extends BaseEntity {
     public AppUser(String name, String email, String phone) {
         this.name = name;
         this.email = email;
-        this.phone = phone;
+        this.phone = PhoneFormat.normalize(phone);
     }
 
     public void updateProfile(String name, String phone) {
         this.name = name;
-        this.phone = phone;
+        this.phone = PhoneFormat.normalize(phone);
     }
 
     public void changeEmail(String email) {

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import {
   formatAddress,
-  formatCpf,
   formatDuration,
   formatPlainDate,
   MONEY_PATTERN,
@@ -9,8 +8,7 @@ import {
   toMoneyInput,
 } from "./format";
 
-it("formata CPF e data de nascimento", () => {
-  expect(formatCpf("52998224725")).toBe("529.982.247-25");
+it("formata data de nascimento", () => {
   expect(formatPlainDate("1990-05-01")).toBe("01/05/1990");
 });
 

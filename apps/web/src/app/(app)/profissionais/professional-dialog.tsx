@@ -9,7 +9,7 @@ import {
 } from "@agendamento-estetica/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckboxGroup, FormError, SelectField, text, TextField } from "@/components/form";
+import { CheckboxGroup, FormError, MaskedField, SelectField, text, TextField } from "@/components/form";
 import { LoadError } from "@/components/page";
 import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
@@ -126,12 +126,11 @@ export function ProfessionalDialog({
               maxLength={300}
               error={mutation.error}
             />
-            <TextField
+            <MaskedField
               label="Telefone"
               name="phone"
-              type="tel"
+              format="phone"
               defaultValue={professional?.phone}
-              maxLength={20}
               error={mutation.error}
             />
             <TextField

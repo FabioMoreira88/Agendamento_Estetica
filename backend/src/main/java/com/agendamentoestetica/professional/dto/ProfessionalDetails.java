@@ -1,6 +1,7 @@
 package com.agendamentoestetica.professional.dto;
 
 import com.agendamentoestetica.professional.enums.ProfessionalBond;
+import com.agendamentoestetica.shared.PhoneFormat;
 import java.util.Set;
 import java.util.UUID;
 
@@ -13,4 +14,9 @@ public record ProfessionalDetails(
         UUID userId,
         ProfessionalBond bond,
         Set<UUID> unitIds,
-        Set<UUID> serviceIds) {}
+        Set<UUID> serviceIds) {
+
+    public ProfessionalDetails {
+        phone = PhoneFormat.normalize(phone);
+    }
+}
