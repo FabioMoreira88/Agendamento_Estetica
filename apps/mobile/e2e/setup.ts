@@ -40,7 +40,17 @@ export async function signInAsAdmin(request: APIRequestContext) {
     password: process.env.ADMIN_PASSWORD,
     client: "MOBILE",
   });
-  return (method: string, url: string, data?: object) => call(method, url, data, accessToken);
+  const send = (method: string, url: string, data?: object) => call(method, url, data, accessToken);
+  /** Envia uma imagem, como o sistema web faz. */
+  const upload = async (url: string, content: Buffer) => {
+    const response = await request.put(`/api/v1${url}`, {
+      multipart: { file: { name: "logo.png", mimeType: "image/png", buffer: content } },
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+    return response.json();
+  };
+  return Object.assign(send, { upload });
 }
 
 export type Admin = Awaited<ReturnType<typeof signInAsAdmin>>;

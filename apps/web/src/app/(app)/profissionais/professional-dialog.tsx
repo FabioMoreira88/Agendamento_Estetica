@@ -10,24 +10,11 @@ import {
 } from "@agendamento-estetica/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  CheckboxGroup,
-  FormError,
-  MaskedField,
-  SelectField,
-  text,
-  TextField,
-} from "@/components/form";
+import { CheckboxGroup, FormError, MaskedField, SelectField, text, TextField } from "@/components/form";
 import { LoadError } from "@/components/page";
 import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { can, canInUnit } from "@/lib/access";
 import { BOND_LABELS, type Bond } from "@/lib/labels";
@@ -40,28 +27,17 @@ type Option = { id: string; name: string };
 
 /** As opções atuais do cadastro continuam na lista mesmo que tenham sido desativadas depois. */
 function toOptions(available: Option[], current: Option[] = []) {
-  const extra = current.filter(
-    ({ id }) => !available.some((option) => option.id === id),
-  );
-  return [...available, ...extra].map(({ id, name }) => ({
-    value: id,
-    label: name,
-  }));
+  const extra = current.filter(({ id }) => !available.some((option) => option.id === id));
+  return [...available, ...extra].map(({ id, name }) => ({ value: id, label: name }));
 }
 
 function toServiceOptions(available: Service[], current?: Option[]) {
-  const categories = new Map(
-    available.map(({ id, category }) => [id, category.name]),
-  );
+  const categories = new Map(available.map(({ id, category }) => [id, category.name]));
   return toOptions(available, current)
-    .map((option) => ({
-      ...option,
-      group: categories.get(option.value) ?? DEACTIVATED,
-    }))
+    .map((option) => ({ ...option, group: categories.get(option.value) ?? DEACTIVATED }))
     .sort(
       (a, b) =>
-        Number(a.group === DEACTIVATED) - Number(b.group === DEACTIVATED) ||
-        a.group.localeCompare(b.group, "pt-BR"),
+        Number(a.group === DEACTIVATED) - Number(b.group === DEACTIVATED) || a.group.localeCompare(b.group, "pt-BR"),
     );
 }
 
@@ -81,32 +57,15 @@ export function ProfessionalDialog({
     queryKey: ["professional-choices", canSeeUsers],
     queryFn: async () => {
       const [services, users] = await Promise.all([
-        everyPage((page) =>
-          listServices({
-            query: { active: true, page, size: 100 },
-            throwOnError: true,
-          }),
-        ),
+        everyPage((page) => listServices({ query: { active: true, page, size: 100 }, throwOnError: true })),
         canSeeUsers
-          ? everyPage((page) =>
-              listUsers({
-                query: { active: true, page, size: 100 },
-                throwOnError: true,
-              }),
-            )
+          ? everyPage((page) => listUsers({ query: { active: true, page, size: 100 }, throwOnError: true }))
           : [],
       ]);
-      return {
-        services,
-        users: users.filter((user) =>
-          user.roles.some(({ role }) => role !== "CLIENT"),
-        ),
-      };
+      return { services, users: users.filter((user) => user.roles.some(({ role }) => role !== "CLIENT")) };
     },
   });
-  const units = profile.units.filter(({ id }) =>
-    canInUnit(profile, "professional:manage", id),
-  );
+  const units = profile.units.filter(({ id }) => canInUnit(profile, "professional:manage", id));
   const defaultUnit = unit ?? (units.length === 1 ? units[0] : undefined);
 
   const mutation = useMutation({
@@ -125,46 +84,29 @@ export function ProfessionalDialog({
       if (professional) {
         const { data } = await updateProfessional({
           path: { id: professional.id },
-          body: {
-            ...body,
-            account: canSeeUsers ? { userId } : undefined,
-            version: professional.version,
-          },
+          body: { ...body, account: canSeeUsers ? { userId } : undefined, version: professional.version },
           throwOnError: true,
         });
         return data;
       }
       const { data } = await createProfessional({
-        body: {
-          ...body,
-          phone: body.phone || undefined,
-          email: body.email || undefined,
-          userId,
-        },
+        body: { ...body, phone: body.phone || undefined, email: body.email || undefined, userId },
         throwOnError: true,
       });
       return data;
     },
     onSuccess: (saved) => {
-      toast.success(
-        professional ? "Profissional salvo" : "Profissional cadastrado",
-      );
+      toast.success(professional ? "Profissional salvo" : "Profissional cadastrado");
       onSaved(saved);
     },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: ["professionals"] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["professionals"] }),
   });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl"
-        aria-describedby={undefined}
-      >
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>
-            {professional ? `Editar ${professional.name}` : "Novo profissional"}
-          </DialogTitle>
+          <DialogTitle>{professional ? `Editar ${professional.name}` : "Novo profissional"}</DialogTitle>
         </DialogHeader>
         {choices.isError ? (
           <LoadError error={choices.error} onRetry={() => choices.refetch()} />
@@ -223,10 +165,7 @@ export function ProfessionalDialog({
               placeholder="Escolha"
               defaultValue={professional?.bond}
               required
-              options={Object.entries(BOND_LABELS).map(([value, label]) => ({
-                value,
-                label,
-              }))}
+              options={Object.entries(BOND_LABELS).map(([value, label]) => ({ value, label }))}
               error={mutation.error}
             />
             <CheckboxGroup
@@ -234,13 +173,7 @@ export function ProfessionalDialog({
               label="Unidades em que atua"
               name="unitIds"
               options={toOptions(units, professional?.units)}
-              selected={
-                new Set(
-                  professional
-                    ? professional.units.map(({ id }) => id)
-                    : defaultUnit && [defaultUnit.id],
-                )
-              }
+              selected={new Set(professional ? professional.units.map(({ id }) => id) : defaultUnit && [defaultUnit.id])}
               empty="Cadastre uma unidade antes."
               error={mutation.error}
             />
@@ -248,10 +181,7 @@ export function ProfessionalDialog({
               className="sm:col-span-2"
               label="Serviços que realiza"
               name="serviceIds"
-              options={toServiceOptions(
-                choices.data.services,
-                professional?.services,
-              )}
+              options={toServiceOptions(choices.data.services, professional?.services)}
               selected={new Set(professional?.services.map(({ id }) => id))}
               empty="Nenhum serviço cadastrado ainda."
               error={mutation.error}
@@ -266,10 +196,7 @@ export function ProfessionalDialog({
                 options={[
                   { value: NO_ACCOUNT, label: "Não entra no sistema" },
                   ...toOptions(
-                    choices.data.users.map(({ id, name, email }) => ({
-                      id,
-                      name: `${name} (${email})`,
-                    })),
+                    choices.data.users.map(({ id, name, email }) => ({ id, name: `${name} (${email})` })),
                     professional?.user && [professional.user],
                   ),
                 ]}

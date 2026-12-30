@@ -26,6 +26,10 @@ Se o aplicativo abrir e não falar com o servidor, confira se `http://IP-DO-COMP
 
 Para usar outro endereço, crie `apps/mobile/.env` com `EXPO_PUBLIC_API_URL=https://endereco-do-sistema`.
 
+## A imagem da unidade
+
+A imagem enviada no sistema web, em Unidades ou em Imagens, aparece no topo das telas principais e esmaecida no fundo, para o cliente e para o profissional. Prefira PNG com fundo transparente.
+
 ## O que o cliente faz
 
 - Cria a conta com um código que chega por e-mail, entra e recupera a senha.

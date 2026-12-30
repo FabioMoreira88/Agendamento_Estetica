@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/theme";
+import { BackgroundImage, TopImage } from "./unit-image";
 
 /**
  * Corpo rolável de uma tela.
  *
- * @param top deixa espaço para a barra do aparelho quando a tela não tem cabeçalho
+ * @param top a tela não tem cabeçalho: deixa espaço para a barra do aparelho e mostra a marca da unidade
  * @param footer fica preso embaixo, para a ação principal estar sempre à mão
  */
 export function Screen({
@@ -24,7 +25,8 @@ export function Screen({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <BackgroundImage />
       <ScrollView
         style={styles.fill}
         contentContainerStyle={[
@@ -36,6 +38,7 @@ export function Screen({
           onRefresh && <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
         }
       >
+        {top && <TopImage />}
         {children}
       </ScrollView>
       {footer && <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>{footer}</View>}
@@ -46,7 +49,8 @@ export function Screen({
 const WIDTH = 640;
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: colors.canvas },
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  fill: { flex: 1 },
   content: { gap: 20, paddingHorizontal: 20, width: "100%", maxWidth: WIDTH, alignSelf: "center" },
   footer: {
     gap: 10,
