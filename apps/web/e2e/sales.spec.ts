@@ -286,4 +286,20 @@ test("cadastra a regra de comissão, conclui o atendimento, paga o profissional 
   await expect(page.getByText("Valor errado")).toBeVisible();
   await page.goto("/comissoes");
   await expect(page.getByRole("button", { name: `Pagar Ana ${run}` })).toBeVisible();
+
+  await openPage(page, "Administração", "Configurações");
+  await page.getByRole("button", { name: "Desligar comissão" }).click();
+  await expect(page.getByRole("alertdialog").getByText("a pagar, que continuam disponíveis")).toBeVisible();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Desligar comissão" }).click();
+  await expect(page.getByText("Desligada", { exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Financeiro" }).click();
+  await expect(page.getByRole("menuitem", { name: "Fluxo de caixa" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Comissões" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Ver comissões antigas" }).click();
+  await expect(page.getByRole("button", { name: `Pagar Ana ${run}` })).toBeVisible();
+
+  await openPage(page, "Administração", "Configurações");
+  await page.getByRole("button", { name: "Ligar comissão" }).click();
+  await expect(page.getByText("Ligada", { exact: true })).toBeVisible();
 });

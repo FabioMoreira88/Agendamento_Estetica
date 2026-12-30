@@ -94,7 +94,9 @@ export function PayableDialog({ payable, onClose }: { payable?: Payable; onClose
           <DialogDescription>
             {payable && payable.months > 1
               ? "A mudança vale só para esta conta. As outras da repetição ficam como estão."
-              : "As comissões dos profissionais não entram aqui, porque têm a própria tela."}
+              : profile.commissionsEnabled
+                ? "As comissões dos profissionais não entram aqui, porque têm a própria tela."
+                : "Ela entra no fluxo de caixa e nos indicadores."}
           </DialogDescription>
         </DialogHeader>
         {choices.isError ? (

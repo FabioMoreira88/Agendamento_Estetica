@@ -114,14 +114,14 @@ public final class ReportQueries {
     private static final ReportQuery SERVICE_PROFIT = new ReportQuery(
             ReportType.SERVICE_PROFIT,
             "Serviços mais rentáveis",
-            "O que sobra de cada serviço depois da comissão e dos produtos usados",
+            "O que sobra de cada serviço depois do que ele custa",
             List.of("cash-flow:manage"),
             EnumSet.of(ReportFilterKind.PERIOD, ReportFilterKind.SERVICE),
             List.of(
                     text("Serviço"),
                     sum("Quantidade", ReportColumnKind.QUANTITY),
                     sum("Faturamento", ReportColumnKind.MONEY),
-                    sum("Comissões", ReportColumnKind.MONEY),
+                    commission("Comissões"),
                     sum("Produtos", ReportColumnKind.MONEY),
                     sum("Resultado", ReportColumnKind.MONEY),
                     percent("Margem")));
@@ -129,7 +129,7 @@ public final class ReportQueries {
     private static final ReportQuery PROFESSIONALS = new ReportQuery(
             ReportType.PROFESSIONALS,
             "Profissionais",
-            "Atendimentos, faltas, faturamento e comissão de cada profissional",
+            "Atendimentos, faltas e resultado de cada profissional",
             List.of("commission:manage"),
             EnumSet.of(ReportFilterKind.PERIOD, ReportFilterKind.PROFESSIONAL),
             List.of(
@@ -140,7 +140,7 @@ public final class ReportQueries {
                     sum("Serviços", ReportColumnKind.QUANTITY),
                     sum("Faturamento", ReportColumnKind.MONEY),
                     money("Por atendimento"),
-                    sum("Comissão", ReportColumnKind.MONEY)));
+                    commission("Comissão")));
 
     private static final ReportQuery COMMISSIONS = new ReportQuery(
             ReportType.COMMISSIONS,
@@ -291,30 +291,34 @@ public final class ReportQueries {
     }
 
     private static ReportQuery.Column sum(String label, ReportColumnKind kind) {
-        return new ReportQuery.Column(label, kind, true);
+        return new ReportQuery.Column(label, kind, true, false);
+    }
+
+    private static ReportQuery.Column commission(String label) {
+        return new ReportQuery.Column(label, ReportColumnKind.MONEY, true, true);
     }
 
     private static ReportQuery.Column text(String label) {
-        return new ReportQuery.Column(label, ReportColumnKind.TEXT, false);
+        return new ReportQuery.Column(label, ReportColumnKind.TEXT, false, false);
     }
 
     private static ReportQuery.Column date(String label) {
-        return new ReportQuery.Column(label, ReportColumnKind.DATE, false);
+        return new ReportQuery.Column(label, ReportColumnKind.DATE, false, false);
     }
 
     private static ReportQuery.Column dateTime(String label) {
-        return new ReportQuery.Column(label, ReportColumnKind.DATE_TIME, false);
+        return new ReportQuery.Column(label, ReportColumnKind.DATE_TIME, false, false);
     }
 
     private static ReportQuery.Column money(String label) {
-        return new ReportQuery.Column(label, ReportColumnKind.MONEY, false);
+        return new ReportQuery.Column(label, ReportColumnKind.MONEY, false, false);
     }
 
     private static ReportQuery.Column quantity(String label) {
-        return new ReportQuery.Column(label, ReportColumnKind.QUANTITY, false);
+        return new ReportQuery.Column(label, ReportColumnKind.QUANTITY, false, false);
     }
 
     private static ReportQuery.Column percent(String label) {
-        return new ReportQuery.Column(label, ReportColumnKind.PERCENT, false);
+        return new ReportQuery.Column(label, ReportColumnKind.PERCENT, false, false);
     }
 }

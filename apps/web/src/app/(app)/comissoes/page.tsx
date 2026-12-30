@@ -46,16 +46,18 @@ function Commissions() {
       <PageHeader
         title="Comissões"
         description={
-          manages
-            ? "Cada serviço concluído gera uma comissão, com a regra que valia no dia."
-            : "O que você tem a receber pelos seus atendimentos."
+          !profile.commissionsEnabled
+            ? "A comissão está desligada. Aqui ficam só as que já tinham sido geradas."
+            : manages
+              ? "Cada serviço concluído gera uma comissão, com a regra que valia no dia."
+              : "O que você tem a receber pelos seus atendimentos."
         }
       >
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href="/comissoes/pagamentos">Pagamentos feitos</Link>
           </Button>
-          {manages && (
+          {manages && profile.commissionsEnabled && (
             <Button variant="outline" asChild>
               <Link href="/comissoes/regras">Regras</Link>
             </Button>

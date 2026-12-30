@@ -19,6 +19,9 @@ public record ReportQuery(
         Set<ReportFilterKind> filters,
         List<Column> columns) {
 
-    /** @param summed se a coluna aparece na linha de total */
-    public record Column(String label, ReportColumnKind kind, boolean summed) {}
+    /**
+     * @param summed se a coluna aparece na linha de total
+     * @param commission se só interessa a quem trabalha com comissão
+     */
+    public record Column(String label, ReportColumnKind kind, boolean summed, boolean commission) {}
 }

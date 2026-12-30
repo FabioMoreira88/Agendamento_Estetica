@@ -8,6 +8,7 @@ import com.agendamentoestetica.identity.dto.ProfileDtos;
 import com.agendamentoestetica.identity.entity.AppUser;
 import com.agendamentoestetica.identity.enums.RoleCode;
 import com.agendamentoestetica.identity.repository.AppUserRepository;
+import com.agendamentoestetica.organization.CompanySettings;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import java.util.LinkedHashMap;
@@ -26,12 +27,19 @@ public class ProfileService {
     private final AccessReader access;
     private final AuditTrail audit;
     private final UnitDirectory units;
+    private final CompanySettings company;
 
-    public ProfileService(AppUserRepository users, AccessReader access, AuditTrail audit, UnitDirectory units) {
+    public ProfileService(
+            AppUserRepository users,
+            AccessReader access,
+            AuditTrail audit,
+            UnitDirectory units,
+            CompanySettings company) {
         this.users = users;
         this.access = access;
         this.audit = audit;
         this.units = units;
+        this.company = company;
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +76,8 @@ public class ProfileService {
                 user.getPhone(),
                 user.getVersion(),
                 grants,
-                unitsOf(grants));
+                unitsOf(grants),
+                company.hasCommissions());
     }
 
     private List<UnitSummary> unitsOf(List<AccessGrant> grants) {

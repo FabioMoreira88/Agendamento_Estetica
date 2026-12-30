@@ -9,6 +9,7 @@ it("diferencia a permissão de uma unidade da que vale em todas", () => {
     email: "ana@teste.local",
     version: 0,
     units: [],
+    commissionsEnabled: true,
     access: [{ role: "MANAGER", unitId, permissions: ["resource:manage"] }],
   });
   expect(can(profile("a"), "resource:manage")).toBe(true);
@@ -26,6 +27,7 @@ it("só conta o cliente em todas as unidades quando ele tem permissões", () => 
     email: "lia@teste.local",
     version: 0,
     units: [],
+    commissionsEnabled: true,
     access: [{ role: "CLIENT", permissions }],
   });
   expect(hasEveryUnit(client([]))).toBe(false);

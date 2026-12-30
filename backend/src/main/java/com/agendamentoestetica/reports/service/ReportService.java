@@ -8,6 +8,7 @@ import com.agendamentoestetica.catalog.ServiceSummary;
 import com.agendamentoestetica.client.ClientDirectory;
 import com.agendamentoestetica.client.ClientSummary;
 import com.agendamentoestetica.finance.CashFlowLedger;
+import com.agendamentoestetica.organization.CompanySettings;
 import com.agendamentoestetica.organization.UnitDirectory;
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.professional.ProfessionalDirectory;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +52,7 @@ public class ReportService {
     private final ProfessionalDirectory professionals;
     private final ServiceCatalog catalog;
     private final AuditTrail audit;
+    private final CompanySettings company;
 
     public ReportService(
             ReportRepository reports,
@@ -58,7 +61,8 @@ public class ReportService {
             ClientDirectory clients,
             ProfessionalDirectory professionals,
             ServiceCatalog catalog,
-            AuditTrail audit) {
+            AuditTrail audit,
+            CompanySettings company) {
         this.reports = reports;
         this.cashFlow = cashFlow;
         this.units = units;
@@ -66,14 +70,17 @@ public class ReportService {
         this.professionals = professionals;
         this.catalog = catalog;
         this.audit = audit;
+        this.company = company;
     }
 
     /** @param name do arquivo, sem o tipo */
     public record File(String name, byte[] content) {}
 
-    /** Só os que quem pede pode abrir em alguma unidade. */
+    /** Só os que quem pede pode abrir em alguma unidade e que servem para o estabelecimento. */
     public List<ReportDtos.DescriptionResponse> list() {
+        boolean commissions = company.hasCommissions();
         return ReportQueries.all().stream()
+                .filter(query -> commissions || query.type() != ReportType.COMMISSIONS)
                 .filter(query -> units.findAll().stream().anyMatch(unit -> canRead(query, unit)))
                 .map(query -> new ReportDtos.DescriptionResponse(
                         query.type(), query.title(), query.description(), List.copyOf(query.filters())))
@@ -146,8 +153,33 @@ public class ReportService {
         if (rows.size() > MAX_ROWS) {
             throw ApiException.invalid("São linhas demais para um relatório só. Reduza o período ou use mais filtros.");
         }
-        return new ReportContent(
+        ReportContent report = new ReportContent(
                 query.title(), describe(query, parameters, visible), query.columns(), rows, sum(query, rows));
+        return query.type() == ReportType.COMMISSIONS || company.hasCommissions()
+                ? report
+                : withoutEmptyCommissions(report);
+    }
+
+    /** Se houve comissão no período, a coluna continua, porque sem ela o resultado não fecharia. */
+    private static ReportContent withoutEmptyCommissions(ReportContent report) {
+        List<ReportQuery.Column> columns = report.columns();
+        List<Integer> kept = IntStream.range(0, columns.size())
+                .filter(index -> !columns.get(index).commission()
+                        || !report.totals().isEmpty()
+                                && report.totals().get(index).signum() != 0)
+                .boxed()
+                .toList();
+        return new ReportContent(
+                report.title(),
+                report.subtitle(),
+                pick(columns, kept),
+                report.rows().stream().map(row -> pick(row, kept)).toList(),
+                report.totals().isEmpty() ? List.of() : pick(report.totals(), kept));
+    }
+
+    /** Aceita valores nulos, que são células vazias. */
+    private static <T> List<T> pick(List<T> values, List<Integer> indexes) {
+        return indexes.stream().map(values::get).collect(Collectors.toList());
     }
 
     private static void requireFilters(ReportQuery query, ReportParameters parameters) {

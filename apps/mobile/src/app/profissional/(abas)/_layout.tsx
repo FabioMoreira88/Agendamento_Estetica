@@ -9,7 +9,12 @@ export default function TabsLayout() {
       tabs={[
         { name: "index", title: "Agenda", icon: "calendar" },
         { name: "clientes", title: "Clientes", icon: "people" },
-        { name: "comissoes", title: "Comissões", icon: "cash", hidden: !canInUnit(profile, COMMISSIONS) },
+        {
+          name: "comissoes",
+          title: "Comissões",
+          icon: "cash",
+          hidden: !profile?.commissionsEnabled || !canInUnit(profile, COMMISSIONS),
+        },
         { name: "perfil", title: "Perfil", icon: "person" },
       ]}
     />

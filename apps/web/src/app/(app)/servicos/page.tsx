@@ -156,7 +156,7 @@ function Services() {
                   <TableHead className="text-right">Preço</TableHead>
                   {manager && (
                     <>
-                      <TableHead className="text-right">Comissão</TableHead>
+                      {profile.commissionsEnabled && <TableHead className="text-right">Comissão</TableHead>}
                       <TableHead className="pr-4">
                         <span className="sr-only">Ações</span>
                       </TableHead>
@@ -193,7 +193,9 @@ function Services() {
                     <TableCell className="text-right tabular-nums">{formatMoney(service.price)}</TableCell>
                     {manager && (
                       <>
-                        <TableCell className="text-right tabular-nums">{formatCommission(service.costs)}</TableCell>
+                        {profile.commissionsEnabled && (
+                          <TableCell className="text-right tabular-nums">{formatCommission(service.costs)}</TableCell>
+                        )}
                         <TableCell className="pr-4 text-right">
                           {stocks && (
                             <Button
