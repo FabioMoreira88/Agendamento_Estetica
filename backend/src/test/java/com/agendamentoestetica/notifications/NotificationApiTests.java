@@ -218,13 +218,14 @@ class NotificationApiTests {
     void anExpiringPackageIsRememberedAndAgainAfterAnExtension() throws Exception {
         String template = create(
                 "/api/v1/package-templates",
-                "{'name': '%s', 'validityDays': 30, 'items': [{'serviceId': '%s', 'sessions': 3, 'price': 300}]}"
-                        .formatted(unique("Pacote"), service));
+                ("{'unitId': '%s', 'name': '%s', 'validityDays': 30, "
+                                + "'items': [{'serviceId': '%s', 'sessions': 3, 'price': 300}]}")
+                        .formatted(unit, unique("Pacote"), service));
         String sold = JsonPath.read(
                 body(send(
                                 post("/api/v1/client-packages"),
-                                "{'requestId': '%s', 'unitId': '%s', 'clientId': '%s', 'templateId': '%s'}"
-                                        .formatted(UUID.randomUUID(), unit, client, template),
+                                "{'requestId': '%s', 'clientId': '%s', 'templateId': '%s'}"
+                                        .formatted(UUID.randomUUID(), client, template),
                                 ADMIN)
                         .andExpect(status().isCreated())),
                 "$.clientPackage.id");

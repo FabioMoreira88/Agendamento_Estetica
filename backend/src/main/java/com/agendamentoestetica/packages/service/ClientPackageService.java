@@ -118,14 +118,13 @@ public class ClientPackageService {
     @Transactional
     public ClientPackageDtos.DetailsResponse sell(ClientPackageDtos.SellRequest request) {
         UnitScope scope = CurrentUser.requireScope(PackagePermissions.SELL);
-        UnitSummary unit = units.findActive().stream()
-                .filter(active -> active.id().equals(request.unitId()) && scope.includes(active.id()))
-                .findFirst()
-                .orElseThrow(() -> ApiException.notFound("Unidade não encontrada."));
+        PackageTemplate template = templates
+                .findById(request.templateId())
+                .filter(found -> scope.includes(found.getUnitId()))
+                .orElseThrow(() -> ApiException.notFound("Pacote não encontrado."));
         ClientPackage previous = packages.findByRequestId(request.requestId()).orElse(null);
         if (previous != null) {
-            if (!previous.getUnitId().equals(request.unitId())
-                    || !previous.getClientId().equals(request.clientId())
+            if (!previous.getClientId().equals(request.clientId())
                     || !previous.getTemplateId().equals(request.templateId())) {
                 throw reusedRequest();
             }
@@ -134,10 +133,10 @@ public class ClientPackageService {
         if (clients.findByIds(List.of(request.clientId())).stream().noneMatch(ClientSummary::active)) {
             throw ApiException.invalid("Escolha um cliente ativo.");
         }
-        PackageTemplate template = templates
-                .findById(request.templateId())
-                .filter(PackageTemplate::isActive)
-                .orElseThrow(() -> ApiException.invalid("Escolha um pacote ativo."));
+        UnitSummary unit = units.findByIds(List.of(template.getUnitId())).getFirst();
+        if (!template.isActive() || !unit.active()) {
+            throw ApiException.invalid("Escolha um pacote ativo.");
+        }
         Map<UUID, ServiceSummary> services = catalog
                 .findByIds(template.getItems().stream()
                         .map(TemplateItem::getServiceId)

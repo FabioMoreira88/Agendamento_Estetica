@@ -19,7 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { can, canInUnit } from "@/lib/access";
+import { can } from "@/lib/access";
 import { formatMoney } from "@/lib/format";
 import { describeTemplate } from "@/lib/packages";
 
@@ -40,11 +40,15 @@ export function SellDialog({
   const [clientId, setClientId] = useState(knownClient);
   const [templateId, setTemplateId] = useState(knownTemplate);
   const templates = useQuery({
-    queryKey: ["packages", "templates"],
+    queryKey: ["packages", "templates", undefined],
     queryFn: async () => (await listPackageTemplates({ throwOnError: true })).data,
   });
-  const units = profile.units.filter(({ id }) => canInUnit(profile, "package:sell", id));
-  const sellable = templates.data?.filter((template) => template.sellable) ?? [];
+  // Na renovação, o pacote é o da unidade que o vendeu, mesmo com outra escolhida no topo.
+  const sellable =
+    templates.data?.filter(
+      (template) => template.sellable && (!unit || template.unit.id === unit.id || template.id === knownTemplate),
+    ) ?? [];
+  const severalUnits = new Set(sellable.map((template) => template.unit.id)).size > 1;
   const template = sellable.find(({ id }) => id === templateId);
   const mutation = useMutation({
     mutationFn: async (form: FormData) =>
@@ -54,7 +58,6 @@ export function SellDialog({
             requestId,
             clientId: clientId!,
             templateId: text(form, "templateId"),
-            unitId: units.length === 1 ? units[0]!.id : text(form, "unitId"),
           },
           throwOnError: true,
         })
@@ -84,7 +87,7 @@ export function SellDialog({
         ) : !templates.data ? (
           <Skeleton className="h-64 w-full" />
         ) : sellable.length === 0 ? (
-          <p className="text-muted-foreground">Nenhum pacote ativo. Cadastre um em Pacotes oferecidos.</p>
+          <p className="text-muted-foreground">Nenhum pacote ativo nesta unidade. Cadastre um em Pacotes oferecidos.</p>
         ) : (
         <form
           method="post"
@@ -103,7 +106,10 @@ export function SellDialog({
             required
             defaultValue={template?.id}
             onValueChange={setTemplateId}
-            options={sellable.map(({ id, name }) => ({ value: id, label: name }))}
+            options={sellable.map(({ id, name, unit: owner }) => ({
+              value: id,
+              label: severalUnits ? `${name}, ${owner.name}` : name,
+            }))}
             error={mutation.error}
           />
           {template && (
@@ -112,18 +118,8 @@ export function SellDialog({
               <p className="tabular-nums">
                 {formatMoney(template.price)}, com validade de {template.validityDays} dias
               </p>
+              <p>Vendido e usado em {template.unit.name}</p>
             </div>
-          )}
-          {units.length > 1 && (
-            <SelectField
-              label="Unidade que recebe o pagamento"
-              name="unitId"
-              placeholder="Escolha"
-              required
-              defaultValue={units.find(({ id }) => id === unit?.id)?.id}
-              options={units.map(({ id, name }) => ({ value: id, label: name }))}
-              error={mutation.error}
-            />
           )}
           <FormError error={mutation.error} />
           <DialogFooter>

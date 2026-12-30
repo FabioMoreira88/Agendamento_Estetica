@@ -44,7 +44,7 @@ function PackageCard({ pack }: { pack: ClientPackage }) {
         <Row key={serviceId} label={description} value={`${used} de ${sessions} usadas`} />
       ))}
       <Text variant="small" tone="muted">
-        {pack.unit.name}, válido até {formatPlainDate(pack.expiresOn)}
+        Só em {pack.unit.name}, válido até {formatPlainDate(pack.expiresOn)}
       </Text>
       {pack.balance > 0 && <Row strong label="Falta pagar" value={formatMoney(pack.balance)} />}
     </Card>

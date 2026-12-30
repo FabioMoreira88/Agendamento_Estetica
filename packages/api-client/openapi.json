@@ -3338,6 +3338,15 @@
         "tags" : [ "Pacotes" ],
         "summary" : "Listar os pacotes oferecidos, por nome",
         "operationId" : "listPackageTemplates",
+        "parameters" : [ {
+          "name" : "unitId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -4744,7 +4753,7 @@
       },
       "post" : {
         "tags" : [ "Pacotes" ],
-        "summary" : "Vender um pacote",
+        "summary" : "Vender um pacote da unidade",
         "description" : "Abre uma conta, em que os pagamentos são registrados",
         "operationId" : "sellPackage",
         "requestBody" : {
@@ -10291,6 +10300,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "unit" : {
+            "$ref" : "#/components/schemas/UnitSummary",
+            "description" : "Unidade que oferece o pacote"
+          },
           "name" : {
             "type" : "string"
           },
@@ -10313,7 +10326,7 @@
           },
           "sellable" : {
             "type" : "boolean",
-            "description" : "Falso se o modelo ou um dos serviços foi desativado"
+            "description" : "Falso se o modelo, a unidade ou um dos serviços foi desativado"
           },
           "active" : {
             "type" : "boolean"
@@ -10323,7 +10336,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "active", "id", "items", "name", "price", "regularPrice", "sellable", "validityDays", "version" ]
+        "required" : [ "active", "id", "items", "name", "price", "regularPrice", "sellable", "unit", "validityDays", "version" ]
       },
       "PackageTemplateItem" : {
         "type" : "object",
@@ -12099,6 +12112,11 @@
       "CreatePackageTemplateRequest" : {
         "type" : "object",
         "properties" : {
+          "unitId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Unidade que oferece o pacote. Não muda depois"
+          },
           "name" : {
             "type" : "string",
             "maxLength" : 80,
@@ -12120,7 +12138,7 @@
             "minItems" : 1
           }
         },
-        "required" : [ "items", "name", "validityDays" ]
+        "required" : [ "items", "name", "unitId", "validityDays" ]
       },
       "Notification" : {
         "type" : "object",
@@ -13027,10 +13045,6 @@
             "format" : "uuid",
             "description" : "Gerado por quem envia. Repetir o mesmo pedido não vende em dobro"
           },
-          "unitId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
           "clientId" : {
             "type" : "string",
             "format" : "uuid"
@@ -13040,7 +13054,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "clientId", "requestId", "templateId", "unitId" ]
+        "required" : [ "clientId", "requestId", "templateId" ]
       },
       "ClientPackage" : {
         "type" : "object",
@@ -13051,7 +13065,7 @@
           },
           "unit" : {
             "$ref" : "#/components/schemas/UnitSummary",
-            "description" : "Unidade que vendeu. O pacote vale em todas"
+            "description" : "Unidade que vendeu, e a única em que ele vale"
           },
           "client" : {
             "$ref" : "#/components/schemas/PackageClient"

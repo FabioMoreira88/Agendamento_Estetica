@@ -90,12 +90,13 @@ class ReportApiTests {
         client = create("/api/v1/clients", "{'name': '=Clara', 'phone': '%s'}".formatted(phone()));
         String template = create(
                 "/api/v1/package-templates",
-                "{'name': '%s', 'validityDays': 90, 'items': [{'serviceId': '%s', 'sessions': 4, 'price': 100}]}"
-                        .formatted(unique("Pacote"), facial));
+                ("{'unitId': '%s', 'name': '%s', 'validityDays': 90, "
+                                + "'items': [{'serviceId': '%s', 'sessions': 4, 'price': 100}]}")
+                        .formatted(unit, unique("Pacote"), facial));
         send(
                         post("/api/v1/client-packages"),
-                        "{'requestId': '%s', 'unitId': '%s', 'clientId': '%s', 'templateId': '%s'}"
-                                .formatted(UUID.randomUUID(), unit, client, template),
+                        "{'requestId': '%s', 'clientId': '%s', 'templateId': '%s'}"
+                                .formatted(UUID.randomUUID(), client, template),
                         ADMIN)
                 .andExpect(status().isCreated());
         String visit = book(facial, massage);

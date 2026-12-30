@@ -1,6 +1,7 @@
 package com.agendamentoestetica.packages.dto;
 
 import com.agendamentoestetica.catalog.ServiceSummary;
+import com.agendamentoestetica.organization.UnitSummary;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -20,6 +21,7 @@ public final class TemplateDtos {
 
     @Schema(name = "CreatePackageTemplateRequest")
     public record CreateRequest(
+            @NotNull @Schema(description = "Unidade que oferece o pacote. Não muda depois") UUID unitId,
             @NotBlank @Size(max = 80) String name,
             @NotNull @Min(1) @Max(1825) @Schema(description = "Contados a partir da venda") Integer validityDays,
             @NotNull @Size(min = 1, max = 10) List<@Valid @NotNull ItemRequest> items) {}
@@ -52,6 +54,8 @@ public final class TemplateDtos {
     @Schema(name = "PackageTemplate")
     public record Response(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Unidade que oferece o pacote")
+                    UnitSummary unit,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) int validityDays,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<ItemResponse> items,
@@ -62,7 +66,7 @@ public final class TemplateDtos {
                     BigDecimal regularPrice,
             @Schema(
                     requiredMode = Schema.RequiredMode.REQUIRED,
-                    description = "Falso se o modelo ou um dos serviços foi desativado")
+                    description = "Falso se o modelo, a unidade ou um dos serviços foi desativado")
                     boolean sellable,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean active,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {}
