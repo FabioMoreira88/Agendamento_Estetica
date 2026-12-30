@@ -64,6 +64,10 @@ public class AppointmentEvent {
         this.cancelledBy = cancelledBy;
     }
 
+    public UUID getAppointmentId() {
+        return appointmentId;
+    }
+
     public Instant getOccurredAt() {
         return occurredAt;
     }

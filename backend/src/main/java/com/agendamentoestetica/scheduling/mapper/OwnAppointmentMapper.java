@@ -8,7 +8,9 @@ import com.agendamentoestetica.professional.ProfessionalDirectory;
 import com.agendamentoestetica.scheduling.dto.AppointmentDtos;
 import com.agendamentoestetica.scheduling.dto.OnlineBookingDtos;
 import com.agendamentoestetica.scheduling.entity.Appointment;
+import com.agendamentoestetica.scheduling.entity.AppointmentEvent;
 import com.agendamentoestetica.scheduling.entity.AppointmentItem;
+import com.agendamentoestetica.scheduling.repository.AppointmentEventRepository;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
@@ -23,14 +25,23 @@ import org.springframework.stereotype.Component;
 @Component
 public class OwnAppointmentMapper {
 
+    /** Fica no histórico quando o cliente cancela sem escrever o motivo. */
+    public static final String NO_REASON = "Cancelado pelo cliente no aplicativo";
+
     private final UnitDirectory units;
     private final ServiceCatalog catalog;
     private final ProfessionalDirectory professionals;
+    private final AppointmentEventRepository events;
 
-    public OwnAppointmentMapper(UnitDirectory units, ServiceCatalog catalog, ProfessionalDirectory professionals) {
+    public OwnAppointmentMapper(
+            UnitDirectory units,
+            ServiceCatalog catalog,
+            ProfessionalDirectory professionals,
+            AppointmentEventRepository events) {
         this.units = units;
         this.catalog = catalog;
         this.professionals = professionals;
+        this.events = events;
     }
 
     /**
@@ -50,6 +61,11 @@ public class OwnAppointmentMapper {
                 .collect(Collectors.toMap(ServiceSummary::id, ServiceSummary::name));
         Map<UUID, String> professionalNames = professionals.findNames(
                 items.stream().map(AppointmentItem::getProfessionalId).collect(Collectors.toSet()));
+        Map<UUID, OnlineBookingDtos.OwnCancellation> cancellations = events
+                .findByAppointmentIdInAndCancelledByNotNull(
+                        appointments.stream().map(Appointment::getId).toList())
+                .stream()
+                .collect(Collectors.toMap(AppointmentEvent::getAppointmentId, OwnAppointmentMapper::toCancellation));
         Instant now = Instant.now();
         return appointments.stream()
                 .collect(Collectors.toMap(Appointment::getId, appointment -> {
@@ -80,7 +96,13 @@ public class OwnAppointmentMapper {
                             open ? AppointmentMapper.local(until, zone) : null,
                             cancellable,
                             cancellable && openUnits.contains(unit.id()),
+                            cancellations.get(appointment.getId()),
                             appointment.getVersion());
                 }));
+    }
+
+    private static OnlineBookingDtos.OwnCancellation toCancellation(AppointmentEvent event) {
+        String reason = NO_REASON.equals(event.getReason()) ? null : event.getReason();
+        return new OnlineBookingDtos.OwnCancellation(event.getCancelledBy(), reason);
     }
 }

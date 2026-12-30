@@ -52,8 +52,6 @@ public class ClientBookingService {
     /** Impede que uma pessoa sozinha ocupe a agenda com pedidos. */
     private static final int MAX_REQUESTS = 3;
 
-    private static final String DEFAULT_REASON = "Cancelado pelo cliente no aplicativo";
-
     private final AppointmentRepository appointments;
     private final AppointmentWriter writer;
     private final AvailabilityService availability;
@@ -227,7 +225,7 @@ public class ClientBookingService {
         appointment.requireVersion(request.version());
         requireInTime(appointment);
         String reason = request.reason() == null || request.reason().isBlank()
-                ? DEFAULT_REASON
+                ? OwnAppointmentMapper.NO_REASON
                 : request.reason().strip();
         writer.changeStatus(appointment, AppointmentStatus.CANCELLED, reason, CancelledBy.CLIENT);
         return toResponse(appointment);

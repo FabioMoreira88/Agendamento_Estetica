@@ -224,7 +224,11 @@ class ClientBookingApiTests {
         own(get(ME + "/balance"))
                 .andExpect(jsonPath("$.deposits[0].amount").value(50.0))
                 .andExpect(jsonPath("$.deposits[0].appointmentId").value(later));
-        cancel(later).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+        cancel(later)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancellation.cancelledBy").value("CLIENT"))
+                .andExpect(jsonPath("$.cancellation.reason").doesNotExist());
         own(get(ME + "/balance"))
                 .andExpect(jsonPath("$.credit").value(50.0))
                 .andExpect(jsonPath("$.deposits.length()").value(0));
@@ -233,6 +237,19 @@ class ClientBookingApiTests {
                 .andExpect(jsonPath("$.history[1].reason").value("Cancelado pelo cliente no aplicativo"));
         own(get(MINE).param("upcoming", "false")).andExpect(jsonPath("$.items[0].id").value(later));
         own(get(MINE)).andExpect(jsonPath("$.items[0].id").value(near));
+    }
+
+    @Test
+    void theClientReadsWhyTheUnitCancelled() throws Exception {
+        String id = request(DAY, "10:00", facial);
+        own(get(MINE + "/" + id)).andExpect(jsonPath("$.cancellation").doesNotExist());
+        staff(put(STAFF + "/" + id + "/status"), """
+                {'version': %d, 'status': 'CANCELLED', 'cancelledBy': 'ESTABLISHMENT', 'reason': 'Ana está doente'}"""
+                        .formatted(versionOf(id)))
+                .andExpect(status().isOk());
+        own(get(MINE + "/" + id))
+                .andExpect(jsonPath("$.cancellation.cancelledBy").value("ESTABLISHMENT"))
+                .andExpect(jsonPath("$.cancellation.reason").value("Ana está doente"));
     }
 
     @Test

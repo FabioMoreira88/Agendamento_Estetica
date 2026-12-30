@@ -73,7 +73,7 @@ export function CancelDialog({ appointment, onClose }: { appointment: Appointmen
           <TextAreaField
             label="Motivo"
             name="reason"
-            hint="Fica no histórico do atendimento. Não escreva dados de saúde."
+            hint="O cliente lê este motivo no aplicativo. Não escreva dados de saúde."
             maxLength={300}
             required
             error={mutation.error}
