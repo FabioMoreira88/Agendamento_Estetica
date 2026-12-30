@@ -14860,6 +14860,10 @@
             "type" : "boolean",
             "description" : "Falso quando só a recepção marca nesta unidade"
           },
+          "hasServices" : {
+            "type" : "boolean",
+            "description" : "Falso quando ninguém atende na unidade os serviços do aplicativo"
+          },
           "daysAhead" : {
             "type" : "integer",
             "format" : "int32",
@@ -14871,7 +14875,7 @@
             "description" : "Antecedência, em horas, para mudar ou cancelar sozinho"
           }
         },
-        "required" : [ "daysAhead", "noticeHours", "onlineBooking", "unit" ]
+        "required" : [ "daysAhead", "hasServices", "noticeHours", "onlineBooking", "unit" ]
       },
       "OnlineService" : {
         "type" : "object",

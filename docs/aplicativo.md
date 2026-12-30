@@ -29,6 +29,7 @@ Para usar outro endereço, crie `apps/mobile/.env` com `EXPO_PUBLIC_API_URL=http
 ## O que o cliente faz
 
 - Cria a conta com um código que chega por e-mail, entra e recupera a senha.
+- Escolhe a unidade, que aparece com o endereço. A que ainda não recebe pedidos fica desativada, com o telefone da recepção.
 - Vê serviços, preços e horários livres, e pede um horário. A recepção confirma.
 - Remarca e cancela até o prazo do sinal.
 - Acompanha os próximos horários, o histórico, os pacotes, os sinais, o crédito e as contas.
@@ -36,6 +37,12 @@ Para usar outro endereço, crie `apps/mobile/.env` com `EXPO_PUBLIC_API_URL=http
 - Muda os próprios dados, a senha, os termos aceitos e os avisos pelo WhatsApp, e exclui a conta.
 
 Os pagamentos continuam na recepção até a integração com um meio de pagamento, na Fase 6.
+
+### Para uma unidade aparecer aberta
+
+1. Em Agenda, Marcação pelo aplicativo, a unidade aceita pedidos.
+2. Em Serviços, o serviço está marcado para o aplicativo. Um serviço novo já vem marcado.
+3. Em Profissionais, alguém ativo atua na unidade, realiza o serviço e tem horário de trabalho nela.
 
 ## O que o profissional faz
 
