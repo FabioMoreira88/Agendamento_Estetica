@@ -12417,6 +12417,10 @@
             "type" : "boolean",
             "description" : "Se ainda pode remarcar sozinho"
           },
+          "cancellation" : {
+            "$ref" : "#/components/schemas/OwnCancellation",
+            "description" : "Só no agendamento cancelado"
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64"
@@ -12446,6 +12450,20 @@
           }
         },
         "required" : [ "endsAt", "price", "professional", "service", "startsAt" ]
+      },
+      "OwnCancellation" : {
+        "type" : "object",
+        "properties" : {
+          "cancelledBy" : {
+            "type" : "string",
+            "enum" : [ "CLIENT", "ESTABLISHMENT" ]
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "O que a recepção ou o próprio cliente escreveu. Ausente quando ninguém escreveu"
+          }
+        },
+        "required" : [ "cancelledBy" ]
       },
       "RescheduleOwnAppointmentRequest" : {
         "type" : "object",

@@ -42,6 +42,7 @@ test("o cliente cria a conta, agenda, remarca e cancela", async ({ page, request
   await page.getByLabel("Motivo (opcional)").fill("Vou viajar");
   await page.getByRole("button", { name: "Cancelar horário" }).last().click();
   await expect(page.getByText("Cancelado").last()).toBeVisible();
+  await expect(page.getByText("Cancelado a seu pedido. Motivo: Vou viajar")).toBeVisible();
   await expect(page.getByRole("button", { name: "Remarcar" })).toBeHidden();
 
   // A sessão continua depois de fechar e abrir. Sair apaga tudo o que estava na tela.

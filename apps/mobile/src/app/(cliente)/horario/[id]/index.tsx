@@ -29,7 +29,8 @@ function Details({ appointment }: { appointment: OwnAppointment }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const balance = useQuery(balanceQuery);
-  const { id, unit, startsAt, items, totalPrice, changeableUntil, cancellable, reschedulable } = appointment;
+  const { id, unit, startsAt, items, totalPrice, changeableUntil, cancellable, reschedulable, cancellation } =
+    appointment;
   const status = describeStatus(appointment);
   const deposit = balance.data?.deposits
     .filter(({ appointmentId }) => appointmentId === id)
@@ -49,6 +50,16 @@ function Details({ appointment }: { appointment: OwnAppointment }) {
       </Card>
       {status.tone === "waiting" && (
         <Notice>A recepção ainda vai confirmar este pedido. Você recebe um aviso com a resposta.</Notice>
+      )}
+      {cancellation && (
+        <Notice>
+          {[
+            cancellation.cancelledBy === "CLIENT" ? "Cancelado a seu pedido." : "Cancelado pela unidade.",
+            cancellation.reason && `Motivo: ${cancellation.reason}`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        </Notice>
       )}
       <Place unitId={unit.id} name={unit.name} />
       {(cancellable || reschedulable) && changeableUntil && (

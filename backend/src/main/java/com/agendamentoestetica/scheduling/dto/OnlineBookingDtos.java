@@ -2,6 +2,7 @@ package com.agendamentoestetica.scheduling.dto;
 
 import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.scheduling.enums.AppointmentStatus;
+import com.agendamentoestetica.scheduling.enums.CancelledBy;
 import com.agendamentoestetica.shared.entity.Address;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -117,6 +118,12 @@ public final class OnlineBookingDtos {
                             description = "Horário local da unidade")
                     String endsAt) {}
 
+    @Schema(name = "OwnCancellation")
+    public record OwnCancellation(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) CancelledBy cancelledBy,
+            @Schema(description = "O que a recepção ou o próprio cliente escreveu. Ausente quando ninguém escreveu")
+                    String reason) {}
+
     @Schema(name = "OwnAppointment")
     public record OwnAppointment(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
@@ -146,5 +153,6 @@ public final class OnlineBookingDtos {
                     boolean cancellable,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Se ainda pode remarcar sozinho")
                     boolean reschedulable,
+            @Schema(description = "Só no agendamento cancelado") OwnCancellation cancellation,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version) {}
 }

@@ -11,7 +11,7 @@ Data: 2026-12-28. Situação: aceita. Complementa os ADRs 11, 15 e 27.
 - **`ChangeDeadlines`:** a agenda declara a pergunta sobre o prazo, e o módulo de vendas responde. Vendas já depende da agenda, e o contrário criaria um ciclo.
 - **Limites:** cada unidade liga ou desliga a marcação e define a antecedência mínima (2 horas no início) e quantos dias a agenda fica aberta (60 no início). Cada pessoa tem no máximo 3 pedidos sem resposta, para que ninguém ocupe a agenda sozinho.
 - **Serviço fora do aplicativo:** cada serviço pode ser marcado só pela recepção. Ele não aparece para o cliente, nem o preço.
-- **Área própria:** o cliente usa só `/me`. As respostas não trazem observações da equipe, salas, códigos de pagamento nem motivos de desconto. O agendamento de outra pessoa responde "não encontrado".
+- **Área própria:** o cliente usa só `/me`. As respostas não trazem observações da equipe, salas, códigos de pagamento nem motivos de desconto. O motivo de um cancelamento aparece para o cliente, e a tela da recepção avisa isso. O agendamento de outra pessoa responde "não encontrado".
 - **Avisos:** o pedido tem um texto próprio, que não diz que o horário está marcado. Não há lembrete de um horário que ainda não foi confirmado.
 
 ## Consequências
