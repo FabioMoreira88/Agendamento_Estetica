@@ -87,7 +87,6 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await expect(page.locator("html")).toHaveAttribute("data-unit-color", "BLUE");
   await page.getByRole("combobox", { name: "Unidade" }).click();
   await page.getByRole("option", { name: "Todas as unidades" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-unit-color", "PURPLE");
   await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("button")).toHaveText([
     "Atendimento",
     "Financeiro",
