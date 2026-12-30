@@ -50,6 +50,10 @@ public final class OnlineBookingDtos {
                     boolean onlineBooking,
             @Schema(
                             requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "Falso quando ninguém atende na unidade os serviços do aplicativo")
+                    boolean hasServices,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
                             description = "Até quantos dias à frente é possível marcar")
                     int daysAhead,
             @Schema(

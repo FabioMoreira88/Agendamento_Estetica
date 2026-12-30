@@ -121,6 +121,7 @@ class ClientBookingApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(here + ".phone").value("1130001000"))
                 .andExpect(jsonPath(here + ".onlineBooking").value(true))
+                .andExpect(jsonPath(here + ".hasServices").value(true))
                 .andExpect(jsonPath(here + ".noticeHours").value(24));
         own(get(ME + "/services").param("unitId", unit))
                 .andExpect(jsonPath("$.length()").value(2))
@@ -135,6 +136,21 @@ class ClientBookingApiTests {
         }
         own(get(STAFF)).andExpect(status().isForbidden());
         own(get(SETTINGS)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void aUnitWhereNobodyHasWorkingHoursOffersNothing() throws Exception {
+        String empty = create(
+                "/api/v1/units", "{'name': '%s', 'timeZone': 'America/Sao_Paulo'}".formatted(unique("Unidade")));
+        create(
+                "/api/v1/professionals",
+                "{'name': 'Bia', 'bond': 'EMPLOYEE', 'unitIds': ['%s'], 'serviceIds': ['%s']}"
+                        .formatted(empty, facial));
+        own(get(ME + "/units"))
+                .andExpect(jsonPath("$[?(@.unit.id == '%s')].hasServices".formatted(empty))
+                        .value(false));
+        own(get(ME + "/services").param("unitId", empty))
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test

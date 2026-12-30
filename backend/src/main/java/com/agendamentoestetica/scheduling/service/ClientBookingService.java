@@ -100,24 +100,31 @@ public class ClientBookingService {
                 units.findContacts(ids).stream().collect(Collectors.toMap(UnitContact::unitId, Function.identity()));
         Map<UUID, OnlineBookingSetting> settingsByUnit = settings.find(ids);
         Map<UUID, Integer> noticeHours = deadlines.findNoticeHours(ids);
+        List<OnlineService> online = catalog.findOnline();
         return active.stream()
                 .map(unit -> new OnlineBookingDtos.UnitResponse(
                         unit,
                         contacts.get(unit.id()).phone(),
                         contacts.get(unit.id()).address(),
                         settingsByUnit.get(unit.id()).isEnabled(),
+                        !servicesIn(unit.id(), online).isEmpty(),
                         settingsByUnit.get(unit.id()).getDaysAhead(),
                         noticeHours.get(unit.id())))
                 .toList();
     }
 
-    /** Só os serviços que alguém faz na unidade. */
     @Transactional(readOnly = true)
     public List<OnlineBookingDtos.ServiceResponse> listServices(UUID unitId) {
         clients.requireOwn();
-        UnitSummary unit = availability.requireActiveUnit(unitId);
-        List<BookableProfessional> people = professionals.findBookable(unit.id());
-        return catalog.findOnline().stream()
+        return servicesIn(availability.requireActiveUnit(unitId).id(), catalog.findOnline());
+    }
+
+    /** Só os serviços que alguém faz na unidade. Quem não tem horário de trabalho nela nunca teria uma vaga. */
+    private List<OnlineBookingDtos.ServiceResponse> servicesIn(UUID unitId, List<OnlineService> online) {
+        List<BookableProfessional> people = professionals.findBookable(unitId).stream()
+                .filter(person -> !person.workWeek().periods().isEmpty())
+                .toList();
+        return online.stream()
                 .map(service -> new OnlineBookingDtos.ServiceResponse(
                         service.id(),
                         service.name(),
