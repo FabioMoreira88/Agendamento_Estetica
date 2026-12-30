@@ -23,7 +23,7 @@ final class PdfReportWriter {
     private static final Font TITLE = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14);
     private static final Font TEXT = FontFactory.getFont(FontFactory.HELVETICA, 8);
     private static final Font STRONG = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8);
-    private static final Color HEADER = new Color(0xED, 0xE7, 0xF0);
+    private static final Color HEADER = new Color(0xDE, 0xF0, 0xFD);
     private static final Color LINE = new Color(0xCC, 0xCC, 0xCC);
 
     private PdfReportWriter() {}
