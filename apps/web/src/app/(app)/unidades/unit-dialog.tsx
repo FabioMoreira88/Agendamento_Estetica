@@ -1,6 +1,6 @@
 "use client";
 
-import { createUnit, removeUnitImage, replaceUnitImage, updateUnit, type Unit } from "@agendamento-estetica/api-client";
+import { createUnit, imageUrl, removeUnitImage, replaceUnitImage, updateUnit, type Unit } from "@agendamento-estetica/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ImageFileButton, ImagePreview, useUnitImages } from "@/components/unit-image";
 import { TIME_ZONES } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
-import { imageUrl, UNIT_IMAGES_KEY } from "@/lib/unit-image";
+import { UNIT_IMAGES_KEY } from "@/lib/unit-image";
 
 export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose: () => void }) {
   const queryClient = useQueryClient();

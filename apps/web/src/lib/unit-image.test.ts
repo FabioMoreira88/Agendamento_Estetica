@@ -1,6 +1,5 @@
-import type { UnitSummary } from "@agendamento-estetica/api-client";
+import { findImage, type UnitSummary } from "@agendamento-estetica/api-client";
 import { expect, it } from "vitest";
-import { findImage } from "./unit-image";
 
 const unit = (id: string) => ({ id, name: id }) as UnitSummary;
 const [centro, jardins] = [unit("centro"), unit("jardins")];

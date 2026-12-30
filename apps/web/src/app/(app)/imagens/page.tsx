@@ -1,6 +1,6 @@
 "use client";
 
-import { removeUnitImage, replaceUnitImage, type UnitImage } from "@agendamento-estetica/api-client";
+import { imageUrl, removeUnitImage, replaceUnitImage, type UnitImage } from "@agendamento-estetica/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { LoadError, PageHeader, RequirePermission } from "@/components/page";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageFileButton, ImagePreview, useUnitImages } from "@/components/unit-image";
 import { toProblem } from "@/lib/problem";
-import { imageUrl, UNIT_IMAGES_KEY } from "@/lib/unit-image";
+import { UNIT_IMAGES_KEY } from "@/lib/unit-image";
 
 export default function ImagesPage() {
   return (

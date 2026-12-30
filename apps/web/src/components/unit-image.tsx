@@ -1,6 +1,6 @@
 "use client";
 
-import { listUnitImages } from "@agendamento-estetica/api-client";
+import { findImage, imageUrl, listUnitImages } from "@agendamento-estetica/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { ImageIcon, Upload } from "lucide-react";
 import { useRef } from "react";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import { isAdministrator } from "@/lib/access";
-import { findImage, imageUrl, toPng, UNIT_IMAGES_KEY } from "@/lib/unit-image";
+import { toPng, UNIT_IMAGES_KEY } from "@/lib/unit-image";
 import { cn } from "@/lib/utils";
 
 export function useUnitImages() {
