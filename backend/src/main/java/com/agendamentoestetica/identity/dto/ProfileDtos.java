@@ -23,7 +23,11 @@ public final class ProfileDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<AccessGrant> access,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Unidades ativas em que pode atuar")
-                    List<UnitSummary> units) {}
+                    List<UnitSummary> units,
+            @Schema(
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    description = "Se o estabelecimento trabalha com comissão. Sem ela, as telas escondem o assunto")
+                    boolean commissionsEnabled) {}
 
     @Schema(description = "Campos ausentes ficam como estão")
     public record UpdateProfileRequest(

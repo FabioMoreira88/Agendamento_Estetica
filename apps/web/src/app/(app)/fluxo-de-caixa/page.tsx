@@ -103,6 +103,9 @@ function CashFlowDetails() {
 }
 
 function Totals({ flow }: { flow: CashFlow }) {
+  const { profile } = useSession();
+  const isShown = ({ category, done, expected }: CashFlow["totals"][number]) =>
+    category !== "COMMISSIONS" || profile.commissionsEnabled || done !== 0 || expected !== 0;
   const known = flow.openingBalance !== undefined;
   return (
     <section aria-label="Resumo do período">
@@ -135,7 +138,7 @@ function Totals({ flow }: { flow: CashFlow }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {flow.totals.map(({ category, done, expected }) => (
+            {flow.totals.filter(isShown).map(({ category, done, expected }) => (
               <TableRow key={category}>
                 <TableCell className="whitespace-normal">{CASH_FLOW_CATEGORY_LABELS[category]}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatMoney(done)}</TableCell>
@@ -163,8 +166,9 @@ function WithoutDate({ flow: { owedByClients, payableCommissions } }: { flow: Ca
       value: payableCommissions,
       href: can(profile, "commission:manage") ? "/comissoes" : undefined,
       link: "Ver comissões",
+      hidden: !profile.commissionsEnabled && payableCommissions === 0,
     },
-  ];
+  ].filter(({ hidden }) => !hidden);
   return (
     <section aria-labelledby="without-date-title">
       <h2 id="without-date-title" className="font-semibold">

@@ -145,7 +145,11 @@ export function ProfessionalDialog({
               className="sm:col-span-2"
               label="Vínculo"
               name="bond"
-              hint="Decide quando a comissão é devida: para empregado, na conclusão do atendimento; para parceiro, conforme o cliente paga."
+              hint={
+                profile.commissionsEnabled
+                  ? "Decide quando a comissão é devida: para empregado, na conclusão do atendimento; para parceiro, conforme o cliente paga."
+                  : undefined
+              }
               placeholder="Escolha"
               defaultValue={professional?.bond}
               required

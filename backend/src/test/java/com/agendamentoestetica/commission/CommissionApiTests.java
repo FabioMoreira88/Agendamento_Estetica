@@ -121,6 +121,27 @@ class CommissionApiTests {
     }
 
     @Test
+    void withoutCommissionsNothingNewIsGeneratedAndWhatExistsStays() throws Exception {
+        arrive("PARTNER");
+        complete();
+        String earlierUnit = unit;
+        String earlierSale = sale;
+        try {
+            enableCommissions(false);
+            arrive("EMPLOYEE");
+            complete();
+            list().andExpect(jsonPath("$.totalItems").value(0));
+            // O que o parceiro já tinha gerado acompanha o pagamento da conta e pode ser pago.
+            unit = earlierUnit;
+            sale = earlierSale;
+            pay("PIX", "230.50");
+            totals().andExpect(jsonPath("$[0].payable").value(60.0));
+        } finally {
+            enableCommissions(true);
+        }
+    }
+
+    @Test
     void aPartnerEarnsInProportionToWhatTheClientPaid() throws Exception {
         arrive("PARTNER");
         pay("PIX", "100");
@@ -299,6 +320,12 @@ class CommissionApiTests {
                 "DELETE FROM commission_payout_item WHERE payout_id = ?::uuid")) {
             assertThatThrownBy(() -> jdbc.update(sql, unit)).isInstanceOf(DataAccessException.class);
         }
+    }
+
+    private void enableCommissions(boolean enabled) throws Exception {
+        send(put("/api/v1/company-settings"), "{'commissionsEnabled': %s}".formatted(enabled), ADMIN)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.commissionsEnabled").value(enabled));
     }
 
     private void complete() throws Exception {

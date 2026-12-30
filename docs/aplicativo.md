@@ -44,7 +44,7 @@ O aplicativo mostra esta área a quem tem o usuário ligado a um cadastro de pro
 - Vê a própria agenda por dia, com os bloqueios e os fechamentos da unidade.
 - Inicia e conclui os atendimentos e lê as observações e preferências do cliente.
 - Procura os clientes que atende, vê o histórico com ele e abre ou preenche a ficha de saúde.
-- Consulta as próprias comissões e as que já foram pagas.
+- Consulta as próprias comissões e as que já foram pagas. A aba some quando o estabelecimento não trabalha com comissão.
 - Bloqueia a própria agenda, se o perfil tiver a permissão "Bloquear a própria agenda". Ela começa desligada. Ligue no sistema web, em Perfis.
 
 O telefone do cliente não aparece para o profissional, como no sistema web.

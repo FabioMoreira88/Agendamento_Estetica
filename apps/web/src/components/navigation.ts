@@ -25,6 +25,7 @@ import {
   ReceiptText,
   Scissors,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   UserRound,
   Users,
@@ -42,6 +43,8 @@ export type NavigationItem = {
   icon: LucideIcon;
   /** Com uma lista, basta uma das permissões. */
   permission: PermissionCode | PermissionCode[];
+  /** Some quando o estabelecimento não trabalha com comissão. */
+  commissions?: boolean;
 };
 
 export type NavigationSection = {
@@ -135,6 +138,7 @@ export const NAVIGATION: NavigationSection[] = [
         description: "Veja o que cada profissional tem a receber",
         icon: HandCoins,
         permission: COMMISSIONS,
+        commissions: true,
       },
       {
         href: "/fluxo-de-caixa",
@@ -249,6 +253,13 @@ export const NAVIGATION: NavigationSection[] = [
         permission: "unit:manage",
       },
       {
+        href: "/configuracoes",
+        label: "Configurações",
+        description: "Escolha se o estabelecimento trabalha com comissão",
+        icon: SlidersHorizontal,
+        permission: "unit:manage",
+      },
+      {
         href: "/termos",
         label: "Termos de consentimento",
         description: "Publique os textos que os clientes aceitam",
@@ -270,7 +281,9 @@ export const NAVIGATION: NavigationSection[] = [
 export function visibleSections(profile: Profile): NavigationSection[] {
   return NAVIGATION.map((section) => ({
     ...section,
-    items: section.items.filter((item) => can(profile, item.permission)),
+    items: section.items.filter(
+      (item) => can(profile, item.permission) && (!item.commissions || profile.commissionsEnabled),
+    ),
   })).filter((section) => section.items.length > 0);
 }
 

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { CheckboxGroup, FormError, SelectField, text, TextAreaField, TextField } from "@/components/form";
+import { useSession } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -35,6 +36,7 @@ export function ServiceDialog({
   onClose: () => void;
 }) {
   const id = useId();
+  const { commissionsEnabled } = useSession().profile;
   const queryClient = useQueryClient();
   const [commission, setCommission] = useState<string>(service?.costs?.commissionType ?? NO_COMMISSION);
   const required = new Set(service?.resourceTypes.map((type) => type.id));
@@ -52,8 +54,16 @@ export function ServiceDialog({
         price: parseMoney(text(form, "price")) ?? 0,
         costs: {
           estimatedCost: parseMoney(text(form, "costs.estimatedCost")),
-          commissionType: commission === NO_COMMISSION ? undefined : (commission as CommissionType),
-          commissionValue: parseMoney(text(form, "costs.commissionValue")),
+          // Sem os campos na tela, vai de volta o que já estava salvo.
+          ...(commissionsEnabled
+            ? {
+                commissionType: commission === NO_COMMISSION ? undefined : (commission as CommissionType),
+                commissionValue: parseMoney(text(form, "costs.commissionValue")),
+              }
+            : {
+                commissionType: service?.costs?.commissionType,
+                commissionValue: service?.costs?.commissionValue,
+              }),
         },
         resourceTypeIds: form.getAll("resourceTypeIds").map(String),
         onlineBooking: form.has("onlineBooking"),
@@ -159,18 +169,20 @@ export function ServiceDialog({
             required
             error={mutation.error}
           />
-          <SelectField
-            className="sm:col-span-2"
-            label="Comissão"
-            name="commissionType"
-            defaultValue={commission}
-            onValueChange={setCommission}
-            options={[
-              { value: NO_COMMISSION, label: "Sem comissão própria" },
-              ...Object.entries(COMMISSION_LABELS).map(([value, label]) => ({ value, label })),
-            ]}
-          />
-          {commission !== NO_COMMISSION && (
+          {commissionsEnabled && (
+            <SelectField
+              className="sm:col-span-2"
+              label="Comissão"
+              name="commissionType"
+              defaultValue={commission}
+              onValueChange={setCommission}
+              options={[
+                { value: NO_COMMISSION, label: "Sem comissão própria" },
+                ...Object.entries(COMMISSION_LABELS).map(([value, label]) => ({ value, label })),
+              ]}
+            />
+          )}
+          {commissionsEnabled && commission !== NO_COMMISSION && (
             <TextField
               className="sm:col-span-2"
               label={commission === "PERCENT" ? "Comissão em %" : "Comissão em reais"}

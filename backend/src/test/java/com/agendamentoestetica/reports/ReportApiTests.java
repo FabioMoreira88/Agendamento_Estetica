@@ -161,6 +161,31 @@ class ReportApiTests {
     }
 
     @Test
+    void withoutCommissionsTheirReportAndTheirEmptyColumnsAreHidden() throws Exception {
+        try {
+            enableCommissions(false);
+            assertThat(JsonPath.<List<String>>read(body(send(get(REPORTS), ADMIN)), "$[*].type"))
+                    .hasSize(ReportType.values().length - 1)
+                    .doesNotContain("COMMISSIONS");
+            report("SERVICE_PROFIT", "serviceId=" + massage)
+                    .andExpect(jsonPath("$.columns.length()").value(6))
+                    .andExpect(jsonPath("$.columns[3].label").value("Produtos"))
+                    .andExpect(jsonPath("$.rows[0][3]").value(8.0))
+                    .andExpect(jsonPath("$.totals[4]").value(72.5));
+            // O facial gerou comissão antes de desligar, então a coluna explica o resultado.
+            report("SERVICE_PROFIT", "").andExpect(jsonPath("$.columns[3].label").value("Comissões"));
+            export("SERVICE_PROFIT", "XLSX").andExpect(status().isOk());
+        } finally {
+            enableCommissions(true);
+        }
+    }
+
+    private void enableCommissions(boolean enabled) throws Exception {
+        send(put("/api/v1/company-settings"), "{'commissionsEnabled': %s}".formatted(enabled), ADMIN)
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void listsShowTheVisitTheAbsenceAndTheDebt() throws Exception {
         report("SERVICES_PERFORMED", "").andExpect(jsonPath("$.totalItems").value(2));
         report("APPOINTMENTS", "clientId=" + client).andExpect(jsonPath("$.totalItems").value(2));

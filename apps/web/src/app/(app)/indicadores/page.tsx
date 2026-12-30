@@ -102,6 +102,12 @@ type Line = {
   total?: boolean;
 };
 
+const COMMISSIONS: Line = {
+  label: "Comissões",
+  hint: "Dos serviços feitos no mês, já pagas ou não",
+  value: (month) => -month.commissions,
+};
+
 const LINES: Line[] = [
   {
     label: "Faturamento bruto",
@@ -116,7 +122,7 @@ const LINES: Line[] = [
     hint: "Das vendas do mês, mais as diferenças nos depósitos",
     value: (month) => -month.cardFees,
   },
-  { label: "Comissões", hint: "Dos serviços feitos no mês, já pagas ou não", value: (month) => -month.commissions },
+  COMMISSIONS,
   { label: "Despesas variáveis", hint: "Como os produtos", value: (month) => -month.variableExpenses },
   {
     label: "Margem de contribuição",
@@ -135,6 +141,10 @@ const LINES: Line[] = [
 ];
 
 function Result({ months }: { months: MonthIndicators[] }) {
+  const { profile } = useSession();
+  const lines = LINES.filter(
+    (line) => line !== COMMISSIONS || profile.commissionsEnabled || months.some(({ commissions }) => commissions !== 0),
+  );
   return (
     <div className="rounded-lg border bg-card">
       <Table>
@@ -149,7 +159,7 @@ function Result({ months }: { months: MonthIndicators[] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {LINES.map(({ label, hint, value, percent, total }) => (
+          {lines.map(({ label, hint, value, percent, total }) => (
             <TableRow key={label} className={cn(total && "bg-muted/50 font-semibold")}>
               <TableCell className="whitespace-normal">
                 {label}
