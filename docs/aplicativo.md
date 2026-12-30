@@ -10,6 +10,7 @@ O celular e o computador precisam estar na mesma rede Wi-Fi.
 2. Para receber os códigos de criação de conta, preencha os campos `SMTP_` do `.env`. Sem um serviço de e-mail, use a caixa de teste explicada no `.env.example`.
 3. Suba o sistema com `docker compose --profile app up --build`. Com a caixa de teste, use `docker compose --profile app --profile mail up --build` e leia as mensagens em http://localhost:8025.
 4. Instale no celular o Expo Go para o SDK 58, em https://expo.dev/go.
+   No iPhone, o Expo Go exige a mesma conta gratuita do Expo no aplicativo e no computador. Crie em https://expo.dev/signup, entre no aplicativo e, em `apps/mobile`, execute `pnpm exec expo login`, depois do `pnpm install` do passo 5.
 5. Em outro terminal, na raiz do projeto:
 
    ```sh
