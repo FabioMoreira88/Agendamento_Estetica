@@ -2,16 +2,19 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter, type Href } from "expo-router";
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Button } from "./button";
 import { Screen } from "./screen";
 import { useSession } from "./session-provider";
 import { Text } from "./text";
-import { colors, radius, TOUCH } from "@/theme";
+import { radius, TOUCH } from "@/theme";
+import { themedStyles, useTheme } from "./theme-provider";
 
 export type AccountLink = { href: Href; label: string; icon: ComponentProps<typeof Ionicons>["name"] };
 
 export function AccountMenu({ links }: { links: AccountLink[] }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const router = useRouter();
   const { profile, leave } = useSession();
   const exit = useMutation({ mutationFn: leave });
@@ -51,7 +54,7 @@ export function AccountMenu({ links }: { links: AccountLink[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   person: { flexDirection: "row", alignItems: "center", gap: 14 },
   initial: {
     width: 60,
@@ -87,4 +90,4 @@ const styles = StyleSheet.create({
   },
   divided: { borderTopWidth: 1, borderColor: colors.border },
   pressed: { backgroundColor: colors.secondary },
-});
+}));

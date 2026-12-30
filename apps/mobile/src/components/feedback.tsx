@@ -1,12 +1,15 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { toProblem } from "@/lib/problem";
-import { colors, radius } from "@/theme";
+import { radius } from "@/theme";
 import { Button } from "./button";
 import { Text } from "./text";
+import { themedStyles, useTheme } from "./theme-provider";
 
 export function Loading() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.center}>
       <ActivityIndicator size="large" color={colors.primary} accessibilityLabel="Carregando" />
@@ -15,6 +18,7 @@ export function Loading() {
 }
 
 export function Notice({ children, tone = "info" }: { children: string; tone?: "info" | "danger" }) {
+  const styles = useStyles();
   return (
     <View
       accessibilityRole={tone === "danger" ? "alert" : undefined}
@@ -34,6 +38,7 @@ export function FormError({ error }: { error: unknown }) {
 
 /** Espera, erro ou os dados de uma consulta. Um erro ao atualizar não esconde o que já estava na tela. */
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
+  const styles = useStyles();
   if (query.data !== undefined) return children(query.data);
   if (!query.isError) return <Loading />;
   return (
@@ -46,9 +51,9 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   center: { paddingVertical: 48, alignItems: "center" },
   notice: { backgroundColor: colors.secondary, borderRadius: radius, padding: 14 },
   danger: { backgroundColor: "#fbe7e6" },
   failure: { gap: 12 },
-});
+}));

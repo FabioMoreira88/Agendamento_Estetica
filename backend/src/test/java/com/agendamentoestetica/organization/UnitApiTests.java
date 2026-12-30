@@ -53,6 +53,21 @@ class UnitApiTests {
     }
 
     @Test
+    void eachUnitHasItsOwnColor() throws Exception {
+        String id = create(uniqueName());
+        send(get("/api/v1/units/" + id)).andExpect(jsonPath("$.color").value("PURPLE"));
+
+        send(patch("/api/v1/units/" + id), "{\"version\": 0, \"color\": \"BLUE\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.color").value("BLUE"));
+        send(patch("/api/v1/units/" + id), "{\"version\": 1, \"phone\": \"\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.color").value("BLUE"));
+        send(patch("/api/v1/units/" + id), "{\"version\": 1, \"color\": \"#0268a5\"}")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void reportsEveryInvalidFieldInPortuguese() throws Exception {
         send(post("/api/v1/units"), """
                 {"name": " ", "timeZone": "-03:00", "address": {"postalCode": "123"}}""")

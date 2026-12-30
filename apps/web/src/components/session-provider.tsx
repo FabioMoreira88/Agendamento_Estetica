@@ -1,13 +1,14 @@
 "use client";
 
-import { getProfile, type Profile, type UnitSummary } from "@agendamento-estetica/api-client";
+import { findColor, getProfile, type Profile, type UnitSummary } from "@agendamento-estetica/api-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { hasEveryUnit } from "@/lib/access";
 import { toProblem } from "@/lib/problem";
 import { refreshSession, watchSession, type RefreshResult } from "@/lib/session";
+import { applyUnitColor, clearUnitColor } from "@/lib/unit-color";
 
 type Session = {
   profile: Profile;
@@ -96,6 +97,12 @@ function UnitSelection({ profile, children }: { profile: Profile; children: Reac
       },
     };
   }, [profile, unitId, storageKey]);
+
+  const color = findColor(session.unit, profile.units);
+  useLayoutEffect(() => {
+    applyUnitColor(color);
+    return clearUnitColor;
+  }, [color]);
 
   return <SessionContext value={session}>{children}</SessionContext>;
 }

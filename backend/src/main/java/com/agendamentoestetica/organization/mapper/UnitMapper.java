@@ -17,6 +17,7 @@ public final class UnitMapper {
                 unit.getTimeZone(),
                 unit.getAddress(),
                 unit.isActive(),
+                unit.getColor(),
                 unit.getVersion(),
                 unit.getCreatedAt(),
                 unit.getUpdatedAt());
@@ -30,6 +31,7 @@ public final class UnitMapper {
         state.put("timeZone", unit.getTimeZone());
         state.put("address", unit.getAddress());
         state.put("active", unit.isActive());
+        state.put("color", unit.getColor());
         return state;
     }
 }

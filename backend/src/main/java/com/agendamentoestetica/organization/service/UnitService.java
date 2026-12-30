@@ -5,6 +5,7 @@ import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.organization.dto.UnitDtos;
 import com.agendamentoestetica.organization.entity.Unit;
+import com.agendamentoestetica.organization.enums.UnitColor;
 import com.agendamentoestetica.organization.mapper.UnitMapper;
 import com.agendamentoestetica.organization.repository.UnitRepository;
 import com.agendamentoestetica.shared.dto.PageResponse;
@@ -47,7 +48,9 @@ public class UnitService {
     public UnitDtos.Response create(UnitDtos.CreateRequest request) {
         String name = request.name().strip();
         requireFreeName(name, null);
-        Unit unit = units.saveAndFlush(new Unit(name, request.phone(), request.timeZone(), request.address()));
+        UnitColor color = request.color() == null ? UnitColor.PURPLE : request.color();
+        Unit unit = units.saveAndFlush(
+                new Unit(name, request.phone(), request.timeZone(), request.address(), color));
         audit.record(new AuditEntry(
                 "unit.created",
                 ENTITY_TYPE,
@@ -71,7 +74,8 @@ public class UnitService {
                 phone == null || phone.isEmpty() ? null : phone,
                 request.timeZone() == null ? unit.getTimeZone() : request.timeZone(),
                 request.address() == null ? unit.getAddress() : request.address(),
-                request.active() == null ? unit.isActive() : request.active());
+                request.active() == null ? unit.isActive() : request.active(),
+                request.color() == null ? unit.getColor() : request.color());
         units.flush();
 
         Map<String, AuditEntry.Change> changes = AuditChanges.between(before, UnitMapper.toAuditState(unit));

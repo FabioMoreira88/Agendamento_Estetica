@@ -3,16 +3,17 @@ import { maskPhone } from "@agendamento-estetica/masks";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
 import { useBookingDraft } from "@/components/booking-draft";
 import { Button } from "@/components/button";
 import { Loaded } from "@/components/feedback";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
+import { themedStyles, useTheme } from "@/components/theme-provider";
 import { servicesQuery, unitsQuery } from "@/lib/booking";
 import { formatAddress, formatDuration, formatMoney } from "@/lib/format";
-import { colors, radius } from "@/theme";
+import { radius } from "@/theme";
 
 export default function ServicesScreen() {
   const units = useQuery(unitsQuery);
@@ -29,12 +30,18 @@ export default function ServicesScreen() {
 const canBook = ({ onlineBooking, hasServices }: OnlineUnit) => onlineBooking && hasServices;
 
 function ServicePicker({ units }: { units: OnlineUnit[] }) {
+  const styles = useStyles();
   const router = useRouter();
   const [draft, setDraft] = useBookingDraft();
-  const [unitId, setUnitId] = useState(draft.unit?.unit.id);
   const [selected, setSelected] = useState<OnlineService[]>([]);
   const open = units.filter(canBook);
-  const unit = open.find((candidate) => candidate.unit.id === unitId) ?? open[0];
+  const unit = open.find((candidate) => candidate.unit.id === draft.unit?.unit.id) ?? open[0];
+
+  // A imagem e a cor das telas acompanham a unidade marcada, inclusive a que já vem marcada.
+  useEffect(() => {
+    if (unit && !draft.unit) setDraft({ unit, services: [] });
+  }, [unit, draft.unit, setDraft]);
+
   const services = useQuery({ ...servicesQuery(unit?.unit.id ?? ""), enabled: !!unit });
   const total = selected.reduce((sum, { price }) => sum + price, 0);
   const minutes = selected.reduce((sum, { durationMinutes }) => sum + durationMinutes, 0);
@@ -82,7 +89,7 @@ function ServicePicker({ units }: { units: OnlineUnit[] }) {
               selected={option === unit}
               onSelect={() => {
                 if (option === unit) return;
-                setUnitId(option.unit.id);
+                setDraft({ unit: option, services: [] });
                 setSelected([]);
               }}
             />
@@ -120,6 +127,8 @@ function ServicePicker({ units }: { units: OnlineUnit[] }) {
 
 /** Uma unidade que não aceita pedidos continua na lista, com o telefone, para a pessoa saber que ela existe. */
 function UnitOption({ option, selected, onSelect }: { option: OnlineUnit; selected: boolean; onSelect: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { unit, address, phone } = option;
   const available = canBook(option);
   return (
@@ -167,6 +176,8 @@ function ServiceOption({
   selected: boolean;
   onToggle: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -196,7 +207,7 @@ function ServiceOption({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   group: { gap: 10 },
   option: {
     flexDirection: "row",
@@ -210,4 +221,4 @@ const styles = StyleSheet.create({
   },
   selected: { borderColor: colors.primary },
   text: { flex: 1, gap: 2 },
-});
+}));

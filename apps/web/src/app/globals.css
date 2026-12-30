@@ -13,63 +13,77 @@
 
 :root {
   --radius: 0.5rem;
+  /* O roxo padrão. A cor da unidade troca estes três valores (lib/unit-color.ts), e os tons saem deles. */
+  --brand-hue: 350;
+  --brand-chroma: 1;
+  --brand-lightness: 0.42;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.27 0.035 340);
-  --canvas: oklch(0.975 0.006 340);
+  --foreground: oklch(0.27 calc(0.035 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+  --canvas: oklch(0.975 calc(0.006 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
-  --primary: oklch(0.42 0.12 350);
-  --primary-foreground: oklch(0.99 0.004 340);
-  --secondary: oklch(0.95 0.015 345);
-  --secondary-foreground: oklch(0.36 0.09 350);
-  --muted: oklch(0.965 0.008 340);
-  --muted-foreground: oklch(0.5 0.03 340);
-  --accent: oklch(0.955 0.018 345);
-  --accent-foreground: oklch(0.36 0.09 350);
+  --primary: oklch(var(--brand-lightness) calc(0.12 * var(--brand-chroma)) var(--brand-hue));
+  --primary-foreground: oklch(0.99 calc(0.004 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+  --secondary: oklch(0.95 calc(0.015 * var(--brand-chroma)) calc(var(--brand-hue) - 5));
+  --secondary-foreground: oklch(0.36 calc(0.09 * var(--brand-chroma)) var(--brand-hue));
+  --muted: oklch(0.965 calc(0.008 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+  --muted-foreground: oklch(0.5 calc(0.03 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+  --accent: oklch(0.955 calc(0.018 * var(--brand-chroma)) calc(var(--brand-hue) - 5));
+  --accent-foreground: oklch(0.36 calc(0.09 * var(--brand-chroma)) var(--brand-hue));
   --destructive: oklch(0.53 0.19 27);
   --success: oklch(0.5 0.1 160);
   --warning: oklch(0.52 0.11 70);
-  --border: oklch(0.91 0.012 340);
-  --input: oklch(0.85 0.018 340);
-  --ring: oklch(0.6 0.11 350);
-  --chart: oklch(0.58 0.15 350);
-  --care: oklch(0.5 0.15 350);
+  --border: oklch(0.91 calc(0.012 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+  --input: oklch(0.85 calc(0.018 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+  --ring: oklch(0.6 calc(0.11 * var(--brand-chroma)) var(--brand-hue));
+  --chart: oklch(0.58 calc(0.15 * var(--brand-chroma)) var(--brand-hue));
+  --care: oklch(0.5 calc(0.15 * var(--brand-chroma)) var(--brand-hue));
   --money: oklch(0.48 0.1 160);
   --results: oklch(0.5 0.13 250);
   --team: oklch(0.52 0.11 60);
   --admin: oklch(0.5 0.14 300);
 }
 
+/* Com a unidade em azul, estas divisões se afastam dele para continuarem fáceis de distinguir. */
+:root[data-unit-color="BLUE"] {
+  --results: oklch(0.5 0.085 205);
+  --admin: oklch(0.47 0.065 262);
+}
+
 @media not print {
   :root.dark {
     color-scheme: dark;
-    --background: oklch(0.21 0.015 340);
-    --foreground: oklch(0.94 0.008 340);
-    --canvas: oklch(0.17 0.014 340);
-    --popover: oklch(0.26 0.018 340);
-    --card: oklch(0.225 0.016 340);
-    --primary: oklch(0.77 0.11 350);
-    --primary-foreground: oklch(0.21 0.04 350);
-    --secondary: oklch(0.31 0.035 345);
-    --secondary-foreground: oklch(0.89 0.05 350);
-    --muted: oklch(0.27 0.018 340);
-    --muted-foreground: oklch(0.74 0.02 340);
-    --accent: oklch(0.31 0.03 345);
-    --accent-foreground: oklch(0.92 0.03 350);
+    --background: oklch(0.21 calc(0.015 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --foreground: oklch(0.94 calc(0.008 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --canvas: oklch(0.17 calc(0.014 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --popover: oklch(0.26 calc(0.018 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --card: oklch(0.225 calc(0.016 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --primary: oklch(0.77 calc(0.11 * var(--brand-chroma)) var(--brand-hue));
+    --primary-foreground: oklch(0.21 calc(0.04 * var(--brand-chroma)) var(--brand-hue));
+    --secondary: oklch(0.31 calc(0.035 * var(--brand-chroma)) calc(var(--brand-hue) - 5));
+    --secondary-foreground: oklch(0.89 calc(0.05 * var(--brand-chroma)) var(--brand-hue));
+    --muted: oklch(0.27 calc(0.018 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --muted-foreground: oklch(0.74 calc(0.02 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --accent: oklch(0.31 calc(0.03 * var(--brand-chroma)) calc(var(--brand-hue) - 5));
+    --accent-foreground: oklch(0.92 calc(0.03 * var(--brand-chroma)) var(--brand-hue));
     --destructive: oklch(0.72 0.16 25);
     --success: oklch(0.77 0.12 160);
     --warning: oklch(0.8 0.12 75);
-    --border: oklch(0.34 0.018 340);
-    --input: oklch(0.45 0.022 340);
-    --ring: oklch(0.65 0.11 350);
-    --chart: oklch(0.68 0.14 350);
-    --care: oklch(0.77 0.11 350);
+    --border: oklch(0.34 calc(0.018 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --input: oklch(0.45 calc(0.022 * var(--brand-chroma)) calc(var(--brand-hue) - 10));
+    --ring: oklch(0.65 calc(0.11 * var(--brand-chroma)) var(--brand-hue));
+    --chart: oklch(0.68 calc(0.14 * var(--brand-chroma)) var(--brand-hue));
+    --care: oklch(0.77 calc(0.11 * var(--brand-chroma)) var(--brand-hue));
     --money: oklch(0.77 0.11 160);
     --results: oklch(0.77 0.1 250);
     --team: oklch(0.8 0.11 70);
     --admin: oklch(0.78 0.1 300);
+  }
+  :root.dark[data-unit-color="BLUE"] {
+    --results: oklch(0.8 0.09 200);
+    --admin: oklch(0.78 0.06 262);
   }
 }
 

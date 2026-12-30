@@ -386,6 +386,7 @@ export const FIELD_LABELS: Record<string, string> = {
   active: "Ativo",
   roles: "Perfis",
   timeZone: "Fuso horário",
+  color: "Cor",
   address: "Endereço",
   cpf: "CPF",
   whatsapp: "WhatsApp",

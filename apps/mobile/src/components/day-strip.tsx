@@ -1,13 +1,15 @@
-import { FlatList, Pressable, StyleSheet } from "react-native";
+import { FlatList, Pressable } from "react-native";
 import { dayParts, formatDay } from "@/lib/format";
-import { colors, radius } from "@/theme";
+import { radius } from "@/theme";
 import { Text } from "./text";
+import { themedStyles } from "./theme-provider";
 
 const DAY_WIDTH = 62;
 const DAY_GAP = 8;
 
 /** Dias em uma linha que rola para o lado. Com `key` igual ao dia, a linha volta até ele quando muda. */
 export function DayStrip({ days, value, onChange }: { days: string[]; value: string; onChange: (day: string) => void }) {
+  const styles = useStyles();
   return (
     <FlatList
       horizontal
@@ -45,7 +47,7 @@ export function DayStrip({ days, value, onChange }: { days: string[]; value: str
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   day: {
     width: DAY_WIDTH,
     marginRight: DAY_GAP,
@@ -58,4 +60,4 @@ const styles = StyleSheet.create({
   },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   selectedText: { color: colors.onPrimary },
-});
+}));

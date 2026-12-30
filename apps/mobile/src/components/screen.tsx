@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "@/theme";
 import { BackgroundImage, TopImage } from "./unit-image";
+import { themedStyles, useTheme } from "./theme-provider";
 
 /**
  * Corpo rolável de uma tela.
@@ -23,6 +23,8 @@ export function Screen({
   onRefresh?: () => void;
   refreshing?: boolean;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -48,7 +50,7 @@ export function Screen({
 
 const WIDTH = 640;
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.canvas },
   fill: { flex: 1 },
   content: { gap: 20, paddingHorizontal: 20, width: "100%", maxWidth: WIDTH, alignSelf: "center" },
@@ -60,4 +62,4 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-});
+}));

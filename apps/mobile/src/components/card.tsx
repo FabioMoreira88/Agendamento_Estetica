@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import type { Tone } from "@/lib/booking";
-import { colors, radius } from "@/theme";
+import { radius, type Theme } from "@/theme";
 import { Text } from "./text";
+import { themedStyles, useTheme } from "./theme-provider";
 
 export function Card({ children, onPress, label }: { children: ReactNode; onPress?: () => void; label?: string }) {
+  const styles = useStyles();
   if (!onPress) return <View style={styles.card}>{children}</View>;
   return (
     <Pressable
@@ -20,6 +22,7 @@ export function Card({ children, onPress, label }: { children: ReactNode; onPres
 
 /** Nome à esquerda e valor à direita. */
 export function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text variant={strong ? "strong" : "body"} tone={strong ? "text" : "muted"} style={styles.grow}>
@@ -32,24 +35,26 @@ export function Row({ label, value, strong }: { label: string; value: string; st
   );
 }
 
-const TONES: Record<Tone, { backgroundColor: string; color: string }> = {
+const badgeTones = (colors: Theme["colors"]): Record<Tone, { backgroundColor: string; color: string }> => ({
   good: { backgroundColor: "#e3f1ea", color: colors.success },
   waiting: { backgroundColor: "#fbeed6", color: "#744a05" },
   bad: { backgroundColor: "#fbe7e6", color: colors.danger },
   neutral: { backgroundColor: colors.secondary, color: colors.onSecondary },
-};
+});
 
 export function Badge({ children, tone }: { children: string; tone: Tone }) {
+  const styles = useStyles();
+  const { backgroundColor, color } = badgeTones(useTheme().colors)[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: TONES[tone].backgroundColor }]}>
-      <Text variant="small" style={{ color: TONES[tone].color }}>
+    <View style={[styles.badge, { backgroundColor }]}>
+      <Text variant="small" style={{ color }}>
         {children}
       </Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.card,
     borderRadius: radius,
@@ -63,4 +68,4 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   value: { textAlign: "right", flexShrink: 1 },
   badge: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-});
+}));

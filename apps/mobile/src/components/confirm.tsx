@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "@/theme";
 import { Button } from "./button";
 import { FormError } from "./feedback";
 import { Text } from "./text";
+import { themedStyles } from "./theme-provider";
 
 /** Pergunta antes de uma ação difícil de desfazer. */
 export function Confirm({
@@ -30,6 +30,7 @@ export function Confirm({
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
@@ -50,7 +51,7 @@ export function Confirm({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   backdrop: { flex: 1, backgroundColor: "rgba(50, 32, 44, 0.5)" },
   sheet: {
     backgroundColor: colors.card,
@@ -59,4 +60,4 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 14,
   },
-});
+}));

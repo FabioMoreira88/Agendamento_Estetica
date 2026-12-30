@@ -9734,9 +9734,13 @@
           },
           "active" : {
             "type" : "boolean"
+          },
+          "color" : {
+            "type" : "string",
+            "enum" : [ "PURPLE", "LILAC", "PINK", "GOLD", "GREEN", "TURQUOISE", "BLUE", "GRAPHITE" ]
           }
         },
-        "required" : [ "active", "id", "name", "timeZone" ]
+        "required" : [ "active", "color", "id", "name", "timeZone" ]
       },
       "UpdatePermissionsRequest" : {
         "type" : "object",
@@ -11254,6 +11258,11 @@
           },
           "address" : {
             "$ref" : "#/components/schemas/Address"
+          },
+          "color" : {
+            "type" : "string",
+            "description" : "Ausente, a unidade fica com o roxo padrão",
+            "enum" : [ "PURPLE", "LILAC", "PINK", "GOLD", "GREEN", "TURQUOISE", "BLUE", "GRAPHITE" ]
           }
         },
         "required" : [ "name", "timeZone" ]
@@ -11280,6 +11289,10 @@
           "active" : {
             "type" : "boolean"
           },
+          "color" : {
+            "type" : "string",
+            "enum" : [ "PURPLE", "LILAC", "PINK", "GOLD", "GREEN", "TURQUOISE", "BLUE", "GRAPHITE" ]
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64"
@@ -11293,7 +11306,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "active", "createdAt", "id", "name", "timeZone", "updatedAt", "version" ]
+        "required" : [ "active", "color", "createdAt", "id", "name", "timeZone", "updatedAt", "version" ]
       },
       "CreateSupplierRequest" : {
         "type" : "object",
@@ -13925,6 +13938,10 @@
           },
           "active" : {
             "type" : "boolean"
+          },
+          "color" : {
+            "type" : "string",
+            "enum" : [ "PURPLE", "LILAC", "PINK", "GOLD", "GREEN", "TURQUOISE", "BLUE", "GRAPHITE" ]
           }
         },
         "required" : [ "version" ]

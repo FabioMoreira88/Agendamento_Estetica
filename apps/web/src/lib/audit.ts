@@ -1,4 +1,4 @@
-import type { AuditLogResponse } from "@agendamento-estetica/api-client";
+import { UNIT_COLORS, type AuditLogResponse, type UnitColor } from "@agendamento-estetica/api-client";
 import { maskPhone } from "@agendamento-estetica/masks";
 import { formatDuration, formatLocalDateTime, formatMoney, formatMonth, formatPlainDate } from "@/lib/format";
 import {
@@ -75,6 +75,7 @@ function formatValue(field: string, value: unknown, names: Names): string {
   if (typeof value === "number") return value.toLocaleString("pt-BR");
   if (field === "format") return value === "XLSX" ? "Excel" : String(value);
   if (field === "phone") return maskPhone(String(value));
+  if (field === "color") return UNIT_COLORS[value as UnitColor]?.label ?? String(value);
   if (field === "timeZone") return TIME_ZONES[String(value)] ?? String(value);
   return String(value);
 }

@@ -1,5 +1,6 @@
 import { StyleSheet, Text as NativeText, type TextProps } from "react-native";
-import { colors, fonts } from "@/theme";
+import { fonts } from "@/theme";
+import { useTheme } from "./theme-provider";
 
 type Variant = "title" | "heading" | "body" | "strong" | "small";
 
@@ -9,6 +10,7 @@ export function Text({
   style,
   ...props
 }: TextProps & { variant?: Variant; tone?: "text" | "muted" | "primary" | "danger" }) {
+  const { colors } = useTheme();
   return (
     <NativeText
       accessibilityRole={variant === "title" || variant === "heading" ? "header" : undefined}

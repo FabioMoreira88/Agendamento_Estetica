@@ -53,6 +53,7 @@ public class UnitDirectoryService implements UnitDirectory {
     }
 
     private static UnitSummary toSummary(Unit unit) {
-        return new UnitSummary(unit.getId(), unit.getName(), unit.getTimeZone(), unit.isActive());
+        return new UnitSummary(
+                unit.getId(), unit.getName(), unit.getTimeZone(), unit.isActive(), unit.getColor());
     }
 }
