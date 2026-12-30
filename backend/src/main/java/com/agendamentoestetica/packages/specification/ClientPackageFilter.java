@@ -20,7 +20,7 @@ import org.springframework.data.jpa.domain.Specification;
 public record ClientPackageFilter(UUID unitId, UUID clientId, PackageStatus status) {
 
     /**
-     * Um pacote vale em todas as unidades, então a busca por cliente mostra também os vendidos nas outras.
+     * O histórico do cliente é da empresa inteira, então a busca por cliente mostra também os vendidos nas outras.
      *
      * @param units todas, para saber que dia é em cada uma
      */

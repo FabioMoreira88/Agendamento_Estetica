@@ -12,7 +12,7 @@ test("cadastra um pacote, vende, usa uma sessão na chegada, prorroga e cancela 
     expect(response.ok(), await response.text()).toBe(true);
     return ((await response.json()) as { id: string }).id;
   };
-  // Com uma unidade só, a venda não pergunta em qual delas é.
+  // Com uma unidade só, o cadastro não pergunta de qual delas é o pacote.
   await send("POST", "/units", { name: `Outra ${run}`, timeZone: "America/Sao_Paulo" });
   const unitId = await send("POST", "/units", { name: `Sul ${run}`, timeZone: "America/Sao_Paulo" });
   const categoryId = await send("POST", "/service-categories", { name: `Rosto ${run}` });
@@ -46,6 +46,7 @@ test("cadastra um pacote, vende, usa uma sessão na chegada, prorroga e cancela 
   await page.goto("/entrar?voltar=/pacotes/modelos");
   await signIn(page, admin.email, admin.password);
   await page.getByRole("button", { name: "Novo pacote" }).click();
+  await choose("Unidade", `Sul ${run}`);
   await dialog.getByLabel("Nome").fill(`Pele nova ${run}`);
   await dialog.getByLabel("Validade em dias").fill("90");
   await choose("Serviço", `Peeling ${run}`);
@@ -58,7 +59,7 @@ test("cadastra um pacote, vende, usa uma sessão na chegada, prorroga e cancela 
   await page.getByRole("button", { name: "Vender pacote" }).click();
   await choose("Pacote", `Pele nova ${run}`);
   await expect(dialog.getByText("R$ 400,00, com validade de 90 dias")).toBeVisible();
-  await choose("Unidade que recebe o pagamento", `Sul ${run}`);
+  await expect(dialog.getByText(`Vendido e usado em Sul ${run}`)).toBeVisible();
   await dialog.getByRole("button", { name: "Vender" }).click();
   await expect(page.getByText(`Peeling ${run} (4 sessões)`)).toBeVisible();
   await page.getByRole("button", { name: "Registrar pagamento" }).click();

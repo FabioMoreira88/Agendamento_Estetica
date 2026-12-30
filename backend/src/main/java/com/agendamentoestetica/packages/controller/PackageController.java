@@ -44,8 +44,8 @@ public class PackageController {
 
     @GetMapping("/package-templates")
     @Operation(operationId = "listPackageTemplates", summary = "Listar os pacotes oferecidos, por nome")
-    public List<TemplateDtos.Response> listTemplates() {
-        return templates.list();
+    public List<TemplateDtos.Response> listTemplates(@RequestParam(required = false) UUID unitId) {
+        return templates.list(unitId);
     }
 
     @PostMapping("/package-templates")
@@ -99,7 +99,7 @@ public class PackageController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             operationId = "sellPackage",
-            summary = "Vender um pacote",
+            summary = "Vender um pacote da unidade",
             description = "Abre uma conta, em que os pagamentos são registrados")
     public ClientPackageDtos.DetailsResponse sell(@Valid @RequestBody ClientPackageDtos.SellRequest request) {
         return packages.sell(request);

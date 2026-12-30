@@ -15,13 +15,18 @@ public interface ClientPackageRepository
 
     Optional<ClientPackage> findByRequestId(UUID requestId);
 
-    /** Só os ids, para que o pacote seja lido depois de a conta dele ficar travada. */
+    /**
+     * Um pacote só vale na unidade que o vendeu.
+     *
+     * @return só os ids, para que o pacote seja lido depois de a conta dele ficar travada
+     */
     @Query("""
             select p.id from ClientPackage p
-            where p.clientId = :clientId and p.cancelledAt is null and p.soldOn <= :day and p.expiresOn >= :day
+            where p.unitId = :unitId and p.clientId = :clientId and p.cancelledAt is null and p.soldOn <= :day
+                and p.expiresOn >= :day
                 and exists (select 1 from p.items i where i.serviceId in :serviceIds and i.used < i.sessions)
             order by p.id""")
-    List<UUID> findUsable(UUID clientId, LocalDate day, Collection<UUID> serviceIds);
+    List<UUID> findUsable(UUID unitId, UUID clientId, LocalDate day, Collection<UUID> serviceIds);
 
     List<ClientPackage> findByUnitIdAndCancelledAtIsNullAndExpiresOnBetweenOrderByExpiresOnAscIdAsc(
             UUID unitId, LocalDate from, LocalDate to);

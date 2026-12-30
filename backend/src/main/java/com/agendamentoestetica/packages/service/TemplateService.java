@@ -5,12 +5,15 @@ import com.agendamentoestetica.audit.AuditEntry;
 import com.agendamentoestetica.audit.AuditTrail;
 import com.agendamentoestetica.catalog.ServiceCatalog;
 import com.agendamentoestetica.catalog.ServiceSummary;
+import com.agendamentoestetica.organization.UnitDirectory;
+import com.agendamentoestetica.organization.UnitSummary;
 import com.agendamentoestetica.packages.dto.TemplateDtos;
 import com.agendamentoestetica.packages.entity.PackageTemplate;
 import com.agendamentoestetica.packages.entity.TemplateItem;
 import com.agendamentoestetica.packages.mapper.TemplateMapper;
 import com.agendamentoestetica.packages.repository.PackageTemplateRepository;
 import com.agendamentoestetica.shared.CurrentUser;
+import com.agendamentoestetica.shared.UnitScope;
 import com.agendamentoestetica.shared.exception.ApiException;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -23,7 +26,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Modelos de pacote, que valem na empresa inteira. */
+/** Modelos de pacote. Cada unidade cuida dos seus. */
 @Service
 public class TemplateService {
 
@@ -32,28 +35,43 @@ public class TemplateService {
     private final PackageTemplateRepository templates;
     private final TemplateMapper mapper;
     private final ServiceCatalog catalog;
+    private final UnitDirectory units;
     private final AuditTrail audit;
 
     public TemplateService(
-            PackageTemplateRepository templates, TemplateMapper mapper, ServiceCatalog catalog, AuditTrail audit) {
+            PackageTemplateRepository templates,
+            TemplateMapper mapper,
+            ServiceCatalog catalog,
+            UnitDirectory units,
+            AuditTrail audit) {
         this.templates = templates;
         this.mapper = mapper;
         this.catalog = catalog;
+        this.units = units;
         this.audit = audit;
     }
 
+    /** @param unitId nulo para as de todas as unidades em que a pessoa vende */
     @Transactional(readOnly = true)
-    public List<TemplateDtos.Response> list() {
-        CurrentUser.requireScope(PackagePermissions.SELL);
-        return mapper.toResponses(templates.findAllByOrderByName());
+    public List<TemplateDtos.Response> list(UUID unitId) {
+        UnitScope scope = CurrentUser.requireScope(PackagePermissions.SELL);
+        List<UUID> visible = units.findAll().stream()
+                .map(UnitSummary::id)
+                .filter(id -> scope.includes(id) && (unitId == null || unitId.equals(id)))
+                .toList();
+        return mapper.toResponses(templates.findByUnitIdInOrderByName(visible));
     }
 
     @Transactional
     public TemplateDtos.Response create(TemplateDtos.CreateRequest request) {
-        CurrentUser.requireScope(PackagePermissions.MANAGE);
+        UnitScope scope = CurrentUser.requireScope(PackagePermissions.MANAGE);
+        if (!scope.includes(request.unitId())
+                || units.findByIds(List.of(request.unitId())).stream().noneMatch(UnitSummary::active)) {
+            throw ApiException.notFound("Unidade não encontrada.");
+        }
         String name = request.name().strip();
-        requireFreeName(name, null);
-        PackageTemplate template = new PackageTemplate();
+        requireFreeName(request.unitId(), name, null);
+        PackageTemplate template = new PackageTemplate(request.unitId());
         template.update(name, request.validityDays(), toItems(request.items(), Set.of()));
         templates.saveAndFlush(template);
         record("package_template.created", template, AuditChanges.created(state(template)));
@@ -62,12 +80,14 @@ public class TemplateService {
 
     @Transactional
     public TemplateDtos.Response update(UUID id, TemplateDtos.UpdateRequest request) {
-        CurrentUser.requireScope(PackagePermissions.MANAGE);
-        PackageTemplate template =
-                templates.findById(id).orElseThrow(() -> ApiException.notFound("Pacote não encontrado."));
+        UnitScope scope = CurrentUser.requireScope(PackagePermissions.MANAGE);
+        PackageTemplate template = templates
+                .findById(id)
+                .filter(found -> scope.includes(found.getUnitId()))
+                .orElseThrow(() -> ApiException.notFound("Pacote não encontrado."));
         template.requireVersion(request.version());
         String name = request.name().strip();
-        requireFreeName(name, id);
+        requireFreeName(template.getUnitId(), name, id);
         Set<UUID> known =
                 template.getItems().stream().map(TemplateItem::getServiceId).collect(Collectors.toSet());
         Map<String, Object> before = state(template);
@@ -106,10 +126,13 @@ public class TemplateService {
         return items;
     }
 
-    private void requireFreeName(String name, UUID ownId) {
-        templates.findByCitextName(name).filter(other -> !other.getId().equals(ownId)).ifPresent(other -> {
-            throw ApiException.conflict("Já existe um pacote com este nome.");
-        });
+    private void requireFreeName(UUID unitId, String name, UUID ownId) {
+        templates
+                .findByCitextName(unitId, name)
+                .filter(other -> !other.getId().equals(ownId))
+                .ifPresent(other -> {
+                    throw ApiException.conflict("Já existe um pacote com este nome nesta unidade.");
+                });
     }
 
     private TemplateDtos.Response respond(PackageTemplate template) {
@@ -117,7 +140,7 @@ public class TemplateService {
     }
 
     private void record(String action, PackageTemplate template, Map<String, AuditEntry.Change> changes) {
-        audit.record(new AuditEntry(action, ENTITY_TYPE, template.getId(), null, changes));
+        audit.record(new AuditEntry(action, ENTITY_TYPE, template.getId(), template.getUnitId(), changes));
     }
 
     private Map<String, Object> state(PackageTemplate template) {

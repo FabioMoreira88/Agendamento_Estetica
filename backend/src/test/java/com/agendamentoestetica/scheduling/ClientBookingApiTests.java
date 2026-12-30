@@ -316,12 +316,12 @@ class ClientBookingApiTests {
     @Test
     void theClientFollowsPaymentsAndPackages() throws Exception {
         String template = create("/api/v1/package-templates", """
-                {'name': '%s', 'validityDays': 90,
+                {'unitId': '%s', 'name': '%s', 'validityDays': 90,
                  'items': [{'serviceId': '%s', 'sessions': 5, 'price': 500}]}"""
-                .formatted(unique("Facial 5x"), facial));
+                .formatted(unit, unique("Facial 5x"), facial));
         staff(post("/api/v1/client-packages"), """
-                {'requestId': '%s', 'unitId': '%s', 'clientId': '%s', 'templateId': '%s'}"""
-                        .formatted(UUID.randomUUID(), unit, client, template))
+                {'requestId': '%s', 'clientId': '%s', 'templateId': '%s'}"""
+                        .formatted(UUID.randomUUID(), client, template))
                 .andExpect(status().isCreated());
         own(get(ME + "/packages"))
                 .andExpect(jsonPath("$.length()").value(1))

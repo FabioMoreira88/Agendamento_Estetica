@@ -10,11 +10,15 @@ import jakarta.persistence.OrderBy;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 
-/** Pacote que o estabelecimento oferece. Mudar um modelo não muda os pacotes já vendidos. */
+/** Pacote que uma unidade oferece. Mudar um modelo não muda os pacotes já vendidos. */
 @Entity
 public class PackageTemplate extends BaseEntity {
+
+    @Column(nullable = false, updatable = false)
+    private UUID unitId;
 
     @Column(nullable = false, columnDefinition = "citext")
     private String name;
@@ -29,7 +33,11 @@ public class PackageTemplate extends BaseEntity {
     @BatchSize(size = 100)
     private List<TemplateItem> items = new ArrayList<>();
 
-    public PackageTemplate() {}
+    protected PackageTemplate() {}
+
+    public PackageTemplate(UUID unitId) {
+        this.unitId = unitId;
+    }
 
     public void update(String name, int validityDays, List<TemplateItem> items) {
         this.name = name;
@@ -44,6 +52,10 @@ public class PackageTemplate extends BaseEntity {
 
     public BigDecimal getPrice() {
         return items.stream().map(TemplateItem::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public UUID getUnitId() {
+        return unitId;
     }
 
     public String getName() {

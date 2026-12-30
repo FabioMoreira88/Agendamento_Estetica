@@ -10,7 +10,7 @@ import { useSession } from "@/components/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { can } from "@/lib/access";
+import { canInUnit } from "@/lib/access";
 import { formatMoney } from "@/lib/format";
 import { describeTemplate } from "@/lib/packages";
 import { TemplateDialog } from "./template-dialog";
@@ -25,21 +25,22 @@ export default function TemplatesPage() {
 }
 
 function Templates() {
-  const { profile } = useSession();
+  const { profile, unit } = useSession();
   const [editing, setEditing] = useState<PackageTemplate | "new">();
-  const manages = can(profile, "package:manage");
+  const managed = profile.units.filter(({ id }) => canInUnit(profile, "package:manage", id));
+  const units = managed.filter(({ id }) => !unit || id === unit.id);
   const templates = useQuery({
-    queryKey: ["packages", "templates"],
-    queryFn: async () => (await listPackageTemplates({ throwOnError: true })).data,
+    queryKey: ["packages", "templates", unit?.id],
+    queryFn: async () => (await listPackageTemplates({ query: { unitId: unit?.id }, throwOnError: true })).data,
   });
 
   return (
     <>
       <PageHeader
         title="Pacotes oferecidos"
-        description="Valem em todas as unidades. Mudar um deles não altera os que já foram vendidos."
+        description="Cada unidade organiza os seus. Mudar um deles não altera os que já foram vendidos."
       >
-        {manages && (
+        {units.length > 0 && (
           <Button onClick={() => setEditing("new")}>
             <Plus /> Novo pacote
           </Button>
@@ -65,7 +66,10 @@ function Templates() {
                   )}
                 </p>
                 <p className="text-sm break-words">{describeTemplate(template.items)}</p>
-                <p className="text-sm text-muted-foreground tabular-nums">Validade de {template.validityDays} dias</p>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {!unit && profile.units.length > 1 ? `${template.unit.name}, validade` : "Validade"} de{" "}
+                  {template.validityDays} dias
+                </p>
               </div>
               <div className="text-right tabular-nums">
                 <p className="font-medium">{formatMoney(template.price)}</p>
@@ -73,7 +77,7 @@ function Templates() {
                   <p className="text-sm text-muted-foreground">Avulso: {formatMoney(template.regularPrice)}</p>
                 )}
               </div>
-              {manages && (
+              {managed.some(({ id }) => id === template.unit.id) && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -88,7 +92,11 @@ function Templates() {
         </ul>
       )}
       {editing && (
-        <TemplateDialog template={editing === "new" ? undefined : editing} onClose={() => setEditing(undefined)} />
+        <TemplateDialog
+          template={editing === "new" ? undefined : editing}
+          units={units}
+          onClose={() => setEditing(undefined)}
+        />
       )}
     </>
   );

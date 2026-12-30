@@ -5,6 +5,7 @@ import {
   listServices,
   updatePackageTemplate,
   type PackageTemplate,
+  type UnitSummary,
 } from "@agendamento-estetica/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
@@ -31,7 +32,16 @@ type Row = { key: number; serviceId?: string; sessions?: number; price?: number 
 
 const MAX_ROWS = 10;
 
-export function TemplateDialog({ template, onClose }: { template?: PackageTemplate; onClose: () => void }) {
+/** @param units onde a pessoa pode cadastrar um pacote novo */
+export function TemplateDialog({
+  template,
+  units,
+  onClose,
+}: {
+  template?: PackageTemplate;
+  units: UnitSummary[];
+  onClose: () => void;
+}) {
   const queryClient = useQueryClient();
   const id = useId();
   const [rows, setRows] = useState<Row[]>(
@@ -70,7 +80,10 @@ export function TemplateDialog({ template, onClose }: { template?: PackageTempla
           throwOnError: true,
         });
       } else {
-        await createPackageTemplate({ body, throwOnError: true });
+        await createPackageTemplate({
+          body: { ...body, unitId: units.length === 1 ? units[0]!.id : text(form, "unitId") },
+          throwOnError: true,
+        });
       }
     },
     onSuccess: () => {
@@ -86,7 +99,8 @@ export function TemplateDialog({ template, onClose }: { template?: PackageTempla
         <DialogHeader>
           <DialogTitle>{template ? "Editar pacote" : "Novo pacote"}</DialogTitle>
           <DialogDescription>
-            O preço é o de todas as sessões do serviço, e não o de uma. Os pacotes já vendidos não mudam.
+            {template && `Oferecido em ${template.unit.name}. `}
+            {!template && units.length === 1 && `Oferecido só em ${units[0]!.name}. `}O preço é o de todas as sessões do serviço, e não o de uma. Os pacotes já vendidos não mudam.
           </DialogDescription>
         </DialogHeader>
         {services.isError ? (
@@ -103,6 +117,17 @@ export function TemplateDialog({ template, onClose }: { template?: PackageTempla
             mutation.mutate(new FormData(event.currentTarget));
           }}
         >
+          {!template && units.length > 1 && (
+            <SelectField
+              label="Unidade"
+              name="unitId"
+              placeholder="Escolha"
+              hint="O pacote é vendido e usado só nesta unidade"
+              required
+              options={units.map(({ id, name }) => ({ value: id, label: name }))}
+              error={mutation.error}
+            />
+          )}
           <TextField label="Nome" name="name" maxLength={80} required defaultValue={template?.name} error={mutation.error} />
           <TextField
             label="Validade em dias"

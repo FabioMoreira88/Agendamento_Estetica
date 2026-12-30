@@ -22,7 +22,6 @@ public final class ClientPackageDtos {
     public record SellRequest(
             @NotNull @Schema(description = "Gerado por quem envia. Repetir o mesmo pedido não vende em dobro")
                     UUID requestId,
-            @NotNull UUID unitId,
             @NotNull UUID clientId,
             @NotNull UUID templateId) {}
 
@@ -59,7 +58,7 @@ public final class ClientPackageDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID id,
             @Schema(
                     requiredMode = Schema.RequiredMode.REQUIRED,
-                    description = "Unidade que vendeu. O pacote vale em todas")
+                    description = "Unidade que vendeu, e a única em que ele vale")
                     UnitSummary unit,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ClientResponse client,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UUID templateId,

@@ -3,7 +3,9 @@ package com.agendamentoestetica.packages;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -318,6 +320,43 @@ class PackageApiTests {
     }
 
     @Test
+    void eachUnitHasItsOwnPackages() throws Exception {
+        String sold = sell();
+        String center = unit;
+        String name = unique("Verão");
+        create(TEMPLATES, templateJson(name, 30, item(facial, 2, "90")));
+        String[] manager = {"package:sell@" + center, "package:manage@" + center};
+
+        unit = createUnit();
+        ana = createProfessional("EMPLOYEE");
+        send(post(TEMPLATES), templateJson(name, 30, item(facial, 2, "70")), manager)
+                .andExpect(status().isNotFound());
+        // O mesmo nome vale em outra unidade, com outro preço.
+        String other = create(TEMPLATES, templateJson(name, 30, item(facial, 2, "70")));
+        send(get(TEMPLATES), manager)
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[*].unit.id", everyItem(is(center))));
+        send(get(TEMPLATES).param("unitId", unit), manager)
+                .andExpect(jsonPath("$.length()").value(0));
+        send(get(TEMPLATES).param("unitId", unit), ADMIN)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(other));
+        send(
+                        put(TEMPLATES + "/" + other),
+                        "{'version': 0, 'active': false, "
+                                + templateJson(name, 30, item(facial, 2, "70")).substring(1),
+                        manager)
+                .andExpect(status().isNotFound());
+
+        // A sessão comprada na primeira unidade não cobre um atendimento na segunda.
+        String visit = book(facial);
+        coverage(visit).andExpect(jsonPath("$.length()").value(0));
+        arrive(visit);
+        saleOf(visit).andExpect(jsonPath("$.items[0].total").value(150.0));
+        details(sold).andExpect(jsonPath("$.clientPackage.remaining").value(3));
+    }
+
+    @Test
     void theDatabaseKeepsWhatWasRecorded() throws Exception {
         sell();
         arrive(book(facial));
@@ -346,13 +385,14 @@ class PackageApiTests {
         return "{'serviceId': '%s', 'sessions': %d, 'price': %s}".formatted(service, sessions, price);
     }
 
-    private static String templateJson(String name, int days, String items) {
-        return "{'name': '%s', 'validityDays': %d, 'items': [%s]}".formatted(name, days, items);
+    private String templateJson(String name, int days, String items) {
+        return "{'unitId': '%s', 'name': '%s', 'validityDays': %d, 'items': [%s]}"
+                .formatted(unit, name, days, items);
     }
 
     private String sellJson(UUID request) {
-        return "{'requestId': '%s', 'unitId': '%s', 'clientId': '%s', 'templateId': '%s'}"
-                .formatted(request, unit, client, template);
+        return "{'requestId': '%s', 'clientId': '%s', 'templateId': '%s'}"
+                .formatted(request, client, template);
     }
 
     private String sell() throws Exception {

@@ -66,7 +66,7 @@ public class CoverageService implements SessionCoverage {
                 .map(ClientArrived.AttendedService::serviceId)
                 .toList();
         LocalDate day = dayOf(arrival.unitId(), arrival.startsAt());
-        List<UUID> candidates = packages.findUsable(arrival.clientId(), day, serviceIds);
+        List<UUID> candidates = packages.findUsable(arrival.unitId(), arrival.clientId(), day, serviceIds);
         if (candidates.isEmpty()) {
             return Set.of();
         }
@@ -75,7 +75,7 @@ public class CoverageService implements SessionCoverage {
             charged.put(packageId, sales.findForChange(packageId).orElseThrow());
         }
         // Enquanto esperava, outra chegada ou um cancelamento pode ter mudado os pacotes.
-        List<UUID> usable = packages.findUsable(arrival.clientId(), day, serviceIds).stream()
+        List<UUID> usable = packages.findUsable(arrival.unitId(), arrival.clientId(), day, serviceIds).stream()
                 .filter(charged::containsKey)
                 .toList();
         Set<Integer> covered = new HashSet<>();
@@ -107,6 +107,7 @@ public class CoverageService implements SessionCoverage {
             return findUsed(appointmentId);
         }
         List<UUID> usable = packages.findUsable(
+                appointment.unitId(),
                 appointment.clientId(),
                 dayOf(appointment.unitId(), appointment.startsAt()),
                 appointment.serviceIds());
