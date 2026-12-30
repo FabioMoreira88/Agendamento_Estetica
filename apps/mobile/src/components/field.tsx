@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { colors, fonts, radius, TOUCH } from "@/theme";
+import { TextInput, View, type TextInputProps } from "react-native";
+import { fonts, radius, TOUCH } from "@/theme";
 import { Text } from "./text";
+import { themedStyles, useTheme } from "./theme-provider";
 
 export function Field({
   label,
@@ -10,6 +11,8 @@ export function Field({
   style,
   ...props
 }: TextInputProps & { label: string; hint?: string; error?: string }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.box}>
@@ -37,7 +40,7 @@ export function Field({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   box: { gap: 6 },
   input: {
     minHeight: TOUCH,
@@ -51,4 +54,4 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   locked: { backgroundColor: colors.canvas, color: colors.muted },
-});
+}));

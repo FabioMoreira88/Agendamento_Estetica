@@ -1,5 +1,6 @@
 package com.agendamentoestetica.organization.dto;
 
+import com.agendamentoestetica.organization.enums.UnitColor;
 import com.agendamentoestetica.organization.validation.TimeZoneId;
 import com.agendamentoestetica.shared.PhoneFormat;
 import com.agendamentoestetica.shared.entity.Address;
@@ -21,7 +22,8 @@ public final class UnitDtos {
             @NotBlank @Size(max = 120) String name,
             @Pattern(regexp = PhoneFormat.REGEX, message = PhoneFormat.MESSAGE) @Size(max = 20) String phone,
             @NotNull @TimeZoneId String timeZone,
-            @Valid Address address) {}
+            @Valid Address address,
+            @Schema(description = "Ausente, a unidade fica com o roxo padrão") UnitColor color) {}
 
     @Schema(name = "UpdateUnitRequest", description = "Campos ausentes ficam como estão")
     public record UpdateRequest(
@@ -33,7 +35,8 @@ public final class UnitDtos {
                     String phone,
             @TimeZoneId String timeZone,
             @Valid @Schema(description = "Substitui o endereço inteiro") Address address,
-            Boolean active) {}
+            Boolean active,
+            UnitColor color) {}
 
     @Schema(name = "Unit")
     public record Response(
@@ -43,6 +46,7 @@ public final class UnitDtos {
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String timeZone,
             Address address,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean active,
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED) UnitColor color,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long version,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant createdAt,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant updatedAt) {}

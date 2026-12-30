@@ -1,6 +1,14 @@
 "use client";
 
-import { createUnit, imageUrl, removeUnitImage, replaceUnitImage, updateUnit, type Unit } from "@agendamento-estetica/api-client";
+import {
+  createUnit,
+  DEFAULT_UNIT_COLOR,
+  imageUrl,
+  removeUnitImage,
+  replaceUnitImage,
+  updateUnit,
+  type Unit,
+} from "@agendamento-estetica/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -15,11 +23,13 @@ import { ImageFileButton, ImagePreview, useUnitImages } from "@/components/unit-
 import { TIME_ZONES } from "@/lib/labels";
 import { toProblem } from "@/lib/problem";
 import { UNIT_IMAGES_KEY } from "@/lib/unit-image";
+import { ColorPicker } from "./color-picker";
 
 export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose: () => void }) {
   const queryClient = useQueryClient();
   const id = useId();
   const [timeZone, setTimeZone] = useState(unit?.timeZone ?? "America/Sao_Paulo");
+  const [color, setColor] = useState(unit?.color ?? DEFAULT_UNIT_COLOR);
   const zones = { ...(timeZone in TIME_ZONES ? {} : { [timeZone]: timeZone }), ...TIME_ZONES };
 
   const images = useUnitImages();
@@ -45,6 +55,7 @@ export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose:
       const body = {
         name: text(form, "name"),
         timeZone,
+        color,
         address: readAddress(form),
       };
       if (unit) {
@@ -124,6 +135,7 @@ export function UnitDialog({ unit, onClose }: { unit: Unit | undefined; onClose:
             </Select>
           </div>
           <AddressFields address={unit?.address} error={mutation.error} />
+          <ColorPicker value={color} onChange={setColor} />
           <fieldset className="sm:col-span-6">
             <legend className="mb-1.5 text-sm font-medium">Imagem</legend>
             <div className="flex flex-wrap items-center gap-3">

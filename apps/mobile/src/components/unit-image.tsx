@@ -1,36 +1,26 @@
 import { findImage, imageUrl, listUnitImages, type UnitSummary } from "@agendamento-estetica/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { Image, StyleSheet, View } from "react-native";
-import { unitsQuery } from "@/lib/booking";
-import { upcomingQuery } from "@/lib/own-data";
 import { SERVER } from "@/lib/server";
-import { useBookingDraft } from "./booking-draft";
+import { useCurrentUnit } from "./current-unit";
 import { useSession } from "./session-provider";
 import { Text } from "./text";
 
 /** A mesma imagem que o sistema web mostra para a equipe. Sem imagem cadastrada, o aplicativo fica como está. */
 function useCurrentImage(): { uri: string; unit?: UnitSummary } | undefined {
-  const { status, isClient, professional } = useSession();
-  const [draft] = useBookingDraft();
-  const signedIn = status === "in";
+  const signedIn = useSession().status === "in";
+  const { unit, units } = useCurrentUnit();
   const images = useQuery({
     queryKey: ["unit-images"],
     queryFn: async () => (await listUnitImages({ throwOnError: true })).data,
     enabled: signedIn,
   });
-  const hasImages = !!images.data?.length;
-  const online = useQuery({ ...unitsQuery, enabled: signedIn && isClient && hasImages });
-  const upcoming = useQuery({ ...upcomingQuery, enabled: signedIn && isClient && hasImages });
   if (!signedIn || !images.data) return undefined;
-
-  const units = isClient ? (online.data ?? []).map(({ unit }) => unit) : (professional?.units ?? []);
-  // Com várias unidades, vale para o cliente a que ele está marcando ou a do próximo horário dele.
-  const chosen = isClient ? (draft.unit?.unit ?? upcoming.data?.[0]?.unit) : undefined;
-  const image = findImage(images.data, chosen, units);
+  const image = findImage(images.data, unit, units);
   return (
     image && {
       uri: SERVER + imageUrl(image),
-      unit: chosen ?? (units.length === 1 ? units[0] : undefined),
+      unit: unit ?? (units.length === 1 ? units[0] : undefined),
     }
   );
 }

@@ -1,15 +1,16 @@
 import type { AvailableSlot, OnlineService, OnlineUnit } from "@agendamento-estetica/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { addDays, byPeriod, slotsQuery, todayIn, type Wish } from "@/lib/booking";
 import { capitalize, formatDay, formatTime } from "@/lib/format";
-import { colors, radius, TOUCH } from "@/theme";
+import { radius, TOUCH } from "@/theme";
 import { Button } from "./button";
 import { Choice } from "./choice";
 import { DayStrip } from "./day-strip";
 import { FormError, Loaded, Notice } from "./feedback";
 import { Text } from "./text";
+import { themedStyles } from "./theme-provider";
 
 const ANYONE = "qualquer";
 /** Quantos dias procurar de uma vez pelo próximo horário livre. */
@@ -30,6 +31,7 @@ export function TimePicker({
   appointmentId?: string;
   onPick: (slot: AvailableSlot) => void;
 }) {
+  const styles = useStyles();
   const queryClient = useQueryClient();
   const today = todayIn(unit.unit.timeZone);
   const [date, setDate] = useState(today);
@@ -121,7 +123,7 @@ export function TimePicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   box: { gap: 24 },
   group: { gap: 10 },
   slots: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -136,4 +138,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   pressed: { backgroundColor: colors.secondary },
-});
+}));

@@ -14,7 +14,7 @@ import { Notice } from "@/components/feedback";
 import { Screen } from "@/components/screen";
 import { SessionProvider, useSession } from "@/components/session-provider";
 import { toProblem } from "@/lib/problem";
-import { colors } from "@/theme";
+import { DEFAULT_THEME } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -64,7 +64,7 @@ function Routes({ ready }: { ready: boolean }) {
     );
   }
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: DEFAULT_THEME.colors.canvas } }}>
       <Stack.Protected guard={status === "in" && isClient}>
         <Stack.Screen name="(cliente)" />
       </Stack.Protected>

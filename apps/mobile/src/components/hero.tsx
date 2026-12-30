@@ -1,11 +1,13 @@
 import { illustration, type Illustration } from "@agendamento-estetica/illustrations";
 import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { colors, radius, tones } from "@/theme";
+import { radius } from "@/theme";
 import { Text } from "./text";
+import { useTheme } from "./theme-provider";
 
 /** Abre as telas principais com o título e a ilustração do assunto. */
 export function Hero({ art, title, subtitle }: { art: Illustration; title: string; subtitle?: string }) {
+  const { colors, tones } = useTheme();
   const { color, background } = tones[art];
   return (
     <View style={[styles.hero, { backgroundColor: background }]}>

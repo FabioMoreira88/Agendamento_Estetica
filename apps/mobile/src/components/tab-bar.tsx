@@ -1,9 +1,10 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router/js-tabs";
 import type { ComponentProps } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts } from "@/theme";
+import { fonts } from "@/theme";
+import { themedStyles, useTheme } from "./theme-provider";
 
 type Name = ComponentProps<typeof Ionicons>["name"];
 /** Só os ícones que existem cheios e em contorno. */
@@ -15,6 +16,8 @@ export type Tab = { name: string; title: string; icon: Icon; hidden?: boolean };
 const BAR_HEIGHT = 68;
 
 export function TabBar({ tabs }: { tabs: Tab[] }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Tabs
@@ -52,7 +55,7 @@ export function TabBar({ tabs }: { tabs: Tab[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(({ colors }) => ({
   icon: { width: 56, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   current: { backgroundColor: colors.secondary },
-});
+}));

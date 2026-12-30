@@ -6,10 +6,11 @@ import { FormError, Loaded } from "@/components/feedback";
 import { PushSetting } from "@/components/push-setting";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
+import { useTheme } from "@/components/theme-provider";
 import { noticeSettingQuery } from "@/lib/own-data";
-import { colors } from "@/theme";
 
 export default function NoticesScreen() {
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
   const setting = useQuery(noticeSettingQuery);
   const mutation = useMutation({

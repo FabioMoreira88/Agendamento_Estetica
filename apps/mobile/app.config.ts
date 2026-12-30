@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: "br.com.agendamentoestetica.app", supportsTablet: true },
   android: {
     package: "br.com.agendamentoestetica.app",
-    adaptiveIcon: { foregroundImage: "./assets/icon-foreground.png", backgroundColor: "#0268a5" },
+    adaptiveIcon: { foregroundImage: "./assets/icon-foreground.png", backgroundColor: "#7a2b56" },
     // Os avisos no Android passam pelo Firebase. Sem o arquivo dele, o aplicativo funciona, mas não recebe avisos.
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON,
   },
@@ -24,8 +24,8 @@ const config: ExpoConfig = {
     "expo-router",
     // O aplicativo não usa biometria, então não pede a permissão.
     ["expo-secure-store", { faceIDPermission: false }],
-    ["expo-splash-screen", { backgroundColor: "#0268a5", image: "./assets/icon-foreground.png", imageWidth: 220 }],
-    ["expo-notifications", { icon: "./assets/icon-notification.png", color: "#0268a5", defaultChannel: "avisos" }],
+    ["expo-splash-screen", { backgroundColor: "#7a2b56", image: "./assets/icon-foreground.png", imageWidth: 220 }],
+    ["expo-notifications", { icon: "./assets/icon-notification.png", color: "#7a2b56", defaultChannel: "avisos" }],
   ],
   // A conta do Expo que entrega os avisos. Vazio, o aplicativo não oferece os avisos no celular.
   extra: { eas: { projectId: process.env.EAS_PROJECT_ID || undefined } },

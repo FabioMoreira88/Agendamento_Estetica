@@ -46,6 +46,8 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await page.getByLabel("Nome", { exact: true }).fill(unit);
   await page.getByLabel("Arquivo da imagem de nova unidade").setInputFiles(LOGO);
   await expect(page.getByRole("img", { name: "Imagem de nova unidade" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Roxo" })).toBeChecked();
+  await page.getByText("Azul", { exact: true }).click();
   await page.getByRole("button", { name: "Criar unidade" }).click();
   await expect(page.getByRole("cell", { name: unit, exact: true })).toBeVisible();
 
@@ -80,8 +82,12 @@ test("administrador convida uma recepcionista, que define a senha e entra", asyn
   await page.getByRole("combobox", { name: "Unidade" }).click();
   await page.getByRole("option", { name: unit }).click();
   await expect(page.getByRole("banner").locator("img")).toHaveCount(0);
+  // Já a cor vale para quem está na unidade, inclusive o administrador.
+  await expect(guest.locator("html")).toHaveAttribute("data-unit-color", "BLUE");
+  await expect(page.locator("html")).toHaveAttribute("data-unit-color", "BLUE");
   await page.getByRole("combobox", { name: "Unidade" }).click();
   await page.getByRole("option", { name: "Todas as unidades" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-unit-color", "PURPLE");
   await expect(guest.getByRole("navigation", { name: "Principal" }).getByRole("button")).toHaveText([
     "Atendimento",
     "Financeiro",
